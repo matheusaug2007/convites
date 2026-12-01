@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Convite Digital · Matheus.code</title>
+  <meta name="description" content="Convites digitais para aniversário, chá de bebê e chá revelação, com confirmação de presença, lista de presentes e Pix.">
+  <meta property="og:title" content="Convite Digital · Matheus.code">
+  <meta property="og:description" content="Convites digitais para aniversário, chá de bebê e chá revelação.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='17' cy='13' rx='10' ry='12' fill='%23ffd84a'/%3E%3Cellipse cx='15' cy='12' rx='10' ry='12' fill='none' stroke='%2316153a' stroke-width='2'/%3E%3Cpath d='M15 24c-2 3 2 5 0 8' fill='none' stroke='%2316153a' stroke-width='2'/%3E%3C/svg%3E">
+
+  <!-- Esconde o que vai animar até a animação começar. Se ela não carregar em 3 segundos, mostra tudo. -->
+  <script>
+    (function () {
+      var raiz = document.documentElement;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      raiz.classList.add("anim-pendente");
+      setTimeout(function () { raiz.classList.remove("anim-pendente"); }, 3000);
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Animações: GSAP + plugins. O site funciona mesmo se não carregarem. -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+  <script defer src="js/main.js"></script>
+  <script defer src="js/animacoes.js"></script>
+</head>
+<body>
+
+<header class="topo" data-anim>
+  <a class="logo" href="#inicio">Matheus<span>.code</span></a>
+  <a class="btn btn-pequeno" data-wa href="#">Pedir convite</a>
+</header>
+
+<main id="inicio">
+
+  <!-- ============ ABERTURA ============ -->
+  <section class="abertura">
+    <div class="abertura-texto">
+      <h1 data-anim>
+        <span class="linha"><span>Convites digitais</span></span>
+        <span class="linha"><span>para a sua festa.</span></span>
+      </h1>
+      <p class="sub" data-anim>Confirmação de presença, lista de presentes e Pix em um link só.</p>
+      <div class="acoes" data-anim>
+        <a class="btn" href="#modelos">Ver modelos</a>
+        <a class="btn btn-contorno" data-wa href="#">Pedir pelo WhatsApp</a>
+      </div>
+    </div>
+
+    <!-- Os celulares copiam a tela dos modelos da galeria (data-copia = id do modelo, sem "m-"). -->
+    <div class="abertura-arte" data-anim aria-hidden="true">
+      <svg class="baloes" viewBox="0 0 600 560" focusable="false">
+        <g transform="translate(-40 10)">
+          <g class="balao"><g class="balao-flutua">
+            <path class="b-amarelo" transform="translate(7 6)" d="M150 38c52-8 92 34 86 92-5 54-42 96-84 100-46 3-86-38-84-92 2-52 33-94 82-100z"/>
+            <path class="b-linha" d="M144 32c52-8 92 34 86 92-5 54-42 96-84 100-46 3-86-38-84-92 2-52 33-94 82-100z"/>
+            <path class="b-linha" d="M146 228c-6 34 10 52 2 88s-20 56-6 96 6 70 18 100"/>
+            <path class="b-linha" d="M138 226l8 10 10-10"/>
+          </g></g>
+        </g>
+        <g transform="translate(230 -70)">
+          <g class="balao"><g class="balao-flutua">
+            <path class="b-azul" transform="translate(7 6)" d="M280 96c46-6 80 30 76 82-4 50-36 88-76 92-42 3-76-34-74-84 2-48 30-84 74-90z"/>
+            <path class="b-linha" d="M274 90c46-6 80 30 76 82-4 50-36 88-76 92-42 3-76-34-74-84 2-48 30-84 74-90z"/>
+            <path class="b-linha" d="M276 266c8 30-6 50 4 84s26 52 18 88-2 54 4 78"/>
+            <path class="b-linha" d="M268 262l8 10 10-10"/>
+          </g></g>
+        </g>
+        <g transform="translate(160 -200)">
+          <g class="balao"><g class="balao-flutua">
+            <path class="b-coral" transform="translate(7 6)" d="M96 232c40-6 72 26 68 70-4 44-32 76-66 78-36 2-66-30-64-72 2-42 24-70 62-76z"/>
+            <path class="b-linha" d="M90 226c40-6 72 26 68 70-4 44-32 76-66 78-36 2-66-30-64-72 2-42 24-70 62-76z"/>
+            <path class="b-linha" d="M92 376c-4 30 8 46 0 76"/>
+            <path class="b-linha" d="M84 372l8 10 10-10"/>
+          </g></g>
+        </g>
+        <g class="confete" stroke-width="4" stroke-linecap="round">
+          <path d="M40 40l12 16" stroke="#ff5a4d"/>
+          <path d="M560 300l16-8" stroke="#2b3cff"/>
+          <path d="M18 260l16 6" stroke="#2b3cff"/>
+          <path d="M300 20l4 18" stroke="#ffd84a"/>
+          <path d="M574 200l10-12" stroke="#ff5a4d"/>
+        </g>
+      </svg>
+
+      <div class="leque">
+        <div class="fone-pos p1"><div class="fone" data-copia="safari"></div></div>
+        <div class="fone-pos p3"><div class="fone" data-copia="neon"></div></div>
+        <div class="fone-pos p2"><div class="fone" data-copia="nuvem"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FESTAS + MODELOS ============ -->
+  <section class="modelos" id="modelos">
+    <h2>Escolha a festa</h2>
+
+    <div class="nichos" role="group" aria-label="Filtrar modelos por festa">
+      <button type="button" class="nicho n-aniversario" data-filtro="aniversario" aria-pressed="false">
+        <svg class="nicho-emblema" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <g transform="translate(3 3)"><rect x="11" y="28" width="40" height="26" rx="5" class="e-coral"/></g>
+          <g class="e-linha">
+            <rect x="11" y="28" width="40" height="26" rx="5"/>
+            <path d="M11 38c5 4 8 4 13 0s8 4 13 0 9 4 14 0"/>
+            <rect x="28" y="15" width="6" height="13" rx="1.5"/>
+            <path d="M31 3c3 4 4 6 2 9-1 1-3 1-4 0-2-3 0-5 2-9z"/>
+          </g>
+        </svg>
+        <span><span class="nicho-nome">Aniversário</span><span class="nicho-qtd"></span></span>
+      </button>
+
+      <button type="button" class="nicho n-bebe" data-filtro="bebe" aria-pressed="false">
+        <svg class="nicho-emblema" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <g transform="translate(3 3)"><rect x="21" y="24" width="22" height="34" rx="7" class="e-azul"/></g>
+          <g class="e-linha">
+            <rect x="21" y="24" width="22" height="34" rx="7"/>
+            <rect x="19" y="18" width="26" height="6" rx="2"/>
+            <path d="M26 18c0-8 3-12 6-12s6 4 6 12"/>
+            <path d="M21 36h7M21 44h7"/>
+          </g>
+        </svg>
+        <span><span class="nicho-nome">Chá de bebê</span><span class="nicho-qtd"></span></span>
+      </button>
+
+      <button type="button" class="nicho n-revelacao" data-filtro="revelacao" aria-pressed="false">
+        <svg class="nicho-emblema" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <g transform="translate(3 3)">
+            <path d="M30 6a24 24 0 0 0 0 48z" class="e-azul"/>
+            <path d="M30 6a24 24 0 0 1 0 48z" class="e-coral"/>
+          </g>
+          <g class="e-linha">
+            <circle cx="30" cy="30" r="24"/>
+            <path d="M23 24c0-5 3-8 7-8s7 3 7 7c0 6-7 6-7 12"/>
+          </g>
+          <circle cx="30" cy="43" r="2.2" class="e-tinta"/>
+        </svg>
+        <span><span class="nicho-nome">Chá revelação</span><span class="nicho-qtd"></span></span>
+      </button>
+    </div>
+    <button type="button" class="ver-todos" data-filtro="todos" aria-pressed="true">Ver todos os modelos</button>
+    <p class="sr-only" aria-live="polite" id="aviso-filtro"></p>
+
+    <!-- Cada modelo: troque a .tela por <img> com o print real quando tiver. -->
+    <ul class="galeria">
+
+      <li class="modelo" id="m-safari" data-nicho="aniversario">
+        <div class="fone" role="img" aria-label="Prévia do modelo Safari">
+          <div class="tela t-safari">
+            <svg class="deco" viewBox="0 0 90 60" aria-hidden="true" focusable="false">
+              <path d="M-4-4c18 2 30 14 30 32C10 24 0 12-4-4z" fill="#6aa553"/>
+              <path d="M6-8c12 8 16 22 10 38C6 20 2 6 6-8z" fill="#2f5d34"/>
+              <path d="M94-4c-18 2-30 14-30 32 16-4 26-16 30-32z" fill="#2f5d34"/>
+              <path d="M86-8c-10 8-12 20-8 34 8-10 10-22 8-34z" fill="#6aa553"/>
+            </svg>
+            <div class="c-centro">
+              <p class="c-pre">Aniversário do</p>
+              <p class="c-nome">Theo</p>
+              <p class="c-sub">3 anos</p>
+            </div>
+            <div class="c-rodape">
+              <p class="c-data">14 de março, 15h</p>
+              <span class="c-btn">Confirmar presença</span>
+            </div>
+          </div>
+        </div>
+        <div class="modelo-info">
+          <h3>Safari</h3>
+          <a data-wa data-msg="Olá, Matheus! Quero o convite modelo Safari." href="#" aria-label="Quero o modelo Safari">Quero este</a>
+        </div>
+      </li>
+
+      <li class="modelo" id="m-neon" data-nicho="aniversario">
+        <div class="fone" role="img" aria-label="Prévia do modelo Neon">
+          <div class="tela t-neon">
+            <div class="c-centro">
+              <p class="c-num">15</p>
+              <p class="c-nome">Lara</p>
+            </div>
+            <div class="c-rodape">
+              <p class="c-data">22 de maio, 21h</p>
+              <span class="c-btn">Confirmar presença</span>
+            </div>
+          </div>
+        </div>
+        <div class="modelo-info">
+          <h3>Neon</h3>
+          <a data-wa data-msg="Olá, Matheus! Quero o convite modelo Neon." href="#" aria-label="Quero o modelo Neon">Quero este</a>
+        </div>
+      </li>
+
+      <li class="modelo" id="m-brinde" data-nicho="aniversario">
+        <div class="fone" role="img" aria-label="Prévia do modelo Brinde">
+          <div class="tela t-brinde">
+            <div class="c-centro">
+              <p class="c-nome">Rafa</p>
+              <p class="c-num">30</p>
+              <p class="c-sub">vem brindar comigo</p>
+            </div>
+            <div class="c-rodape">
+              <p class="c-data">8 de agosto, 20h</p>
+              <span class="c-btn">Confirmar presença</span>
+            </div>
+          </div>
+        </div>
+        <div class="modelo-info">
+          <h3>Brinde</h3>
+          <a data-wa data-msg="Olá, Matheus! Quero o convite modelo Brinde." href="#" aria-label="Quero o modelo Brinde">Quero este</a>
+        </div>
+      </li>
+
+      <li class="modelo" id="m-confete" data-nicho="aniversario">
+        <div class="fone" role="img" aria-label="Prévia do modelo Confete">
+          <div class="tela t-confete">
+            <svg class="deco-cheia" viewBox="0 0 90 185" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+              <rect x="10" y="14" width="6" height="2.6" rx="1" fill="#ff5a4d" transform="rotate(30 13 15)"/>
+              <rect x="40" y="9" width="6" height="2.6" rx="1" fill="#2b3cff" transform="rotate(-40 43 10)"/>
+              <circle cx="74" cy="20" r="2.2" fill="#2b3cff"/>
+              <rect x="64" y="40" width="6" height="2.6" rx="1" fill="#ffc400" transform="rotate(-25 67 41)"/>
+              <circle cx="14" cy="50" r="1.8" fill="#ffc400"/>
+              <rect x="78" y="72" width="6" height="2.6" rx="1" fill="#ff5a4d" transform="rotate(60 81 73)"/>
+              <circle cx="7" cy="98" r="2.2" fill="#2b3cff"/>
+              <rect x="74" y="124" width="6" height="2.6" rx="1" fill="#2b3cff" transform="rotate(15 77 125)"/>
+              <circle cx="16" cy="134" r="1.8" fill="#ff5a4d"/>
+              <circle cx="84" cy="150" r="1.8" fill="#ffc400"/>
+            </svg>
+            <div class="c-centro">
+              <p class="c-pre">Festa da</p>
+              <p class="c-nome">Bia</p>
+              <p class="c-sub">8 anos</p>
+            </div>
+            <div class="c-rodape">
+              <p class="c-data">3 de outubro, 16h</p>
+              <span class="c-btn">Confirmar presença</span>
+            </div>
+          </div>
+        </div>
+        <div class="modelo-info">
+          <h3>Confete</h3>
+          <a data-wa data-msg="Olá, Matheus! Quero o convite modelo Confete." href="#" aria-label="Quero o modelo Confete">Quero este</a>
+        </div>
+      </li>
+
+      <li class="modelo" id="m-nuvem" data-nicho="bebe">
+        <div class="fone" role="img" aria-label="Prévia do modelo Nuvem">
+          <div class="tela t-nuvem">
+            <svg class="deco-cheia" viewBox="0 0 90 185" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+              <g fill="#fff">
+                <circle cx="6" cy="30" r="9"/><circle cx="18" cy="24" r="11"/><circle cx="31" cy="31" r="7"/><rect x="-4" y="30" width="40" height="8" rx="4"/>
+                <circle cx="66" cy="50" r="6"/><circle cx="76" cy="45" r="8"/><circle cx="86" cy="51" r="6"/><rect x="60" y="50" width="32" height="6" rx="3"/>
+                <circle cx="0" cy="182" r="14"/><circle cx="20" cy="176" r="12"/><circle cx="40" cy="184" r="12"/><circle cx="60" cy="176" r="13"/><circle cx="82" cy="182" r="14"/>
+              </g>
+            </svg>
+            <div class="c-centro">
+              <p class="c-pre">Chá da</p>
+              <p class="c-nome">Alice</p>
+              <p class="c-sub">chegando em junho</p>
+            </div>
+            <div class="c-rodape">
+              <p class="c-data">12 de abril, 15h</p>
+              <span class="c-btn">Ver lista de presentes</span>
+            </div>
+          </div>
+        </div>
+        <div class="modelo-info">
+          <h3>Nuvem</h3>
+          <a data-wa data-msg="Olá, Matheus! Quero o convite modelo Nuvem." href="#" aria-label="Quero o modelo Nuvem">Quero este</a>
+        </div>
+      </li>
+
+      <li class="modelo" id="m-ursinho" data-nicho="bebe">
+        <div class="fone" role="img" aria-label="Prévia do modelo Ursinho">
+          <div class="tela t-ursinho">
+            <div class="c-centro">
+              <svg class="urso" viewBox="0 0 60 50" aria-hidden="true" focusable="false">
+                <circle cx="14" cy="12" r="9" fill="#a8754a"/><circle cx="46" cy="12" r="9" fill="#a8754a"/>
+                <circle cx="14" cy="12" r="4.5" fill="#e8c9a3"/><circle cx="46" cy="12" r="4.5" fill="#e8c9a3"/>
+                <circle cx="30" cy="28" r="20" fill="#a8754a"/>
+                <ellipse cx="30" cy="35" rx="9" ry="7" fill="#e8c9a3"/>
+                <circle cx="23" cy="25" r="2" fill="#3b2414"/><circle cx="37" cy="25" r="2" fill="#3b2414"/>
+                <ellipse cx="30" cy="32" rx="3" ry="2.2" fill="#3b2414"/>
+              </svg>
+              <p class="c-pre">Chá do</p>
+              <p class="c-nome">Bento</p>
+            </div>
+            <div class="c-rodape">
+              <p class="c-data">7 de setembro, 14h</p>
+              <span class="c-btn">Ver lista de presentes</span>
+            </div>
+          </div>
+        </div>
+        <div class="modelo-info">
+          <h3>Ursinho</h3>
+          <a data-wa data-msg="Olá, Matheus! Quero o convite modelo Ursinho." href="#" aria-label="Quero o modelo Ursinho">Quero este</a>
+        </div>
+      </li>
+
+      <li class="modelo" id="m-surpresa" data-nicho="revelacao">
+        <div class="fone" role="img" aria-label="Prévia do modelo Surpresa">
+          <div class="tela t-surpresa">
+            <div class="c-centro">
+              <p class="c-num">?</p>
+              <p class="c-sub">Menino ou menina?</p>
+            </div>
+            <div class="c-rodape">
+              <p class="c-data">20 de abril, 16h</p>
+              <span class="c-btn">Dar meu palpite</span>
+            </div>
+          </div>
+        </div>
+        <div class="modelo-info">
+          <h3>Surpresa</h3>
+          <a data-wa data-msg="Olá, Matheus! Quero o convite modelo Surpresa." href="#" aria-label="Quero o modelo Surpresa">Quero este</a>
+        </div>
+      </li>
+
+      <li class="modelo" id="m-ele-ou-ela" data-nicho="revelacao">
+        <div class="fone" role="img" aria-label="Prévia do modelo Ele ou ela">
+          <div class="tela t-ele-ou-ela">
+            <div class="c-centro">
+              <svg class="dupla" viewBox="0 0 60 64" aria-hidden="true" focusable="false">
+                <g transform="translate(2 2)">
+                  <ellipse cx="20" cy="20" rx="13" ry="16" fill="#8ab8ff"/>
+                  <ellipse cx="40" cy="22" rx="13" ry="16" fill="#ff9bb5"/>
+                </g>
+                <g fill="none" stroke="#16153a" stroke-width="1.4" stroke-linecap="round">
+                  <ellipse cx="20" cy="20" rx="13" ry="16"/><ellipse cx="40" cy="22" rx="13" ry="16"/>
+                  <path d="M20 36c-2 8 3 14 0 26"/><path d="M40 38c2 8-3 14 0 24"/>
+                </g>
+              </svg>
+              <p class="c-nome">Ele ou ela?</p>
+              <p class="c-sub">Chá revelação da Ana e do Léo</p>
+            </div>
+            <div class="c-rodape">
+              <p class="c-data">15 de junho, 17h</p>
+              <span class="c-btn">Confirmar presença</span>
+            </div>
+          </div>
+        </div>
+        <div class="modelo-info">
+          <h3>Ele ou ela</h3>
+          <a data-wa data-msg="Olá, Matheus! Quero o convite modelo Ele ou ela." href="#" aria-label="Quero o modelo Ele ou ela">Quero este</a>
+        </div>
+      </li>
+
+    </ul>
+
+    <p class="exemplo"><a class="link" href="https://convite-demo.netlify.app/" target="_blank" rel="noopener">Abrir um convite funcionando</a></p>
+  </section>
+
+  <!-- ============ VALOR ============ -->
+  <section class="valor" id="valor">
+    <div class="valor-dentro">
+      <div>
+        <h2>Quanto custa</h2>
+        <!-- TROQUE O VALOR AQUI (só o número) -->
+        <p class="preco" aria-label="149 reais"><span class="moeda" aria-hidden="true">R$</span><span class="preco-num" aria-hidden="true">149</span></p>
+        <p class="preco-nota">por convite, pagamento único</p>
+      </div>
+      <div>
+        <ul class="inclui">
+          <li>Confirmação de presença</li>
+          <li>Nome dos acompanhantes</li>
+          <li>Lista de presentes sem repetir</li>
+          <li>Chave Pix no convite</li>
+          <li>Painel com os confirmados</li>
+        </ul>
+        <a class="btn" data-wa href="#">Pedir o meu convite</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FECHAMENTO ============ -->
+  <section class="fechamento">
+    <h2>Me conta a data da sua festa.</h2>
+    <a class="btn btn-claro" data-wa href="#">Falar no WhatsApp</a>
+    <p class="num"><span data-telefone>(44) 99907-1031</span> <button type="button" id="copiar" class="copiar">copiar número</button></p>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  <span>© <span id="ano">2026</span> Matheus Augusto</span>
+  <span>Matheus.code</span>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,306 @@
+/* Direção: pouco texto, os convites são o assunto. Balões desenhados à mão
+   com o preenchimento fora do contorno (impressão desalinhada) são a marca.
+   Cores fortes em blocos: amarelo, azul e coral. */
+
+:root{
+  --papel:#ffffff;
+  --tinta:#16153a;      /* azul-noite no lugar do preto */
+  --suave:#5d5c78;
+  --linha:#e7e6f0;
+  --azul:#2b3cff;
+  --coral:#ff5a4d;
+  --amarelo:#ffd84a;
+  --azul-claro:#dfe3ff;
+  --rosa:#ffdcd6;
+
+  --serif:"Instrument Serif","Times New Roman",Georgia,serif;
+  --sans:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --redonda:"Fredoka",var(--sans);
+  --cursiva:"Dancing Script",cursive;
+
+  --margem:clamp(16px,5vw,64px);
+  --max:1180px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--papel);color:var(--tinta);
+  font:400 17px/1.5 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:clip;
+}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--azul);outline-offset:3px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Enquanto a abertura não começa (ver <head>) */
+.anim-pendente [data-anim]{visibility:hidden}
+
+/* ---------- botões ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--tinta);color:#fff;border:2px solid var(--tinta);
+  font:600 16px/1 var(--sans);padding:17px 26px;border-radius:999px;text-decoration:none;
+  transition:background-color .2s,border-color .2s,color .2s;
+}
+.btn:hover{background:var(--azul);border-color:var(--azul)}
+.btn-contorno{background:transparent;color:var(--tinta)}
+.btn-contorno:hover{color:#fff}
+.btn-pequeno{padding:11px 18px;font-size:15px}
+.btn-claro{background:#fff;color:var(--tinta);border-color:#fff}
+.btn-claro:hover{background:var(--amarelo);border-color:var(--amarelo);color:var(--tinta)}
+.link{
+  font-weight:600;text-decoration:underline;text-underline-offset:5px;
+  text-decoration-thickness:2px;text-decoration-color:var(--coral);
+}
+.link:hover{color:var(--azul)}
+
+/* ---------- topo ---------- */
+.topo{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  max-width:var(--max);margin:0 auto;padding:18px var(--margem);
+}
+.logo{font:700 19px var(--sans);text-decoration:none;letter-spacing:-.01em}
+.logo span{color:var(--azul)}
+
+/* ---------- abertura ---------- */
+.abertura{
+  max-width:var(--max);margin:0 auto;padding:24px var(--margem) 80px;
+  display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;
+}
+.abertura h1{font:400 clamp(3rem,7vw,6.2rem)/.95 var(--serif);letter-spacing:-.025em}
+.linha{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.linha > span{display:block}
+.sub{margin-top:22px;font-size:clamp(1.05rem,1.6vw,1.25rem);color:var(--suave);max-width:24em}
+.acoes{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px}
+
+.abertura-arte{position:relative}
+.baloes{position:absolute;left:-4%;top:-8%;width:108%;height:auto;overflow:visible;z-index:0}
+.b-amarelo{fill:var(--amarelo)}
+.b-azul{fill:var(--azul)}
+.b-coral{fill:var(--coral)}
+.b-linha{fill:none;stroke:var(--tinta);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+.leque{position:relative;z-index:1;width:min(100%,520px);aspect-ratio:520/470;margin:16% auto 0}
+.fone-pos{position:absolute;width:38%}
+.fone-pos.p1{left:1%;top:9%;transform:rotate(-9deg)}
+.fone-pos.p2{left:31%;top:0;z-index:2}
+.fone-pos.p3{left:61%;top:9%;transform:rotate(9deg)}
+
+/* ---------- celular ---------- */
+.fone{
+  position:relative;background:var(--tinta);padding:3.2%;
+  border-radius:13% / 6.3%;
+  box-shadow:0 26px 40px -22px rgba(22,21,58,.55);
+}
+.fone::before{ /* câmera */
+  content:"";position:absolute;z-index:3;top:3.4%;left:50%;width:26%;height:2.4%;
+  transform:translateX(-50%);background:var(--tinta);border-radius:99px;
+}
+
+/* ---------- tela do convite (base) ----------
+   Tamanhos em cqw = % da largura da tela, então o convite escala junto com o celular. */
+.tela{
+  position:relative;container-type:inline-size;overflow:hidden;
+  aspect-ratio:9/18.5;border-radius:10.5% / 5.1%;
+  display:flex;flex-direction:column;text-align:center;
+  padding:22% 9% 11%;
+}
+.tela > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.deco{position:absolute;left:0;top:0;width:100%;height:auto}
+.deco-cheia{position:absolute;inset:0;width:100%;height:100%}
+.c-centro{
+  position:relative;z-index:1;flex:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.c-rodape{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4.5cqw}
+.c-pre{font-size:6.4cqw;line-height:1.2}
+.c-nome{font-size:26cqw;line-height:.95}
+.c-sub{font-size:8cqw;line-height:1.1;margin-top:2cqw}
+.c-data{font-size:5.8cqw;font-weight:500}
+.c-btn{display:block;width:100%;font:600 5.6cqw/1 var(--sans);padding:5.2cqw 0;border-radius:99px}
+
+/* Safari · aniversário infantil */
+.t-safari{background:#f3e3bf;color:#2f5d34;font-family:var(--redonda)}
+.t-safari .c-nome{font-weight:600}
+.t-safari .c-sub{color:#c8642c;font-weight:600}
+.t-safari .c-btn{background:#2f5d34;color:#f3e3bf}
+
+/* Neon · 15 anos */
+.t-neon{
+  color:#fff;
+  background:
+    radial-gradient(circle at 18% 14%,#fff 0 1px,transparent 1.5px),
+    radial-gradient(circle at 82% 22%,#fff 0 1px,transparent 1.5px),
+    radial-gradient(circle at 70% 64%,#fff 0 1px,transparent 1.5px),
+    radial-gradient(circle at 12% 72%,#fff 0 1px,transparent 1.5px),
+    radial-gradient(circle at 50% 34%,#3d1585,#13062e 72%);
+}
+.t-neon .c-num{
+  font:700 56cqw/.85 var(--sans);letter-spacing:-.04em;
+  color:transparent;-webkit-text-stroke:.7cqw #4ff0ff;
+  text-shadow:0 0 6cqw rgba(79,240,255,.55);
+}
+.t-neon .c-nome{font:600 15cqw/1 var(--sans);color:#ff8ae8;text-shadow:0 0 4cqw #ff4fd8;margin-top:3cqw}
+.t-neon .c-data{color:#cfc6ff}
+.t-neon .c-btn{border:.6cqw solid #4ff0ff;color:#4ff0ff}
+
+/* Brinde · adulto */
+.t-brinde{background:#0f3b2e;color:#f3ead6;font-family:var(--serif)}
+.t-brinde::after{
+  content:"";position:absolute;inset:5cqw;border:.5cqw solid #d8b45a;border-radius:7cqw;pointer-events:none;
+}
+.t-brinde .c-nome{font-style:italic;font-size:20cqw}
+.t-brinde .c-num{font-size:56cqw;line-height:.8;color:#e2c071}
+.t-brinde .c-sub{font-family:var(--sans);font-size:5.6cqw;letter-spacing:.06em;margin-top:5cqw}
+.t-brinde .c-data{font-family:var(--sans)}
+.t-brinde .c-btn{background:#e2c071;color:#0f3b2e}
+
+/* Confete · aniversário colorido */
+.t-confete{background:#fff;color:var(--tinta);font-family:var(--redonda)}
+.t-confete .c-nome{font-weight:600;color:var(--coral);font-size:30cqw}
+.t-confete .c-sub{color:var(--azul);font-weight:600}
+.t-confete .c-btn{background:var(--azul);color:#fff}
+
+/* Nuvem · chá de bebê */
+.t-nuvem{background:linear-gradient(#c9daff,#f2f6ff 70%);color:#3049c9}
+.t-nuvem .c-pre{font:700 11cqw/1 var(--cursiva)}
+.t-nuvem .c-nome{font:700 30cqw/1 var(--cursiva)}
+.t-nuvem .c-sub{font-size:6cqw;margin-top:4cqw}
+.t-nuvem .c-btn{background:#3049c9;color:#fff}
+.t-nuvem .c-data{position:relative}
+
+/* Ursinho · chá de bebê */
+.t-ursinho{background:#f5e9d6;color:#7a4e2d;font-family:var(--redonda)}
+.t-ursinho .urso{width:52cqw;margin-bottom:6cqw}
+.t-ursinho .c-pre{font-size:9cqw;font-weight:500}
+.t-ursinho .c-nome{font-weight:600;font-size:24cqw}
+.t-ursinho .c-btn{background:#7a4e2d;color:#f5e9d6}
+
+/* Surpresa · chá revelação */
+.t-surpresa{background:linear-gradient(160deg,#9cc8ff 0 50%,#ffb8c9 50% 100%);color:var(--tinta)}
+.t-surpresa .c-num{font:400 84cqw/.8 var(--serif);color:#fff;text-shadow:1.4cqw 1.4cqw 0 var(--tinta)}
+.t-surpresa .c-sub{font:600 9cqw/1.1 var(--redonda);margin-top:6cqw}
+.t-surpresa .c-btn{background:var(--tinta);color:#fff}
+
+/* Ele ou ela · chá revelação */
+.t-ele-ou-ela{background:#fff6ee;color:var(--tinta)}
+.t-ele-ou-ela .dupla{width:56cqw;margin-bottom:6cqw}
+.t-ele-ou-ela .c-nome{font:italic 400 19cqw/1 var(--serif)}
+.t-ele-ou-ela .c-sub{font-size:5.8cqw;margin-top:4cqw;color:var(--suave)}
+.t-ele-ou-ela .c-btn{background:#ff6f93;color:#fff}
+
+/* ---------- festas + modelos ---------- */
+.modelos{max-width:var(--max);margin:0 auto;padding:72px var(--margem) 96px}
+.modelos h2,.valor h2{font:400 clamp(2.4rem,5vw,4rem)/1 var(--serif);letter-spacing:-.02em}
+
+.nichos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.nicho{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:24px;
+  min-height:190px;padding:22px;border:2px solid transparent;border-radius:24px;
+  cursor:pointer;text-align:left;transition:border-color .2s,opacity .25s;
+}
+.n-aniversario{background:var(--amarelo)}
+.n-bebe{background:var(--azul-claro)}
+.n-revelacao{background:var(--rosa)}
+.nicho:hover{border-color:rgba(22,21,58,.35)}
+.nicho[aria-pressed="true"]{border-color:var(--tinta)}
+.nichos.filtrando .nicho[aria-pressed="false"]{opacity:.5}
+.nicho-emblema{width:64px;height:64px;overflow:visible}
+.e-linha{fill:none;stroke:var(--tinta);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.e-coral{fill:var(--coral)}
+.e-azul{fill:var(--azul)}
+.e-tinta{fill:var(--tinta)}
+.nicho-nome{display:block;font:400 clamp(1.6rem,3vw,2.4rem)/1 var(--serif);letter-spacing:-.01em}
+.nicho-qtd{display:block;margin-top:6px;font-size:14px;color:rgba(22,21,58,.7)}
+
+.ver-todos{
+  margin-top:16px;padding:6px 0;background:none;border:0;cursor:pointer;
+  font-weight:600;font-size:15px;color:var(--suave);
+  text-decoration:underline;text-underline-offset:4px;
+}
+.ver-todos[aria-pressed="true"]{visibility:hidden}
+
+.galeria{display:grid;grid-template-columns:repeat(4,1fr);gap:44px 28px;margin-top:40px}
+.modelo[hidden]{display:none}
+.modelo-info{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-top:16px}
+.modelo-info h3{font:400 26px/1 var(--serif)}
+.modelo-info a{
+  font-weight:600;font-size:15px;color:var(--azul);
+  text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;
+}
+.exemplo{margin-top:48px}
+
+/* ---------- valor ---------- */
+.valor{background:var(--amarelo)}
+.valor-dentro{
+  max-width:var(--max);margin:0 auto;padding:88px var(--margem);
+  display:grid;grid-template-columns:1fr 1fr;gap:40px 64px;align-items:center;
+}
+.preco{
+  display:flex;align-items:flex-start;gap:10px;margin-top:20px;
+  font:400 clamp(6.5rem,16vw,11rem)/.8 var(--serif);letter-spacing:-.04em;color:var(--azul);
+}
+.moeda{font:600 clamp(1.2rem,2.4vw,1.8rem)/1 var(--sans);letter-spacing:0;color:var(--tinta);margin-top:.4em}
+.preco-nota{margin-top:16px;font-size:17px;font-weight:500}
+.inclui li{
+  display:flex;align-items:center;gap:14px;padding:13px 0;
+  border-bottom:1.5px solid rgba(22,21,58,.14);font-size:18px;font-weight:500;
+}
+.inclui li::before{
+  content:"";flex:none;width:14px;height:8px;margin-top:-4px;
+  border-left:3px solid var(--tinta);border-bottom:3px solid var(--tinta);transform:rotate(-45deg);
+}
+.inclui + .btn{margin-top:28px}
+
+/* ---------- fechamento ---------- */
+.fechamento{
+  background:var(--azul);color:#fff;
+  padding-block:clamp(64px,10vw,120px);
+  padding-inline:max(var(--margem),calc((100% - var(--max)) / 2 + var(--margem)));
+}
+.fechamento h2{font:400 clamp(2.6rem,7vw,5.6rem)/1 var(--serif);letter-spacing:-.02em;margin-bottom:36px}
+.fechamento .num{margin-top:22px;font-size:16px;color:#dfe3ff}
+.copiar{
+  font:500 14px var(--sans);color:#fff;background:transparent;border:1px solid #9aa4ff;
+  border-radius:999px;padding:6px 12px;margin-left:10px;cursor:pointer;
+}
+.copiar:hover{background:#fff;color:var(--azul)}
+
+.rodape{
+  max-width:var(--max);margin:0 auto;padding:28px var(--margem);
+  display:flex;justify-content:space-between;gap:16px;font-size:14px;color:var(--suave);
+}
+
+/* ---------- telas menores ---------- */
+@media (max-width:1000px){
+  .galeria{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:860px){
+  .abertura{grid-template-columns:1fr;padding-bottom:56px;gap:8px}
+  .leque{width:min(100%,400px);margin-top:18%}
+  .valor-dentro{grid-template-columns:1fr;padding-block:64px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .abertura{gap:36px}
+  .acoes{gap:10px}
+  .acoes .btn{padding:15px 20px;font-size:15px}
+  .modelos{padding-block:56px 72px}
+  .nichos{gap:8px;margin-top:20px}
+  .nicho{min-height:150px;padding:14px;gap:14px;border-radius:18px}
+  .nicho-emblema{width:42px;height:42px}
+  .nicho-nome{font-size:1.3rem}
+  .nicho-qtd{font-size:12px}
+  .galeria{grid-template-columns:repeat(2,1fr);gap:32px 16px;margin-top:28px}
+  .modelo-info h3{font-size:22px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn,.nicho{transition:none}
+}
