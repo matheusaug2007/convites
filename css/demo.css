@@ -1,0 +1,266 @@
+/* =====================================================================
+   ABERTURA + CONVITE DE EXEMPLO
+   - Layout da abertura (título, festas, celular, botões)
+   - O convite em si (.cv): 3 temas trocados por data-tema
+   Medidas dentro do convite usam cqw (% da largura da tela do celular),
+   então tudo escala junto com o celular.
+   ===================================================================== */
+
+/* ---------- layout da abertura ---------- */
+.abertura{
+  max-width:var(--max);margin:0 auto;padding:8px var(--margem) 72px;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);
+  /* linhas vazias em cima e embaixo centralizam o texto ao lado do celular */
+  grid-template-areas:". arte" "titulo arte" "temas arte" "acoes arte" ". arte";
+  grid-template-rows:1fr auto auto auto 1fr;
+  column-gap:48px;row-gap:22px;
+}
+.abertura-titulo{grid-area:titulo;align-self:start}
+.temas{grid-area:temas;position:relative;z-index:2;align-self:start}
+.abertura-arte{grid-area:arte;position:relative;align-self:center}
+.acoes{grid-area:acoes;align-self:start}
+.topo{position:relative;z-index:10}
+
+.abertura h1{font:400 clamp(2.5rem,6vw,5.2rem)/.96 var(--serif);letter-spacing:-.025em}
+.linha{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.linha > span{display:block}
+.sub{margin-top:16px;font-size:clamp(1.05rem,1.6vw,1.25rem);color:var(--suave)}
+.acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+
+/* escolha da festa */
+.temas{display:flex;flex-wrap:wrap;gap:8px}
+.tema{
+  min-height:46px;padding:0 20px;border-radius:999px;border:2px solid transparent;
+  font:600 15px/1 var(--sans);color:var(--tinta);cursor:pointer;
+  transition:border-color .2s,transform .2s;
+}
+.t-aniversario{background:var(--amarelo)}
+.t-bebe{background:var(--azul-claro)}
+.t-revelacao{background:var(--rosa)}
+.tema:hover{border-color:rgba(22,21,58,.35)}
+.tema[aria-pressed="true"]{border-color:var(--tinta)}
+
+/* balões atrás do celular */
+.baloes{position:absolute;left:-14%;top:-6%;width:128%;height:auto;overflow:visible;z-index:0;pointer-events:none}
+.b-amarelo{fill:var(--amarelo)}
+.b-azul{fill:var(--azul)}
+.b-coral{fill:var(--coral)}
+.b-linha{fill:none;stroke:var(--tinta);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* tamanho do celular: sempre cabe na altura da tela */
+.demo{
+  position:relative;z-index:1;margin-inline:auto;
+  width:clamp(280px,calc((100vh - 150px) * .47),360px);
+  width:clamp(280px,calc((100svh - 150px) * .47),360px);
+}
+.fone-demo{border-radius:44px}
+.demo-dica{margin-top:16px;text-align:center;font-size:14px;font-weight:500;color:var(--suave)}
+
+/* ---------- o convite ---------- */
+.cv{
+  /* tema padrão = aniversário */
+  --bg:#f3e3bf;--bg-capa:#f3e3bf;--ink:#2f5d34;--suave2:#5f7048;
+  --acc:#2f5d34;--acc-ink:#f3e3bf;--dest:#c0561f;
+  --card:rgba(255,255,255,.6);--traco:rgba(47,93,52,.22);
+  --corpo:"Fredoka",var(--sans);--display:"Fredoka",var(--sans);
+  --nome:30cqw;--nome-peso:600;--nome-estilo:normal;--nome-linha:.95;
+
+  position:relative;container-type:inline-size;overflow:hidden;
+  aspect-ratio:9/18.5;border-radius:34px;
+  background:var(--bg);color:var(--ink);font-family:var(--corpo);
+  -webkit-tap-highlight-color:transparent;
+}
+.cv[data-tema="bebe"]{
+  --bg:#eaf0ff;--bg-capa:linear-gradient(#c9daff,#f2f6ff 72%);--ink:#2c43c2;--suave2:#4a5ab0;
+  --acc:#2c43c2;--acc-ink:#fff;--dest:#d6456f;
+  --card:rgba(255,255,255,.8);--traco:rgba(44,67,194,.2);
+  --display:"Dancing Script",cursive;--nome:30cqw;--nome-peso:700;--nome-linha:1;
+}
+.cv[data-tema="revelacao"]{
+  --bg:#fff6ee;--bg-capa:linear-gradient(160deg,#9cc8ff 0 50%,#ffb8c9 50% 100%);--ink:#16153a;--suave2:#5d5c78;
+  --acc:#16153a;--acc-ink:#fff;--dest:#d6335f;
+  --card:#fff;--traco:rgba(22,21,58,.18);
+  --corpo:var(--sans);--display:var(--serif);--nome:21cqw;--nome-peso:400;--nome-estilo:italic;--nome-linha:1;
+}
+
+/* barrinhas de progresso (estilo Stories) */
+.cv-passos{position:absolute;z-index:4;top:8cqw;left:6cqw;right:6cqw;display:flex;gap:1.6cqw}
+.cv-passo{
+  flex:1;height:8cqw;padding:0;border:0;background:none;cursor:pointer;
+  display:flex;align-items:center;
+}
+.cv-passo i{display:block;width:100%;height:1.2cqw;border-radius:9px;background:var(--traco);overflow:hidden}
+.cv-passo i::after{
+  content:"";display:block;height:100%;background:var(--ink);
+  transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.22,.8,.3,1);
+}
+.cv-passo.feito i::after,.cv-passo[aria-current="step"] i::after{transform:scaleX(1)}
+.cv-passo:disabled{cursor:default;opacity:.6}
+
+/* trilho que desliza */
+.cv-janela{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;cursor:grab}
+.cv-janela.arrastando{cursor:grabbing}
+.cv-trilho{display:flex;width:500%;height:100%;will-change:transform;contain:layout style}
+.cv-tela{
+  position:relative;flex:0 0 20%;height:100%;overflow-x:hidden;overflow-y:auto;
+  display:flex;flex-direction:column;gap:4cqw;padding:19cqw 7cqw 7cqw;
+  background:var(--bg);overscroll-behavior:contain;scrollbar-width:none;
+  font-size:4.6cqw;line-height:1.3;
+}
+.cv-tela::-webkit-scrollbar{display:none}
+.cv-capa{background:var(--bg-capa)}
+.cv-tela h3,.cv-tela p,.cv-tela ul{margin:0}
+
+/* decoração da capa (um desenho por tema) */
+.cv-deco{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+.cv[data-tema="aniversario"] .d-aniversario,
+.cv[data-tema="bebe"] .d-bebe,
+.cv[data-tema="revelacao"] .d-revelacao{display:block}
+
+/* botões do convite */
+.cv-btn{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:max(46px,14cqw);padding:0 5cqw;border:0;border-radius:99px;
+  background:var(--acc);color:var(--acc-ink);
+  font:600 5cqw/1 var(--corpo);text-decoration:none;cursor:pointer;
+  transition:opacity .2s;
+}
+.cv-btn:disabled{opacity:.38;cursor:not-allowed}
+.cv-tela :focus-visible,.cv-passos :focus-visible{outline:.9cqw solid var(--dest);outline-offset:.6cqw}
+.cv-toque{
+  position:absolute;right:5cqw;top:50%;width:7cqw;height:7cqw;margin-top:-3.5cqw;
+  border-radius:50%;border:.9cqw solid var(--acc-ink);opacity:0;pointer-events:none;
+}
+.cv-fim{margin-top:auto}
+
+/* 1. capa */
+.cv-capa{align-items:center;text-align:center;justify-content:space-between;padding-top:20cqw}
+.cv-chamada{position:relative;font-size:4.4cqw;font-weight:600;color:var(--dest)}
+.cv-centro{position:relative;display:flex;flex-direction:column;align-items:center}
+.cv-pre{font-size:6.4cqw;font-weight:500}
+.cv-nome{
+  font-family:var(--display);font-weight:var(--nome-peso);font-style:var(--nome-estilo);
+  font-size:var(--nome);line-height:var(--nome-linha);margin:1cqw 0 2cqw;
+}
+.cv-sub{font-size:7.6cqw;font-weight:600;color:var(--dest)}
+.cv[data-tema="revelacao"] .cv-sub{font-family:var(--corpo);font-size:6.6cqw;color:var(--ink)}
+.cv-pe{position:relative;width:100%;display:grid;gap:4cqw}
+.cv-data{font-size:5cqw;font-weight:500}
+
+/* títulos das outras telas */
+.cv-titulo{font:var(--nome-peso) 8.6cqw/1.05 var(--display);font-style:var(--nome-estilo)}
+.cv[data-tema="aniversario"] .cv-titulo{font-weight:600}
+.cv[data-tema="bebe"] .cv-titulo{font-size:10.5cqw}
+.cv-rot{font-size:3.9cqw;font-weight:600;color:var(--suave2)}
+
+/* 2. detalhes */
+.cv-info{display:grid;gap:3cqw}
+.cv-info li{display:grid;gap:.6cqw;padding:3.8cqw 5cqw;background:var(--card);border-radius:5cqw}
+.cv-info .rot{font-size:3.9cqw;font-weight:600;color:var(--suave2)}
+.cv-info strong{font-size:5.6cqw;font-weight:600;line-height:1.2}
+.cv-info em{font-style:normal;font-size:4.2cqw;color:var(--suave2)}
+.cv-falta{text-align:center;font-size:5cqw;margin-top:auto}
+.cv-falta b{font:var(--nome-peso) 9cqw/1 var(--display);font-style:var(--nome-estilo);color:var(--dest);margin:0 1cqw}
+.cv-falta + .cv-btn{margin-top:0}
+
+/* 3. presença */
+.cv-escolha{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.cv-opc,.cv-chip,.cv-presente,.cv-step,.cv-pix-btn{
+  font-family:var(--corpo);color:var(--ink);cursor:pointer;
+  border:.6cqw solid var(--traco);background:var(--card);
+  transition:background-color .2s,color .2s,border-color .2s;
+}
+.cv-opc{min-height:max(46px,14cqw);border-radius:5cqw;font-size:5.2cqw;font-weight:600}
+.cv-opc[aria-pressed="true"],.cv-chip[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.cv-extra{display:grid;gap:3cqw;overflow:hidden}
+.cv-extra[hidden]{display:none}
+.cv-stepper{display:flex;align-items:center;justify-content:space-between;padding:1.6cqw 2cqw;border-radius:5cqw;background:var(--card)}
+.cv-stepper output{font:var(--nome-peso) 8cqw/1 var(--display);font-style:var(--nome-estilo)}
+.cv-step{width:max(44px,12cqw);height:max(44px,12cqw);border-radius:50%;font-size:6.4cqw;line-height:1;padding:0}
+.cv-step:disabled{opacity:.35;cursor:default}
+.cv-nomes{display:grid;gap:2cqw;overflow:hidden}
+.cv-nomes label{display:block;overflow:hidden}
+.cv-nomes input{
+  display:block;width:100%;height:max(46px,12.5cqw);padding:0 4cqw;border-radius:4cqw;
+  border:.6cqw solid var(--traco);background:#fff;color:#16153a;
+  font:400 max(16px,4.8cqw) var(--corpo); /* 16px mínimo: evita o zoom automático do iPhone */
+}
+.cv-nomes input:focus{outline:.9cqw solid var(--dest);outline-offset:.2cqw}
+.cv-chips{display:flex;flex-wrap:wrap;gap:2cqw}
+.cv-chip{min-height:max(42px,11cqw);padding:0 3.6cqw;border-radius:99px;font-size:4.2cqw;font-weight:500}
+
+/* 4. presente */
+.cv-presentes{display:grid;gap:2.2cqw}
+.cv-presente{
+  width:100%;min-height:max(46px,13cqw);padding:0 4cqw;border-radius:4.5cqw;
+  display:flex;align-items:center;justify-content:space-between;gap:3cqw;text-align:left;
+  font-size:4.6cqw;font-weight:500;
+}
+.cv-presente .estado{flex:none;font-size:3.8cqw;font-weight:600;color:var(--dest)}
+.cv-presente[aria-pressed="true"]{border-color:var(--acc);background:var(--card);box-shadow:inset 0 0 0 .5cqw var(--acc)}
+.cv-presente[aria-pressed="true"] .estado{color:var(--acc)}
+.cv-presente:disabled{cursor:default;opacity:.5}
+.cv-presente:disabled .nome{text-decoration:line-through}
+.cv-presente:disabled .estado{color:var(--suave2)}
+.cv-pix{display:grid;gap:2cqw}
+.cv-pix-btn{
+  width:100%;min-height:max(46px,13cqw);padding:0 4cqw;border-radius:4.5cqw;border-style:dashed;border-color:var(--ink);background:transparent;
+  display:flex;align-items:center;justify-content:space-between;gap:3cqw;font-size:4.4cqw;font-weight:500;
+}
+.cv-pix-btn b{font-weight:600;color:var(--dest)}
+
+/* 5. pronto */
+.cv-pronto{align-items:center;text-align:center;padding-top:22cqw}
+.cv-ok{width:21cqw;height:21cqw;flex:none;overflow:visible}
+.cv-ok circle{fill:var(--acc)}
+.cv-ok path{fill:none;stroke:var(--acc-ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.cv-resumo{display:grid;gap:1cqw;font-size:5cqw}
+.cv-resumo span:first-child{font-weight:600}
+.cv-painel{
+  width:100%;display:grid;grid-template-columns:1fr 1fr;gap:1cqw 3cqw;padding:3.6cqw 4cqw;
+  background:var(--card);border-radius:5cqw;
+}
+.cv-painel .cv-rot{grid-column:1 / -1}
+.cv-painel div{display:grid;gap:0}
+.cv-painel b{font:var(--nome-peso) 10cqw/1 var(--display);font-style:var(--nome-estilo);color:var(--dest)}
+.cv-painel span{font-size:3.9cqw;color:var(--suave2)}
+.cv-pronto .cv-btn{margin-top:auto}
+.cv-refazer{
+  min-height:44px;background:none;border:0;cursor:pointer;color:var(--ink);
+  font:600 4.2cqw var(--corpo);text-decoration:underline;text-underline-offset:.8cqw;
+}
+
+/* confete */
+.cv-confete{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.peca{
+  position:absolute;left:50%;top:42%;display:block;width:7px;height:12px;border-radius:2px;
+  will-change:transform,opacity;
+}
+
+/* ---------- telas menores ---------- */
+@media (max-width:860px){
+  .abertura{
+    grid-template-columns:1fr;
+    grid-template-areas:"titulo" "temas" "arte" "acoes";
+    grid-template-rows:auto;
+    row-gap:18px;padding-bottom:56px;
+    overflow-x:clip; /* os balões passam da borda: não podem alargar a página */
+  }
+  .abertura-titulo{margin-top:4px}
+  .sub{margin-top:10px}
+  .baloes{left:-22%;width:144%;top:-12%}
+  .demo{
+    width:min(100%,360px,calc((100vh - 30px) * .55));
+    width:min(100%,360px,calc((100svh - 30px) * .55));
+  }
+  .cv{aspect-ratio:9/16.4}
+  .acoes{justify-content:center}
+}
+@media (max-width:640px){
+  .temas{gap:6px}
+  .tema{min-height:44px;padding:0 12px;font-size:13.5px}
+  .acoes .btn{padding:15px 20px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  .cv-passo i::after,.cv-opc,.cv-chip,.cv-presente,.cv-step,.cv-pix-btn,.tema{transition:none}
+}

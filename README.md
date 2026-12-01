@@ -8,10 +8,13 @@ A versão anterior está em `Downloads/convite-digital-site-versao-1`.
 2. Instale a extensão "Live Server" e clique em "Go Live".
 
 ## Estrutura
-- `index.html`: conteúdo (abertura, festas + modelos, valor, contato).
-- `css/style.css`: visual. Cores no bloco `:root`, no topo.
+- `index.html`: conteúdo (abertura com o convite de exemplo, festas + modelos, valor, contato).
+- `css/style.css`: visual geral. Cores no bloco `:root`, no topo.
+- `css/demo.css`: abertura e o convite de exemplo (os 3 temas ficam no começo do arquivo).
 - `js/main.js`: WhatsApp, filtro por festa, botão de copiar número.
-- `js/animacoes.js`: todas as animações (mapa no topo do arquivo).
+- `js/demo.js`: regras do convite de exemplo e os textos de cada tema (objeto `TEMAS`).
+- `js/demo-animacoes.js`: animações de dentro do convite (troca de tela, deslizar, confete...).
+- `js/animacoes.js`: animações da página (entrada, galeria, filtro, preço).
 
 ## O que editar
 - **Preço:** em `index.html`, procure `TROQUE O VALOR AQUI`. Mude só o número.

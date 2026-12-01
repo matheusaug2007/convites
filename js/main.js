@@ -8,17 +8,14 @@ const MENSAGEM_PADRAO = "Olá, Matheus! Quero um convite digital para a minha fe
 const NOMES_FESTA = { aniversario: "aniversário", bebe: "chá de bebê", revelacao: "chá revelação" };
 
 // 1. Todo link com data-wa abre o WhatsApp. data-msg troca a mensagem.
+//    urlWhatsApp também é usada pelo convite de exemplo (demo.js).
+function urlWhatsApp(msg) {
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg || MENSAGEM_PADRAO)}`;
+}
 document.querySelectorAll("[data-wa]").forEach((el) => {
-  const msg = el.dataset.msg || MENSAGEM_PADRAO;
-  el.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+  el.href = urlWhatsApp(el.dataset.msg);
   el.target = "_blank";
   el.rel = "noopener";
-});
-
-// 2. Celulares da abertura: copiam a tela do modelo indicado em data-copia.
-document.querySelectorAll("[data-copia]").forEach((fone) => {
-  const tela = document.querySelector(`#m-${fone.dataset.copia} .tela`);
-  if (tela) fone.appendChild(tela.cloneNode(true));
 });
 
 // 3. Filtro por festa

@@ -67,30 +67,6 @@ button{font:inherit;color:inherit}
 .logo{font:700 19px var(--sans);text-decoration:none;letter-spacing:-.01em}
 .logo span{color:var(--azul)}
 
-/* ---------- abertura ---------- */
-.abertura{
-  max-width:var(--max);margin:0 auto;padding:24px var(--margem) 80px;
-  display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;
-}
-.abertura h1{font:400 clamp(3rem,7vw,6.2rem)/.95 var(--serif);letter-spacing:-.025em}
-.linha{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
-.linha > span{display:block}
-.sub{margin-top:22px;font-size:clamp(1.05rem,1.6vw,1.25rem);color:var(--suave);max-width:24em}
-.acoes{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px}
-
-.abertura-arte{position:relative}
-.baloes{position:absolute;left:-4%;top:-8%;width:108%;height:auto;overflow:visible;z-index:0}
-.b-amarelo{fill:var(--amarelo)}
-.b-azul{fill:var(--azul)}
-.b-coral{fill:var(--coral)}
-.b-linha{fill:none;stroke:var(--tinta);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-
-.leque{position:relative;z-index:1;width:min(100%,520px);aspect-ratio:520/470;margin:16% auto 0}
-.fone-pos{position:absolute;width:38%}
-.fone-pos.p1{left:1%;top:9%;transform:rotate(-9deg)}
-.fone-pos.p2{left:31%;top:0;z-index:2}
-.fone-pos.p3{left:61%;top:9%;transform:rotate(9deg)}
-
 /* ---------- celular ---------- */
 .fone{
   position:relative;background:var(--tinta);padding:3.2%;
@@ -281,15 +257,10 @@ button{font:inherit;color:inherit}
   .galeria{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:860px){
-  .abertura{grid-template-columns:1fr;padding-bottom:56px;gap:8px}
-  .leque{width:min(100%,400px);margin-top:18%}
   .valor-dentro{grid-template-columns:1fr;padding-block:64px}
 }
 @media (max-width:640px){
   body{font-size:16px}
-  .abertura{gap:36px}
-  .acoes{gap:10px}
-  .acoes .btn{padding:15px 20px;font-size:15px}
   .modelos{padding-block:56px 72px}
   .nichos{gap:8px;margin-top:20px}
   .nicho{min-height:150px;padding:14px;gap:14px;border-radius:18px}

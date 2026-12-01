@@ -4,7 +4,8 @@
 
    Mapa do arquivo
    0. AJUSTES ........... tempos e curvas usados em tudo (mexa aqui primeiro)
-   1. Abertura .......... topo, título, celulares abrindo em leque, balões subindo
+   1. Abertura .......... topo, título, celular com o convite subindo, balões subindo
+                          (o que acontece DENTRO do convite está em demo-animacoes.js)
    2. Balões flutuando .. balanço lento e contínuo; pausa fora da tela
    3. Galeria ........... modelos aparecem ao chegar na seção (uma vez só)
    4. Filtro ............ troca de festa: cards deslizam para o novo lugar
@@ -46,15 +47,13 @@
       .from(".abertura h1 .linha > span", {
         yPercent: 110, duration: 1.1, ease: AJUSTES.curvaForte, stagger: 0.12,
       }, 0.1)
-      .from(".sub, .acoes", { autoAlpha: 0, y: 18, stagger: AJUSTES.intervalo }, 0.55)
-      // celulares sobem juntos, empilhados no meio...
-      .from(".leque .fone", {
-        y: 260, autoAlpha: 0, duration: 1.1, ease: AJUSTES.curvaForte, stagger: AJUSTES.intervalo,
+      .from(".sub, .temas", { autoAlpha: 0, y: 18, stagger: AJUSTES.intervalo }, 0.5)
+      // o celular com o convite sobe e se acomoda
+      .from(".fone-demo", {
+        y: 150, autoAlpha: 0, rotation: 4, duration: 1.1, ease: AJUSTES.curvaForte,
       }, 0.3)
-      // ...e abrem em leque
-      .from(".fone-pos.p1", { rotation: 0, xPercent: 78, ease: AJUSTES.curvaMola, duration: 1 }, 1.05)
-      .from(".fone-pos.p3", { rotation: 0, xPercent: -78, ease: AJUSTES.curvaMola, duration: 1 }, "<")
-      // balões sobem por trás dos celulares
+      .from(".acoes", { autoAlpha: 0, y: 18 }, 0.9)
+      // balões sobem por trás do celular
       .from(".balao", { y: 340, duration: 2, ease: "power2.out", stagger: 0.18 }, 0.4)
       .from(".balao", { autoAlpha: 0, duration: 0.6, ease: "none", stagger: 0.18 }, 0.4)
       .from(".confete path", {
@@ -203,7 +202,9 @@
   const mm = gsap.matchMedia();
 
   mm.add("(prefers-reduced-motion: no-preference)", () => {
-    abertura();
+    // Conexão lenta: se o GSAP chegou depois da página já estar à mostra (3 s),
+    // pula a entrada para nada sumir e reaparecer.
+    if (raiz.classList.contains("anim-pendente")) abertura();
     baloesFlutuando();
     galeria();
     const desfazerPreco = preco();
