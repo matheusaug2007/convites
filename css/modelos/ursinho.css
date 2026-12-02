@@ -35,7 +35,7 @@
 .ur-pontos{flex:1;display:flex;justify-content:center;gap:2.6cqw}
 .ur-ponto{
   display:block;width:2.8cqw;height:2.8cqw;border-radius:50%;background:rgba(122,78,45,.2);
-  transition:transform .35s cubic-bezier(.34,1.8,.64,1),background-color .3s;
+  transition:transform .25s cubic-bezier(.22,1,.36,1),background-color .25s;
 }
 .ur-ponto.feito{background:var(--marrom)}
 .ur-ponto.atual{background:var(--marrom);transform:scale(1.6)}

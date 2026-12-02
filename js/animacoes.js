@@ -43,7 +43,7 @@
       .from(".balao", { y: 340, duration: 2, ease: "power2.out", stagger: 0.18 }, 0.3)
       .from(".balao", { autoAlpha: 0, duration: 0.6, ease: "none", stagger: 0.18 }, 0.3)
       .from(".abertura-arte .confete path", {
-        scale: 0, transformOrigin: "50% 50%", ease: AJ.mola, duration: 0.5, stagger: 0.06,
+        scale: 0.6, autoAlpha: 0, transformOrigin: "50% 50%", ease: "power3.out", duration: 0.5, stagger: 0.06,
       }, 1.4);
   }
 
@@ -143,13 +143,12 @@
     const halo = botao.querySelector(".btn-whats-halo");
     const icone = botao.querySelector("svg");
 
-    // Pulso do botão: só roda enquanto a seção está na tela.
-    const pulso = gsap.timeline({ paused: true })
-      .to(botao, { scale: 1.04, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: -1 }, 0);
+    // Um único efeito contínuo: a onda (halo) saindo do botão, só enquanto a seção está na tela.
+    // O ícone dá uma sacudida curta (2x) cada vez que o botão aparece, em vez de repetir para sempre.
     const onda = gsap.fromTo(halo, { scale: 1, opacity: 0.45 },
       { scale: 1.35, opacity: 0, duration: 1.6, ease: "power1.out", repeat: -1, repeatDelay: 0.3, paused: true });
     gsap.set(icone, { transformOrigin: "50% 50%" });
-    const toque = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 3.2 })
+    const toque = gsap.timeline({ paused: true, repeat: 1, repeatDelay: 1.4 })
       .to(icone, { rotation: -16, duration: 0.09 })
       .to(icone, { rotation: 14, duration: 0.09 })
       .to(icone, { rotation: -10, duration: 0.09 })
@@ -160,7 +159,7 @@
 
     const entrada = gsap.timeline({
       scrollTrigger: { trigger: ".fechamento", start: "top 70%", once: true },
-      onComplete: () => { pulso.play(); onda.play(); toque.play(); },
+      onComplete: () => { onda.play(); toque.play(0); },
     })
       .from(bolha, { autoAlpha: 0, y: 16, scale: 0.9, transformOrigin: "100% 100%", duration: 0.4, ease: "back.out(1.7)" })
       .add(() => bolha.classList.add("digitando"))
@@ -174,7 +173,8 @@
       trigger: ".fechamento", start: "top bottom", end: "bottom top",
       onToggle: (st) => {
         if (!entrada.progress() || entrada.progress() < 1) return;
-        [pulso, onda, toque].forEach((a) => (st.isActive ? a.play() : a.pause()));
+        if (st.isActive) { onda.play(); toque.restart(); }
+        else { onda.pause(); toque.pause(); }
       },
     });
 

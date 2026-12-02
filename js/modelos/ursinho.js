@@ -348,7 +348,7 @@
         rosto.className = "ur-conv";
         rosto.innerHTML = ROSTO;
         caixa.append(rosto);
-        if (!K.semMov()) gsap.from(rosto, { scale: 0, y: 10, duration: 0.45, ease: "back.out(2.4)" });
+        if (!K.semMov()) gsap.from(rosto, { scale: 0.7, y: 10, autoAlpha: 0, duration: 0.3, ease: "power3.out" });
       }
     }
 
@@ -461,7 +461,7 @@
       if (K.semMov()) return;
       const capa = $(".ur-capa");
       gsap.timeline({ delay: 0.2 })
-        .from(capa.querySelectorAll(".ur-estrela"), { scale: 0, rotation: -90, duration: 0.5, ease: "back.out(2.4)", stagger: 0.1 }, 0)
+        .from(capa.querySelectorAll(".ur-estrela"), { scale: 0.5, autoAlpha: 0, rotation: -45, duration: 0.5, ease: "back.out(1.6)", stagger: 0.1 }, 0)
         .from(capa.querySelector(".ur-chamada"), { y: -14, autoAlpha: 0, duration: 0.5 }, 0.1)
         // o ursinho sobe de baixo, como se espiasse
         .from(capa.querySelector(".ur-grande"), { y: 90, scale: 0.8, autoAlpha: 0, duration: 0.9, ease: "back.out(1.6)" }, 0.15)

@@ -1,0 +1,11 @@
+# Skills de IA instaladas neste projeto (são ferramentas locais, não fazem parte do site)
+.agents/
+.claude/
+.aider-desk/
+skills-lock.json
+
+# Relatórios de auditoria de movimento (gerados pela skill, para ler localmente)
+motion-audits/
+
+# Capturas de tela de teste
+.playwright-mcp/

@@ -508,9 +508,9 @@
         }, 0)
         .from(capa.querySelectorAll(".cf-chamada, .cf-pre"), { y: 20, autoAlpha: 0, duration: 0.4, stagger: 0.08 }, 0.2)
         // letras do nome saltam uma a uma
-        .from(letras, { scale: 0, y: 40, rotation: () => gsap.utils.random(-25, 25), duration: 0.7, ease: AJ.salto, stagger: 0.09 }, 0.35)
+        .from(letras, { scale: 0.4, autoAlpha: 0, y: 40, rotation: () => gsap.utils.random(-25, 25), duration: 0.7, ease: AJ.salto, stagger: 0.09 }, 0.35)
         // selo da idade chega girando
-        .from(capa.querySelector(".cf-selo"), { scale: 0, rotation: -200, duration: 0.8, ease: "back.out(1.8)" }, 0.65)
+        .from(capa.querySelector(".cf-selo"), { scale: 0.5, autoAlpha: 0, rotation: -200, duration: 0.8, ease: "back.out(1.8)" }, 0.65)
         .from(capa.querySelectorAll(".cf-data, .cf-pe .cf-btn"), { y: 24, autoAlpha: 0, duration: 0.5, ease: "back.out(1.6)", stagger: 0.08 }, 0.75)
         .add(movimentoContinuo);
     }

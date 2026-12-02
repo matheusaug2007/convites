@@ -130,7 +130,7 @@
     setaProxima.disabled = indice === slides.length - 1;
 
     if (animar && !semMov()) {
-      gsap.fromTo([infoFesta, infoNome], { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.05, ease: "power2.out", overwrite: true });
+      gsap.fromTo([infoFesta, infoNome], { y: 8, autoAlpha: 0, filter: "blur(4px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)", duration: 0.3, stagger: 0.04, ease: "power2.out", overwrite: true, clearProps: "filter" });
     }
   }
 
@@ -252,7 +252,7 @@
     if (!semMov()) {
       gsap.fromTo(fundo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 });
       gsap.fromTo(fone, { y: 60, scale: 0.9, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.55, ease: "back.out(1.5)" });
-      gsap.fromTo(fechar, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.4, delay: 0.3, ease: "back.out(2)" });
+      gsap.fromTo(fechar, { scale: 0.85, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.3, delay: 0.3, ease: "power3.out" });
       if (temModo) gsap.fromTo(modoBox, { scale: 0.8, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.4, delay: 0.25, ease: "back.out(1.8)" });
     }
   }

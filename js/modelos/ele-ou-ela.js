@@ -254,7 +254,7 @@
           const b = document.createElement("i");
           b.className = "ee-bolinha meu";
           caixa.append(b);
-          if (!K.semMov()) gsap.from(b, { scale: 0, duration: 0.5, ease: "back.out(3)" });
+          if (!K.semMov()) gsap.from(b, { scale: 0.6, autoAlpha: 0, duration: 0.3, ease: "power3.out" });
         }
       });
     }

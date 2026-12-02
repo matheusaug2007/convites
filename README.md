@@ -3,6 +3,10 @@
 Site estático (HTML, CSS e JS puro). Não precisa instalar nada.
 A primeira versão está em `Downloads/convite-digital-site-versao-1`; as outras, no histórico do Git.
 
+## Design
+As regras de visual, letras, respiro e movimento (e o porquê de cada uma) estão em [DESIGN.md](DESIGN.md).
+Leia antes de criar ou mudar um modelo.
+
 ## Rodar no computador
 1. Abra a pasta no VS Code.
 2. Instale a extensão "Live Server" e clique em "Go Live".

@@ -51,12 +51,13 @@ window.Kit = (() => {
   // Link do WhatsApp (a função urlWhatsApp vem do main.js).
   const linkWhatsApp = (msg) => (typeof urlWhatsApp === "function" ? urlWhatsApp(msg) : "#");
 
-  // Botões afundam ao toque e voltam com mola. Devolve a função que desliga.
+  // Botões afundam ao toque e voltam rápido, sem quicar (botão que se toca muitas vezes não deve balançar).
+  // Devolve a função que desliga.
   function toqueMola(raiz, seletor) {
     let atual = null;
     const soltar = () => {
       if (!atual) return;
-      gsap.to(atual, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.5)", overwrite: "auto" });
+      gsap.to(atual, { scale: 1, duration: 0.2, ease: "power3.out", overwrite: "auto" });
       atual = null;
     };
     const apertar = (e) => {

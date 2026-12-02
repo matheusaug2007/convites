@@ -68,7 +68,7 @@
 .nu-dados dd b{font:italic 400 8cqw/1 "Instrument Serif",Georgia,serif;color:var(--azul)}
 .nu-status{display:flex;align-items:center;gap:2cqw}
 .nu-lampada{flex:none;width:3.6cqw;height:3.6cqw;border-radius:50%;background:var(--ambar)}
-.nu-lampada[data-estado="espera"]{animation:nu-pisca 1.6s ease-in-out infinite}
+.nu-lampada[data-estado="espera"]{animation:nu-pisca 1.6s ease-in-out 3}   /* pisca 3 vezes e fica âmbar */
 .nu-lampada[data-estado="ok"]{background:var(--ok);box-shadow:0 0 0 1cqw rgba(47,191,113,.25)}
 .nu-lampada[data-estado="fora"]{background:var(--cinza)}
 @keyframes nu-pisca{50%{opacity:.35}}

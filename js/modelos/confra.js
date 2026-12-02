@@ -255,16 +255,19 @@
       if (estado.fase === nome) return;
       const atual = $(`[data-passo="${estado.fase}"]`);
       const prox = $(`[data-passo="${nome}"]`);
+      // Onde a mesa está antes de encolher no final (a animação usa só transform, não o layout).
+      const antes = nome === "fim" && !K.semMov() ? $(".cm-mesa").getBoundingClientRect() : null;
       estado.fase = nome;
       raiz.dataset.fase = nome;
       atualizarProgresso();
       prox.hidden = false;
       $(".cm-painel").scrollTop = 0;
+      if (antes) encolherMesa(antes);
       if (K.semMov()) atual.hidden = true;
       else {
         gsap.timeline({ onComplete: () => { atual.hidden = true; gsap.set([atual, prox], { clearProps: "transform,opacity,visibility" }); } })
-          .to(atual, { y: -10, autoAlpha: 0, duration: 0.25, ease: "power2.in" })
-          .fromTo(prox, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "power3.out" }, 0.2);
+          .to(atual, { y: -8, autoAlpha: 0, duration: 0.2, ease: "power2.in" })
+          .fromTo(prox, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, ease: "power3.out" }, 0.15);
       }
       $("[data-aviso]").textContent = prox.querySelector(".cm-q").textContent;
       if (nome === "amigo") aparecer($(".cm-cabeceira"), { queda: true });
@@ -273,12 +276,23 @@
       if (nome === "fim") fim();
     }
 
-    // Faz um elemento da mesa aparecer (cai de cima ou entra aos poucos).
+    // A mesa encolhe no final: o layout muda de uma vez e a mesa "voa" do tamanho antigo para o novo
+    // (FLIP: só transform, sem animar largura/altura).
+    function encolherMesa(antes) {
+      const mesa = $(".cm-mesa");
+      const depois = mesa.getBoundingClientRect();
+      if (!antes.width || !depois.width) return;
+      gsap.fromTo(mesa,
+        { x: antes.left + antes.width / 2 - (depois.left + depois.width / 2), y: antes.top + antes.height / 2 - (depois.top + depois.height / 2), scale: antes.width / depois.width },
+        { x: 0, y: 0, scale: 1, duration: 0.6, ease: "power3.inOut", clearProps: "transform" });
+    }
+
+    // Faz um elemento da mesa aparecer (pousa de cima ou entra aos poucos). Nada surge do nada: parte de ~85%.
     function aparecer(el, { queda = false, filhos = false } = {}) {
       el.hidden = false;
       if (K.semMov()) return;
-      if (filhos) gsap.from(el.querySelectorAll(".cm-item"), { scale: 0.6, autoAlpha: 0, duration: 0.55, ease: "back.out(1.8)", stagger: 0.09, clearProps: "transform,opacity,visibility" });
-      else if (queda) gsap.from(el.firstElementChild, { y: -36, scale: 0.7, autoAlpha: 0, duration: 0.8, ease: "bounce.out", clearProps: "transform,opacity,visibility" });
+      if (filhos) gsap.from(el.querySelectorAll(".cm-item"), { scale: 0.85, autoAlpha: 0, duration: 0.4, ease: "power3.out", stagger: 0.07, clearProps: "transform,opacity,visibility" });
+      else if (queda) gsap.from(el.firstElementChild, { y: -24, scale: 0.85, autoAlpha: 0, duration: 0.5, ease: "power3.out", clearProps: "transform,opacity,visibility" });
     }
 
     function entrada() {
@@ -287,7 +301,7 @@
       gsap.timeline({ delay: 0.1 })
         .from($$(".cm-topo > *"), { y: -10, autoAlpha: 0, duration: 0.5, stagger: 0.08, clearProps: "transform,opacity,visibility" }, 0)
         .from($(".cm-tampo"), { scale: 0.94, autoAlpha: 0, duration: 0.8, ease: "power3.out" }, 0.1)
-        .from($$(".cm-lugar"), { scale: 0, autoAlpha: 0, duration: 0.5, ease: "back.out(1.8)", stagger: { each: 0.05, from: "center" }, clearProps: "transform,opacity,visibility" }, 0.35)
+        .from($$(".cm-lugar"), { scale: 0.85, autoAlpha: 0, duration: 0.4, ease: "power3.out", stagger: { each: 0.05, from: "center" }, clearProps: "transform,opacity,visibility" }, 0.35)
         .from($$(".cm-passo[data-passo='lugar'] > *"), { y: 14, autoAlpha: 0, duration: 0.5, stagger: 0.08, clearProps: "transform,opacity,visibility" }, 0.7);
     }
 
@@ -359,14 +373,34 @@
       const abrir = $("[data-nomes-abrir]");
       abrir.hidden = n === 0;
       const caixa = $(".cm-nomes");
-      if (n === 0) caixa.hidden = true;
+      if (n === 0) mostrarNomes(false);
       if (!caixa.hidden) construirNomes();
     }
 
     function abrirNomes() {
       const caixa = $(".cm-nomes");
-      caixa.hidden = !caixa.hidden;
-      if (!caixa.hidden) { construirNomes(); const p = caixa.querySelector("input"); if (p) p.focus({ preventScroll: true }); }
+      const abrindo = caixa.hidden || estado.fechandoNomes;
+      if (abrindo) { construirNomes(); mostrarNomes(true); const p = caixa.querySelector("input"); if (p) p.focus({ preventScroll: true }); }
+      else mostrarNomes(false);
+    }
+
+    // A caixa de nomes aparece/some com um fade curto (150–200ms), em vez de piscar.
+    function mostrarNomes(sim) {
+      const caixa = $(".cm-nomes");
+      if (K.semMov()) { caixa.hidden = !sim; return; }
+      gsap.killTweensOf(caixa);
+      estado.fechandoNomes = false;
+      if (sim) {
+        caixa.hidden = false;
+        gsap.fromTo(caixa, { autoAlpha: 0, y: -6 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: "power2.out", clearProps: "transform,opacity,visibility" });
+      } else if (!caixa.hidden) {
+        estado.fechandoNomes = true;
+        gsap.to(caixa, { autoAlpha: 0, duration: 0.15, ease: "power2.in", onComplete: () => {
+          estado.fechandoNomes = false;
+          caixa.hidden = true;
+          gsap.set(caixa, { clearProps: "opacity,visibility" });
+        } });
+      }
     }
 
     function construirNomes() {
@@ -400,7 +434,7 @@
         voar(presente, cadeira(estado.meu), PRESENTE, () => selo(estado.meu, PRESENTE, "Amigo secreto"));
         presente.classList.add("usado");
       } else if (!K.semMov()) {
-        gsap.to(presente.firstElementChild, { autoAlpha: 0.25, y: -6, duration: 0.5 });
+        gsap.to(presente.firstElementChild, { autoAlpha: 0.25, y: -6, duration: 0.3, ease: "power2.out" });
       }
       depois(escolha === "sim" ? 1100 : 600, () => irFase("leva"));
     }
@@ -468,7 +502,7 @@
       s.title = nome;
       s.innerHTML = icone;
       caixa.append(s);
-      if (!K.semMov()) gsap.from(s, { scale: 0, duration: 0.5, ease: "back.out(3)" });
+      if (!K.semMov()) gsap.from(s, { scale: 0.6, autoAlpha: 0, duration: 0.3, ease: "power3.out" });
     }
 
     // Um ícone sai de um lugar e voa até outro.
@@ -491,12 +525,17 @@
 
     function pop(el) {
       if (K.semMov()) return;
-      gsap.fromTo(el, { scale: 0.7 }, { scale: 1, duration: 0.6, ease: "elastic.out(1, 0.45)", overwrite: "auto" });
+      gsap.fromTo(el, { scale: 0.88 }, { scale: 1, duration: 0.25, ease: "power3.out", overwrite: "auto" });
     }
 
+    // "Não dá": um tremidinho curto de lado a lado (sem mola).
     function balancar(el) {
       if (K.semMov()) return;
-      gsap.fromTo(el, { x: -4 }, { x: 0, duration: 0.5, ease: "elastic.out(1.2, 0.25)", overwrite: "auto" });
+      gsap.killTweensOf(el, "x");
+      gsap.timeline()
+        .fromTo(el, { x: 0 }, { x: -5, duration: 0.06, ease: "power2.out" })
+        .to(el, { x: 4, duration: 0.08, ease: "power2.inOut" })
+        .to(el, { x: 0, duration: 0.1, ease: "power2.out" });
     }
 
     // A moeda cai no cofrinho e ele pula.

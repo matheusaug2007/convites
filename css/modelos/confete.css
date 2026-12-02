@@ -31,7 +31,7 @@
 .cf-pontos{flex:1;display:flex;justify-content:center;gap:2.4cqw}
 .cf-ponto{
   display:block;width:2.8cqw;height:2.8cqw;border-radius:50%;background:var(--cinza);
-  transition:transform .35s cubic-bezier(.34,1.8,.64,1),background-color .3s;
+  transition:transform .25s cubic-bezier(.22,1,.36,1),background-color .25s;
 }
 .cf-ponto.feito{background:var(--c)}
 .cf-ponto.atual{background:var(--c);transform:scale(1.6)}

@@ -197,7 +197,9 @@
 
     // O aviãozinho da rota vai e volta; as duas nuvens do fundo andam bem devagar.
     function movimentoContinuo() {
-      continuas.push(gsap.fromTo($(".nu-aviao-mini"), { left: "0%" }, { left: "88%", duration: 3.4, ease: "power1.inOut", repeat: -1, repeatDelay: 1.4 }));
+      // só transform (x), nunca "left": o caminho tem a largura do trilho e o avião anda 88% dele
+      const trilho = $(".nu-caminho");
+      continuas.push(gsap.fromTo($(".nu-aviao-mini"), { x: 0 }, { x: () => trilho.clientWidth * 0.88, duration: 3.4, ease: "power1.inOut", repeat: -1, repeatDelay: 1.4, invalidateOnRefresh: true }));
       $$(".nu-nv").forEach((n, k) => {
         continuas.push(gsap.to(n, { xPercent: k ? -14 : 14, duration: 14 + k * 4, ease: "sine.inOut", yoyo: true, repeat: -1 }));
       });

@@ -35,7 +35,6 @@
 /* ---------- palco e mesa ---------- */
 .cm-palco{
   flex:1 1 0;min-height:0;display:grid;place-items:center;padding:3cqw 4cqw;
-  transition:flex-basis .9s cubic-bezier(.4,0,.2,1);
 }
 .cm[data-fase="fim"] .cm-palco{flex:0 0 34%}
 .cm-mesa{position:relative;height:100%;aspect-ratio:74 / 100;max-width:100%;container-type:inline-size}
@@ -66,8 +65,8 @@
 }
 .cm-lugar.livre .cm-prato{background:transparent;border:.6cqw dashed #c3b898;box-shadow:none}
 .cm-lugar.livre .cm-prato::after{content:"+";font-size:7cqw;line-height:1;color:#a39878}
-.cm[data-fase="lugar"] .cm-lugar.livre .cm-prato,
-.cm[data-fase="gente"] .cm-lugar.livre .cm-prato{animation:cm-respira 2.8s ease-in-out infinite}
+/* convite para escolher o lugar: respira só 3 vezes e para (o "+" tracejado continua dizendo "toque aqui") */
+.cm[data-fase="lugar"] .cm-lugar.livre .cm-prato{animation:cm-respira 2.8s ease-in-out 3}
 .cm-pos:nth-child(even) .cm-prato{animation-delay:.5s !important}
 @keyframes cm-respira{50%{transform:scale(1.07)}}
 .cm-lugar.meu .cm-prato{
@@ -161,6 +160,5 @@
 
 @media (prefers-reduced-motion:reduce){
   .cm-progresso i,.cm-presente{transition:none}
-  .cm-palco{transition:none}
   .cm[data-fase] .cm-lugar.livre .cm-prato{animation:none}
 }
