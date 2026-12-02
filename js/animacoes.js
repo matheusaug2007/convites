@@ -116,30 +116,15 @@
   }
 
   /* ---------- 6. Contato ---------- */
+  // Ao aparecer: as festas entram, a mensagem chega, a resposta "digita" e o botão fecha a conversa.
   function contato() {
-    const bolha = document.getElementById("bolha");
+    const enviada = document.getElementById("bolha");
+    const resposta = document.getElementById("resposta");
     const botao = document.querySelector(".btn-whats");
-    if (!bolha || !botao) return () => {};
+    const opcoes = gsap.utils.toArray(".festa-op");
+    if (!enviada || !resposta || !botao) return () => {};
 
-    // A frase vira letras soltas (para "digitar"). Leitor de tela lê a frase inteira.
-    const texto = bolha.querySelector(".bolha-texto");
-    const frase = texto.dataset.texto;
-    const original = texto.innerHTML;
-    const visivel = document.createElement("span");
-    visivel.setAttribute("aria-hidden", "true");
-    const letras = [...frase].map((c) => {
-      const s = document.createElement("span");
-      s.textContent = c;
-      s.style.visibility = "hidden";
-      visivel.append(s);
-      return s;
-    });
-    const lido = document.createElement("span");
-    lido.className = "sr-only";
-    lido.textContent = frase;
-    texto.replaceChildren(lido, visivel);
-
-    const pontos = bolha.querySelectorAll(".bolha-digitando i");
+    const pontos = resposta.querySelectorAll(".bolha-digitando i");
     const halo = botao.querySelector(".btn-whats-halo");
     const icone = botao.querySelector("svg");
 
@@ -155,18 +140,20 @@
       .to(icone, { rotation: 8, duration: 0.09 })
       .to(icone, { rotation: 0, duration: 0.12 });
 
-    gsap.set(botao, { autoAlpha: 0, y: 16 });
+    gsap.set([enviada, resposta, botao], { autoAlpha: 0, y: 14 });
+    gsap.set(opcoes, { autoAlpha: 0, y: 10 });
 
     const entrada = gsap.timeline({
       scrollTrigger: { trigger: ".fechamento", start: "top 70%", once: true },
       onComplete: () => { onda.play(); toque.play(0); },
     })
-      .from(bolha, { autoAlpha: 0, y: 16, scale: 0.9, transformOrigin: "100% 100%", duration: 0.4, ease: "back.out(1.7)" })
-      .add(() => bolha.classList.add("digitando"))
-      .to(pontos, { y: -5, duration: 0.22, stagger: 0.12, repeat: 5, yoyo: true, ease: "sine.inOut" })
-      .add(() => bolha.classList.remove("digitando"))
-      .to(letras, { visibility: "visible", duration: 0.001, stagger: 0.03 })
-      .to(botao, { autoAlpha: 1, y: 0, duration: 0.5, ease: "back.out(1.7)" }, "+=0.15");
+      .to(opcoes, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out", stagger: 0.06, clearProps: "transform" })
+      .to(enviada, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.3)
+      .to(resposta, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" }, "+=0.5")
+      .add(() => resposta.classList.add("digitando"))
+      .to(pontos, { y: -4, duration: 0.2, stagger: 0.1, repeat: 5, yoyo: true, ease: "sine.inOut" })
+      .add(() => resposta.classList.remove("digitando"))
+      .to(botao, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out" }, "+=0.1");
 
     // Depois da entrada, pausa tudo que repete quando a seção sai da tela.
     ScrollTrigger.create({
@@ -178,11 +165,17 @@
       },
     });
 
-    // Se a animação for desligada, volta o texto e o botão normais.
+    // Trocou a festa: o texto da mensagem de exemplo troca com um fade curto.
+    const trocou = (e) => {
+      gsap.fromTo(e.detail.texto, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: true, clearProps: "transform" });
+    };
+    document.addEventListener("festa-escolhida", trocou);
+
+    // Se a animação for desligada, volta tudo ao normal.
     return () => {
-      texto.innerHTML = original;
-      bolha.classList.remove("digitando");
-      gsap.set([botao, bolha], { clearProps: "all" });
+      document.removeEventListener("festa-escolhida", trocou);
+      resposta.classList.remove("digitando");
+      gsap.set([enviada, resposta, botao, ...opcoes], { clearProps: "all" });
     };
   }
 

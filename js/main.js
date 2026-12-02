@@ -32,6 +32,37 @@ if (copiar) {
   });
 }
 
-// 3. Ano do rodapé
+// 3. "Qual é a sua festa?": a escolha muda a conversa de exemplo e a mensagem que vai pronta no WhatsApp.
+//    Avisa a animação pelo evento "festa-escolhida" (animacoes.js) para a troca de texto suave.
+const festas = document.getElementById("festas");
+if (festas) {
+  const balao = document.getElementById("bolha-texto");
+  const botaoWhats = document.querySelector(".btn-whats");
+  const opcoes = [...festas.querySelectorAll(".festa-op")];
+  const escolher = (op, { foco = false } = {}) => {
+    opcoes.forEach((o) => {
+      const ativa = o === op;
+      o.setAttribute("aria-checked", String(ativa));
+      o.tabIndex = ativa ? 0 : -1;
+    });
+    const de = op.dataset.de;
+    balao.textContent = `Oi! Quero um convite ${de}.`;
+    if (botaoWhats) botaoWhats.href = urlWhatsApp(`Olá, Matheus! Quero um convite digital ${de}.`);
+    if (foco) op.focus();
+    document.dispatchEvent(new CustomEvent("festa-escolhida", { detail: { texto: balao } }));
+  };
+  opcoes.forEach((o, i) => {
+    o.tabIndex = i === 0 ? 0 : -1;
+    o.addEventListener("click", () => { if (o.getAttribute("aria-checked") !== "true") escolher(o); });
+    o.addEventListener("keydown", (e) => {
+      const passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!passo) return;
+      e.preventDefault();
+      escolher(opcoes[(i + passo + opcoes.length) % opcoes.length], { foco: true });
+    });
+  });
+}
+
+// 4. Ano do rodapé
 const ano = document.getElementById("ano");
 if (ano) ano.textContent = new Date().getFullYear();

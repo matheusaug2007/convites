@@ -271,22 +271,11 @@
   <!-- ============ VALOR ============ -->
   <section class="valor" id="valor">
     <div class="valor-dentro">
-      <div>
-        <h2>Quanto custa</h2>
-        <!-- TROQUE O VALOR AQUI (só o número) -->
-        <p class="preco" aria-label="149 reais"><span class="moeda" aria-hidden="true">R$</span><span class="preco-num" aria-hidden="true">149</span></p>
-        <p class="preco-nota">por convite, pagamento único</p>
-      </div>
-      <div>
-        <ul class="inclui">
-          <li>Confirmação de presença</li>
-          <li>Nome dos acompanhantes</li>
-          <li>Lista de presentes sem repetir</li>
-          <li>Chave Pix no convite</li>
-          <li>Painel com os confirmados</li>
-        </ul>
-        <a class="btn" data-wa href="#">Pedir o meu convite</a>
-      </div>
+      <h2>Quanto custa</h2>
+      <!-- TROQUE O VALOR AQUI (só o número) -->
+      <p class="preco" aria-label="149 reais"><span class="moeda" aria-hidden="true">R$</span><span class="preco-num" aria-hidden="true">149</span></p>
+      <p class="preco-nota">por convite · pagamento único</p>
+      <a class="btn" data-wa href="#">Pedir o meu convite</a>
     </div>
   </section>
 
@@ -294,19 +283,32 @@
   <section class="fechamento" id="contato">
     <div class="fechamento-dentro">
       <div class="fechamento-texto">
-        <h2>Me conta a data da sua festa.</h2>
-        <p class="fechamento-sub">Eu respondo e a gente começa o seu convite.</p>
+        <h2>Qual é a sua festa?</h2>
+        <!-- Escolher a festa muda a mensagem de exemplo e o texto que já vai pronto no WhatsApp. -->
+        <div class="festas" id="festas" role="radiogroup" aria-label="Tipo de festa">
+          <button type="button" role="radio" aria-checked="true" class="festa-op" data-de="de aniversário">Aniversário</button>
+          <button type="button" role="radio" aria-checked="false" class="festa-op" data-de="de chá de bebê">Chá de bebê</button>
+          <button type="button" role="radio" aria-checked="false" class="festa-op" data-de="de chá revelação">Chá revelação</button>
+          <button type="button" role="radio" aria-checked="false" class="festa-op" data-de="de confraternização">Confra</button>
+          <button type="button" role="radio" aria-checked="false" class="festa-op" data-de="para a minha festa">Outra</button>
+        </div>
         <p class="num"><span>(44) 99907-1031</span> <button type="button" id="copiar" class="copiar">copiar número</button></p>
       </div>
 
       <div class="fechamento-chat">
-        <!-- Mensagem de exemplo: digita sozinha quando a seção aparece. -->
-        <div class="bolha" id="bolha">
-          <span class="bolha-digitando" aria-hidden="true"><i></i><i></i><i></i></span>
-          <p class="bolha-texto" data-texto="Oi! Quero um convite para a minha festa.">Oi! Quero um convite para a minha festa.</p>
+        <!-- Conversa de exemplo (ilustração). -->
+        <div class="chat" aria-label="Exemplo de conversa">
+          <div class="chat-topo" aria-hidden="true"><span class="chat-avatar">M</span><b>Matheus.code</b><small>convites digitais</small></div>
+          <div class="chat-corpo">
+            <div class="bolha enviada" id="bolha"><p class="bolha-texto" id="bolha-texto">Oi! Quero um convite de aniversário.</p></div>
+            <div class="bolha resposta" id="resposta">
+              <span class="bolha-digitando" aria-hidden="true"><i></i><i></i><i></i></span>
+              <p class="bolha-texto">Perfeito! Me conta a data e eu começo.</p>
+            </div>
+          </div>
         </div>
 
-        <a class="btn-whats" data-wa href="#">
+        <a class="btn-whats" data-wa data-msg="Olá, Matheus! Quero um convite digital de aniversário." href="#">
           <span class="btn-whats-halo" aria-hidden="true"></span>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.04 2a9.93 9.93 0 0 0-8.5 15.1L2 22l5.04-1.5A9.94 9.94 0 1 0 12.04 2Zm0 18.1a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3 .88.9-2.92-.2-.31a8.1 8.1 0 1 1 6.73 3.66Zm4.45-6.07c-.24-.12-1.44-.71-1.66-.79-.22-.08-.39-.12-.55.12-.16.24-.63.79-.77.95-.14.16-.28.18-.52.06a6.6 6.6 0 0 1-1.95-1.2 7.3 7.3 0 0 1-1.35-1.68c-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.55-1.32-.75-1.8-.2-.47-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.1 3.64.57.25 1.02.4 1.37.5.58.18 1.1.16 1.52.1.46-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28Z"/></svg>
           <span>Chamar no WhatsApp</span>

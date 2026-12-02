@@ -22,8 +22,8 @@ Ordem: abertura → carrossel de **Modelos** → painel do organizador → valor
 | Abertura | Título curto, duas ações, balões desenhados à mão. **Sem convite de demonstração e sem preço.** | A pessoa decide o que quer ver; o preço atrapalha antes de ela gostar. |
 | Modelos | Um carrossel só: o do centro grande, os do lado menores e mais claros. Tocar abre o convite por cima da página. | Um gesto só (deslizar e tocar) funciona no celular e no Instagram. |
 | Painel | Seção calma: 3 números + lista curta, com dados inventados e aviso "Exemplo com nomes inventados". | Mostra o valor do produto (acompanhar tudo) sem inventar clientes. |
-| Valor | R$ 149, pagamento único, 5 itens do que inclui. | Preço claro e sem mensalidade. |
-| Contato | Fundo claro esverdeado, botão verde do WhatsApp com o ícone, balão de conversa de exemplo. | O botão verde com o logo é reconhecido na hora. |
+| Valor | Fundo claro, só o número R$ 149 bem grande, "por convite · pagamento único" e um botão. Sem lista de itens. | Os modelos e o painel já mostram o que vem; o preço fica claro e sem mensalidade. |
+| Contato | "Qual é a sua festa?": 5 opções (Aniversário, Chá de bebê, Chá revelação, Confra, Outra), conversa de exemplo que muda com a escolha e botão verde do WhatsApp com a mensagem já pronta. | Escolher é mais fácil que escrever, e a mensagem já chega dizendo o tipo de festa. |
 
 **Cores da página de vendas** (`:root`): papel `#ffffff`, tinta `#16153a` (azul-noite, nunca preto puro),
 suave `#5d5c78`, linha `#e7e6f0`, azul `#2b3cff`, coral `#ff5a4d`, amarelo `#ffd84a`.
