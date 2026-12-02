@@ -118,11 +118,19 @@ button{font:inherit;color:inherit}
 .t-confete .c-sub{color:var(--azul);font-weight:600}
 .t-confete .c-btn{background:var(--azul);color:#fff}
 
-/* Nuvem */
-.t-nuvem{background:linear-gradient(#c9daff,#f2f6ff 70%);color:#3049c9}
-.t-nuvem .c-pre{font:700 11cqw/1 var(--cursiva)}
-.t-nuvem .c-nome{font:700 30cqw/1 var(--cursiva)}
-.t-nuvem .c-sub{font-size:6cqw;margin-top:4cqw}
+/* Nuvem: mini passagem de voo */
+.t-nuvem{background:#d9e7fb;color:#1f2d5c}
+.t-nuvem .c-centro{justify-content:center}
+.t-nuvem .mb{width:100%;overflow:hidden;border-radius:5cqw;background:#fff;text-align:left;box-shadow:0 3cqw 6cqw -4cqw rgba(31,45,92,.5)}
+.t-nuvem .mb-faixa{display:flex;align-items:center;gap:2cqw;padding:3.6cqw 4cqw;background:#3049c9;color:#fff;font:italic 400 7cqw/1 var(--serif)}
+.t-nuvem .mb-faixa svg{flex:none;width:6cqw;height:6cqw;fill:#fff;transform:rotate(90deg)}
+.t-nuvem .mb small{display:block;margin-bottom:.8cqw;font:700 3cqw/1 "Space Mono",ui-monospace,monospace;color:#52639a}
+.t-nuvem .mb-rota{display:flex;align-items:center;gap:2cqw;padding:4cqw 4cqw 3cqw}
+.t-nuvem .mb-rota b{font:italic 400 10cqw/1 var(--serif)}
+.t-nuvem .mb-rota i{flex:1;border-top:.6cqw dashed #93abe3}
+.t-nuvem .mb-linha{display:flex;gap:6cqw;margin:0 4cqw;padding:3.4cqw 0;border-top:.5cqw dashed #bccdef;font-size:6cqw;font-weight:600}
+.t-nuvem .mb-trilho{margin:1cqw 4cqw 4cqw;padding:1cqw;border-radius:99px;background:#e9f0ff}
+.t-nuvem .mb-trilho i{display:block;width:11cqw;height:11cqw;border-radius:50%;background:#3049c9}
 .t-nuvem .c-btn{background:#3049c9;color:#fff}
 
 /* Ursinho */

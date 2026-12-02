@@ -82,6 +82,16 @@ window.Kit = (() => {
     try { await navigator.clipboard.writeText(texto); return true; } catch { return false; }
   }
 
+  // Tira o último campo de uma lista (com animação). Se o último já está saindo, tira o anterior;
+  // assim, tocar no "−" duas vezes rápido remove dois campos, não o mesmo duas vezes.
+  function removerUltimo(caixa) {
+    const ultima = [...caixa.children].filter((l) => !l.dataset.saindo).pop();
+    if (!ultima) return;
+    if (semMov()) { ultima.remove(); return; }
+    ultima.dataset.saindo = "1";
+    gsap.to(ultima, { height: 0, autoAlpha: 0, duration: 0.25, ease: "power2.in", onComplete: () => ultima.remove() });
+  }
+
   // Bloco que abre e fecha (a altura anima).
   function abrirBloco(el) {
     el.hidden = false;
@@ -250,5 +260,5 @@ window.Kit = (() => {
     };
   }
 
-  return { semMov, dataFutura, contar, linkWhatsApp, toqueMola, copiar, abrirBloco, fecharBloco, navegacao };
+  return { semMov, dataFutura, contar, linkWhatsApp, toqueMola, copiar, abrirBloco, fecharBloco, removerUltimo, navegacao };
 })();

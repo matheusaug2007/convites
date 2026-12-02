@@ -1,235 +1,192 @@
 /* =====================================================================
-   MODELO NUVEM (chá de bebê)
-   O céu é o fundo de tudo: muda de manhã para noite e tem 3 camadas de nuvens.
-   As telas são transparentes sobre o céu; o conteúdo fica em cartões brancos para ler bem em
-   qualquer hora do dia. Letras: Dancing Script nos títulos, Inter Tight no resto.
+   MODELO NUVEM (chá de bebê): passagem de voo
+   Fundo liso azul-claro (de propósito, sem nada que dispute atenção) e uma passagem branca
+   com cara de papel: rótulos em fonte mono (como bilhete de verdade), palavras grandes em serifa,
+   picote com furinhos nas laterais e código de barras no canhoto.
    Tudo em cqw (% da largura da tela).
    ===================================================================== */
 .nu{
-  --tinta:#25346e;--azul:#3049c9;--suave:#465694;--rosa:#f4a6c0;--ouro:#ffd966;--linha:rgba(48,73,201,.16);
-  --ponto:rgba(37,52,110,.25);--ponto-forte:#25346e;
-  position:absolute;inset:0;overflow:hidden;color:var(--tinta);
+  --fundo:#d9e7fb;--tinta:#1f2d5c;--azul:#3049c9;--suave:#52639a;--linha:#bccdef;
+  --ok:#2fbf71;--ambar:#f2b632;--cinza:#9aa6c8;
+  position:absolute;inset:0;overflow:hidden;background:var(--fundo);color:var(--tinta);
   font-family:"Inter Tight",system-ui,sans-serif;
   -webkit-tap-highlight-color:transparent;
 }
 .nu button{font-family:inherit;color:inherit}
-.nu p,.nu h3,.nu ul{margin:0}
+.nu p,.nu h3,.nu ul,.nu dl,.nu dd{margin:0}
 .nu ul{padding:0;list-style:none}
 .nu :focus-visible{outline:.9cqw solid var(--azul);outline-offset:.8cqw}
+.nu [inert]{opacity:.6}
 
-/* ---------- o céu ----------
-   --c1/--c2 são escritas pelo JS conforme a tela; estas são as cores de reserva (sem animação). */
-.nu-ceu{
-  position:absolute;inset:0;z-index:0;overflow:hidden;
-  --c1:#bcd4ff;--c2:#f3f7ff;
-  background:linear-gradient(var(--c1),var(--c2));
-}
-.nu[data-tela="1"] .nu-ceu{--c1:#8fbcf5;--c2:#dcebff}
-.nu[data-tela="2"] .nu-ceu{--c1:#9fb4ee;--c2:#f8e4ee}
-.nu[data-tela="3"] .nu-ceu{--c1:#b19ae0;--c2:#ffd9c7}
-.nu[data-tela="4"] .nu-ceu{--c1:#25336f;--c2:#5766b3}
+/* duas nuvens bem discretas no fundo */
+.nu-fundo{position:absolute;inset:0;pointer-events:none}
+.nu-nv{position:absolute;display:block;width:42cqw;opacity:.7}
+.nu-nv svg{display:block;width:100%;height:auto}
+.nu-nv.a{right:-8cqw;top:6cqw}
+.nu-nv.b{left:-12cqw;bottom:24cqw;width:50cqw;opacity:.55}
 
-.nu-sol{
-  position:absolute;right:8cqw;top:10cqw;width:26cqw;height:26cqw;border-radius:50%;
-  background:radial-gradient(circle,#fff6c8 0 38%,rgba(255,236,150,.55) 55%,rgba(255,236,150,0) 72%);
-}
-.nu[data-tela="3"] .nu-sol,.nu[data-tela="4"] .nu-sol{opacity:0}
-.nu-lua{
-  position:absolute;left:12cqw;top:13cqw;width:15cqw;height:15cqw;border-radius:50%;opacity:0;
-  background:radial-gradient(circle at 35% 35%,#fffbe6,#f1e6b8);
-  box-shadow:0 0 6cqw 2cqw rgba(255,248,210,.35);
-}
-.nu[data-tela="4"] .nu-lua{opacity:1}
-.nu-estrelas{position:absolute;inset:0;opacity:0}
-.nu[data-tela="4"] .nu-estrelas{opacity:1}
-.nu-st{position:absolute;display:block;border-radius:50%;background:#fff;box-shadow:0 0 1.4cqw rgba(255,255,255,.8)}
-
-/* camadas de nuvens: cada camada é 300% mais alta que a tela; o JS sobe a camada com a rolagem */
-.nu-camada{position:absolute;left:0;top:0;width:100%;height:300%;pointer-events:none}
-.nu-n{position:absolute;display:block}
-.nu-n svg{display:block;width:100%;height:auto}
-
-/* ---------- topo ---------- */
-.nu-topo{
-  position:absolute;z-index:6;top:0;left:0;right:0;height:15cqw;
-  display:flex;align-items:center;gap:3cqw;padding:4cqw 17cqw 0 6cqw;
-}
-.nu-voltar{
-  flex:none;display:grid;place-items:center;cursor:pointer;
-  width:max(44px,10.5cqw);height:max(44px,10.5cqw);border-radius:50%;
-  border:0;background:rgba(255,255,255,.85);color:var(--tinta);
-}
-.nu-voltar svg{width:45%;height:45%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.nu-voltar.oculto{visibility:hidden}
-.nu[data-modo="rolar"] .nu-voltar{display:none}
-.nu-pontos{flex:1;display:flex;justify-content:center;gap:2.6cqw}
-.nu-ponto{
-  display:block;width:2.8cqw;height:2.8cqw;border-radius:50%;background:var(--ponto);
-  transition:transform .35s cubic-bezier(.34,1.8,.64,1),background-color .3s;
-}
-.nu-ponto.feito{background:var(--ponto-forte)}
-.nu-ponto.atual{background:var(--ponto-forte);transform:scale(1.6)}
-.nu[data-tela="4"]{--ponto:rgba(255,255,255,.3);--ponto-forte:#fff}
-.nu[data-tela="4"] .nu-voltar{background:rgba(255,255,255,.2);color:#fff}
-
-/* ---------- as telas ---------- */
-.nu-rolagem{position:absolute;inset:0;z-index:2}
-.nu-tela{
-  position:absolute;inset:0;display:flex;flex-direction:column;gap:4cqw;
-  padding:21cqw 8cqw 9cqw;
-  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;
+/* a página rola; a passagem e as caixas ficam em coluna */
+.nu-pagina{
+  position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;
+  display:flex;flex-direction:column;gap:5cqw;padding:7cqw 6cqw 12cqw;
   font-size:4.7cqw;line-height:1.3;
 }
-.nu-tela::-webkit-scrollbar{display:none}
-.nu-tela[hidden]{display:none}
+.nu-pagina::-webkit-scrollbar{display:none}
 
-/* modo rolar: as telas ficam empilhadas; o topo não rola junto e o conteúdo some suave embaixo dele */
-.nu[data-modo="rolar"] .nu-rolagem{
-  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
-  scroll-snap-type:y proximity;scrollbar-width:none;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 15cqw);
-  mask-image:linear-gradient(to bottom,transparent 0,#000 15cqw);
-}
-.nu[data-modo="rolar"] .nu-rolagem::-webkit-scrollbar{display:none}
-.nu[data-modo="rolar"] .nu-tela{
-  position:relative;inset:auto;height:auto;min-height:100%;
-  overflow:visible;scroll-snap-align:start;
+.nu-rot{
+  display:block;font:700 3.1cqw/1 "Space Mono",ui-monospace,monospace;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
 }
 
-.nu-titulo{font:700 12.5cqw/1 "Dancing Script",cursive;color:var(--tinta)}
-.nu-rot{font-size:4cqw;font-weight:600;color:var(--suave)}
-.nu-fim{margin-top:auto}
-.nu-card{background:rgba(255,255,255,.86);border-radius:6cqw;box-shadow:0 2cqw 5cqw -3cqw rgba(37,52,110,.45)}
-
-/* botão principal: azul com brilho macio */
-.nu-btn{
-  flex:none;display:flex;align-items:center;justify-content:center;
-  width:100%;min-height:max(50px,14.5cqw);padding:0 5cqw;border:0;border-radius:99px;
-  background:linear-gradient(#4a63e6,var(--azul));color:#fff;text-decoration:none;cursor:pointer;
-  font-size:5.2cqw;font-weight:600;
-  box-shadow:0 2cqw 5cqw -2cqw rgba(48,73,201,.8);
+/* ---------- a passagem ---------- */
+.nu-bilhete{position:relative;flex:none;background:#fff;border-radius:5cqw;box-shadow:0 3cqw 7cqw -4cqw rgba(31,45,92,.5)}
+.nu-faixa{
+  display:flex;align-items:center;gap:3cqw;padding:4.2cqw 5cqw;border-radius:5cqw 5cqw 0 0;
+  background:linear-gradient(#4a63e6,var(--azul));color:#fff;
 }
-.nu-btn:disabled{background:rgba(255,255,255,.6);color:#6b78ad;box-shadow:none;cursor:not-allowed}
+.nu-faixa svg{flex:none;width:7cqw;height:7cqw;fill:#fff;transform:rotate(90deg)}
+.nu-faixa strong{font:italic 400 7.6cqw/1 "Instrument Serif",Georgia,serif}
+.nu-faixa span{margin-left:auto;font:700 3.6cqw/1 "Space Mono",ui-monospace,monospace;opacity:.85}
+.nu-corpo{padding:5cqw 5cqw 4.5cqw}
 
-/* ---------- 1. capa ---------- */
-.nu-capa{align-items:center;text-align:center;padding-top:19cqw;gap:1cqw}
-.nu-chamada{font:700 8cqw/1 "Dancing Script",cursive;color:var(--tinta)}
-.nu-dorme{width:62cqw;margin-top:2cqw}
-.nu-dorme.pequeno{width:46cqw}
-.nu-bebe-svg{display:block;width:100%;height:auto;overflow:visible}
-.nu-centro{display:flex;flex-direction:column;align-items:center;margin-top:1cqw}
-.nu-pre{font:700 11cqw/1 "Dancing Script",cursive;color:var(--azul)}
-.nu-nome{font:700 36cqw/.9 "Dancing Script",cursive;color:var(--azul)}
-.nu-sub{margin-top:1cqw;font-size:5.4cqw;font-weight:500;color:var(--suave)}
-.nu-pe{width:100%;display:grid;gap:3.6cqw;margin-top:auto}
-.nu-data{font-size:5cqw;font-weight:600}
+.nu-rota{display:flex;align-items:center;gap:3cqw}
+.nu-rota b{display:block;margin-top:1.2cqw;font:italic 400 11.5cqw/1 "Instrument Serif",Georgia,serif}
+.nu-rota .dir{text-align:right}
+.nu-caminho{position:relative;flex:1;height:8cqw}
+.nu-caminho::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:.6cqw dashed #93abe3}
+.nu-aviao-mini{position:absolute;top:50%;left:0;width:6cqw;height:6cqw;margin-top:-3cqw}
+.nu-aviao-mini svg{display:block;width:100%;height:100%;fill:var(--azul);transform:rotate(90deg)}
 
-/* ---------- 2. quando e onde ---------- */
-.nu-quando{display:flex;align-items:center;gap:4cqw}
-.nu-dia-nuvem{position:relative;flex:none;width:40cqw}
-.nu-dia-nuvem svg{display:block;width:100%;height:auto}
-.nu-dia-nuvem b{position:absolute;left:0;right:0;top:25%;text-align:center;font:700 15cqw/1 "Dancing Script",cursive;color:var(--azul)}
-.nu-dia-nuvem span{position:absolute;left:0;right:0;top:62%;text-align:center;font-size:4.6cqw;font-weight:600;text-transform:capitalize;color:var(--suave)}
-.nu-sem{font-size:6.4cqw;font-weight:600;text-transform:capitalize;line-height:1.1}
-.nu-hora{margin-top:1cqw;font-size:5.4cqw;color:var(--suave)}
-.nu-local{display:grid;gap:.8cqw;padding:4.5cqw 5.5cqw}
-.nu-local strong{font-size:5.4cqw;font-weight:600;line-height:1.2}
-.nu-local em{font-style:normal;font-size:4.3cqw;color:var(--suave)}
-.nu-falta{text-align:center;font-size:5.2cqw;font-weight:500;margin-top:auto}
-.nu-falta b{display:inline-block;min-width:1.4em;font:700 14cqw/1 "Dancing Script",cursive;color:var(--azul)}
-.nu-falta + .nu-btn{margin-top:0}
-
-/* ---------- 3. presença ---------- */
-.nu-escolha{display:grid;grid-template-columns:1fr 1fr;gap:3.5cqw}
-.nu-opc{
-  display:grid;justify-items:center;gap:1.4cqw;padding:3.6cqw 2cqw;min-height:max(56px,26cqw);
-  border-radius:6cqw;cursor:pointer;border:.6cqw solid transparent;
-  background:rgba(255,255,255,.86);font-size:5.4cqw;font-weight:600;
-  box-shadow:0 2cqw 5cqw -3cqw rgba(37,52,110,.45);
-  transition:background-color .2s,border-color .2s;
+.nu-dados{
+  display:grid;grid-template-columns:1fr 1fr;gap:4.2cqw 5cqw;
+  margin-top:5cqw;padding-top:5cqw;border-top:.5cqw dashed var(--linha);
 }
-.nu-opc svg{display:block;width:12cqw;height:12cqw}
-.nu-sim[aria-pressed="true"]{background:#fff3c0;border-color:#f2b632}
-.nu-nao[aria-pressed="true"]{background:#dde5fb;border-color:#8aa6e6}
-.nu-extra{display:grid;gap:3cqw;overflow:hidden;padding-top:1cqw}
-.nu-extra[hidden]{display:none}
-.nu-stepper{display:flex;align-items:center;justify-content:space-between;padding:2cqw;border-radius:6cqw;background:rgba(255,255,255,.86)}
-.nu-acomp-n{font:700 10cqw/1 "Dancing Script",cursive;display:inline-block}
+.nu-dados > div{display:grid;gap:1.2cqw;align-content:start}
+.nu-dados .largo{grid-column:1 / -1}
+.nu-dados dd{font-size:5.4cqw;font-weight:600;line-height:1.15}
+.nu-dados dd small{display:block;margin-top:.6cqw;font-size:4.2cqw;font-weight:400;color:var(--suave)}
+.nu-dados dd b{font:italic 400 8cqw/1 "Instrument Serif",Georgia,serif;color:var(--azul)}
+.nu-status{display:flex;align-items:center;gap:2cqw}
+.nu-lampada{flex:none;width:3.6cqw;height:3.6cqw;border-radius:50%;background:var(--ambar)}
+.nu-lampada[data-estado="espera"]{animation:nu-pisca 1.6s ease-in-out infinite}
+.nu-lampada[data-estado="ok"]{background:var(--ok);box-shadow:0 0 0 1cqw rgba(47,191,113,.25)}
+.nu-lampada[data-estado="fora"]{background:var(--cinza)}
+@keyframes nu-pisca{50%{opacity:.35}}
+
+/* passageiros */
+.nu-pass{margin-top:5cqw;padding-top:4.5cqw;border-top:.5cqw dashed var(--linha)}
+.nu-pass-topo{display:flex;align-items:center;justify-content:space-between;gap:3cqw}
+.nu-stepper{display:flex;align-items:center;gap:3cqw}
+.nu-pass-n{min-width:1.4em;text-align:center;font:italic 400 9cqw/1 "Instrument Serif",Georgia,serif;display:inline-block}
 .nu-step{
-  width:max(44px,12.5cqw);height:max(44px,12.5cqw);padding:0;border-radius:50%;cursor:pointer;
-  border:.5cqw solid var(--linha);background:#fff;font-size:7cqw;line-height:1;
+  width:max(44px,11.5cqw);height:max(44px,11.5cqw);padding:0;border-radius:50%;cursor:pointer;
+  border:.5cqw solid var(--linha);background:#f6f9ff;font-size:6.6cqw;line-height:1;
 }
 .nu-step:disabled{opacity:.3;cursor:default}
-.nu-nomes{display:grid;gap:2.4cqw}
+.nu-nomes{display:grid;gap:2.4cqw;margin-top:3cqw}
+.nu-nomes:empty{display:none}
 .nu-nomes label{display:block;overflow:hidden}
 .nu-nomes input{
   display:block;width:100%;height:max(48px,13cqw);padding:0 4.5cqw;
-  border:.5cqw solid var(--linha);border-radius:4.5cqw;background:#fff;color:var(--tinta);
+  border:.5cqw solid var(--linha);border-radius:3.5cqw;background:#f6f9ff;color:var(--tinta);
   font:400 max(16px,4.6cqw) "Inter Tight",system-ui,sans-serif; /* 16px no mínimo: o iPhone não dá zoom */
 }
 .nu-nomes input:focus{outline:.8cqw solid var(--azul);outline-offset:.2cqw;border-color:transparent}
 
-/* ---------- 4. presente ---------- */
-.nu-presentes{display:grid;gap:3cqw}
-.nu-presente{
-  position:relative;width:100%;min-height:max(48px,14cqw);padding:0 4.5cqw;cursor:pointer;
-  display:flex;align-items:center;gap:3.4cqw;text-align:left;
-  border:.5cqw solid transparent;border-radius:6cqw;background:rgba(255,255,255,.86);
-  box-shadow:0 2cqw 5cqw -3cqw rgba(37,52,110,.45);
+/* picote com furinhos nas laterais */
+.nu-perfura{position:relative;height:0;border-top:.6cqw dashed var(--linha)}
+.nu-perfura::before,.nu-perfura::after{
+  content:"";position:absolute;top:-2.7cqw;width:5.4cqw;height:5.4cqw;border-radius:50%;background:var(--fundo);
+}
+.nu-perfura::before{left:-2.7cqw}
+.nu-perfura::after{right:-2.7cqw}
+.nu-bilhete.rasgado .nu-perfura{height:3.5cqw}
+
+/* canhoto: o trilho do avião, o "não poderei ir" e o código de barras */
+.nu-canhoto{padding:5cqw 5cqw 5.5cqw;display:grid;gap:3.6cqw;justify-items:center}
+.nu-canhoto[hidden]{display:none}
+.nu-trilho{
+  --x:0px;position:relative;width:100%;height:max(54px,15cqw);padding:.9cqw;border-radius:99px;
+  background:#e9f0ff;overflow:hidden;
+}
+.nu-enche{position:absolute;left:0;top:0;bottom:0;width:calc(var(--x) + max(54px,15cqw) / 2);border-radius:99px;background:linear-gradient(90deg,#b9caf7,#8fa9f0)}
+.nu-dica{
+  position:absolute;inset:0;display:grid;place-items:center;padding-left:12cqw;
+  font:700 3.5cqw/1 "Space Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);
+}
+.nu-alca{
+  position:relative;z-index:1;display:grid;place-items:center;
+  width:max(46px,13.2cqw);height:max(46px,13.2cqw);padding:0;border:0;border-radius:50%;cursor:grab;
+  background:linear-gradient(#4a63e6,var(--azul));box-shadow:0 1.2cqw 2.6cqw -1cqw rgba(48,73,201,.8);
+  transform:translateX(var(--x));touch-action:none;
+}
+.nu-alca:active{cursor:grabbing}
+.nu-alca svg{width:55%;height:55%;fill:#fff;transform:rotate(90deg)}
+.nu-nao{
+  min-height:44px;padding:0 3cqw;border:0;background:none;cursor:pointer;
+  font-size:4.2cqw;font-weight:600;color:var(--suave);text-decoration:underline;text-underline-offset:1cqw;
+}
+.nu-barras{
+  width:100%;height:9cqw;opacity:.8;
+  background:repeating-linear-gradient(90deg,var(--tinta) 0 .5cqw,transparent .5cqw 1.1cqw,var(--tinta) 1.1cqw 2cqw,transparent 2cqw 2.6cqw,var(--tinta) 2.6cqw 3cqw,transparent 3cqw 4.4cqw);
+}
+
+/* ---------- bagagem e fim ---------- */
+.nu-cartao{flex:none;overflow:hidden;padding:5.5cqw;border-radius:5cqw;background:#fff;box-shadow:0 3cqw 7cqw -4cqw rgba(31,45,92,.5)}
+.nu-cartao[hidden]{display:none}
+.nu-cartao > * + *{margin-top:3.6cqw}
+.nu-titulo{font:italic 400 9.5cqw/1.02 "Instrument Serif",Georgia,serif}
+.nu-dizer{font-size:4.5cqw;color:var(--suave)}
+.nu-etiquetas{display:grid;gap:2.6cqw}
+.nu-etiqueta{
+  position:relative;display:flex;align-items:center;gap:3cqw;width:100%;min-height:max(48px,14cqw);
+  padding:0 4.5cqw 0 10cqw;text-align:left;cursor:pointer;
+  border:.5cqw solid var(--linha);border-radius:1.6cqw 4.5cqw 4.5cqw 1.6cqw;background:#f6f9ff;
   font-size:4.8cqw;font-weight:500;
 }
-.nu-estrelinha{flex:none;width:6cqw;height:6cqw}
-.nu-presente .nome{flex:1}
-.nu-presente .estado{flex:none;font-size:4cqw;font-weight:600;color:var(--azul)}
-.nu-presente[aria-pressed="true"]{border-color:var(--azul);background:#fff}
-.nu-presente:disabled{cursor:default;opacity:.55}
-.nu-presente:disabled .nome{text-decoration:line-through}
-.nu-presente:disabled .estado{color:var(--suave)}
-/* o balão amarrado no cartão escolhido */
-.nu-amarra{
-  position:absolute;right:5cqw;top:-8cqw;width:7cqw;height:12.6cqw;
-  opacity:0;transform:translateY(5cqw) scale(.4);transform-origin:50% 100%;
-  transition:opacity .3s,transform .5s cubic-bezier(.34,1.7,.64,1);pointer-events:none;
+.nu-etiqueta::before{ /* o furo da etiqueta */
+  content:"";position:absolute;left:3.6cqw;top:50%;width:3cqw;height:3cqw;margin-top:-1.5cqw;
+  border-radius:50%;background:#fff;border:.5cqw solid var(--linha);
 }
-.nu-amarra svg{display:block;width:100%;height:100%}
-.nu-presente[aria-pressed="true"] .nu-amarra{opacity:1;transform:none;animation:nu-flutua 2.8s ease-in-out .5s infinite}
-@keyframes nu-flutua{50%{transform:translateY(-1.6cqw) rotate(4deg)}}
-.nu-pix{display:grid;gap:2cqw}
+.nu-etiqueta .nome{flex:1}
+.nu-etiqueta .estado{flex:none;font:700 3.3cqw/1 "Space Mono",ui-monospace,monospace;color:var(--azul)}
+.nu-etiqueta[aria-pressed="true"]{border-color:var(--azul);background:#e6eeff}
+.nu-etiqueta:disabled{cursor:default;opacity:.55}
+.nu-etiqueta:disabled .nome{text-decoration:line-through}
+.nu-etiqueta:disabled .estado{color:var(--suave)}
 .nu-pix-btn{
-  width:100%;min-height:max(48px,14cqw);padding:0 4.5cqw;cursor:pointer;
-  display:flex;align-items:center;justify-content:space-between;gap:3cqw;
-  border:.5cqw dashed var(--tinta);border-radius:6cqw;background:rgba(255,255,255,.4);
+  display:flex;align-items:center;justify-content:space-between;gap:3cqw;width:100%;min-height:max(48px,14cqw);
+  padding:0 4.5cqw;cursor:pointer;border:.5cqw dashed var(--tinta);border-radius:4.5cqw;background:transparent;
   font-size:4.6cqw;font-weight:500;
 }
-.nu-pix-btn b{font-weight:600;color:var(--azul)}
+.nu-pix-btn b{font:700 3.3cqw/1 "Space Mono",ui-monospace,monospace;color:var(--azul)}
 
-/* ---------- 5. pronto (noite) ---------- */
-.nu-pronto{align-items:center;text-align:center;color:#fff}
-.nu-pronto .nu-titulo{color:#fff;font-size:13.5cqw}
-.nu-pronto .nu-rot{color:#c9d3ff}
-.nu-resumo{display:grid;gap:1cqw;font-size:5.2cqw;color:#e6ebff}
-.nu-resumo span:first-child{font-weight:600;color:#fff}
-.nu-painel{
-  width:100%;display:grid;grid-template-columns:1fr 1fr;gap:1cqw 3cqw;
-  padding:4cqw 5cqw;border-radius:6cqw;background:rgba(255,255,255,.14);text-align:left;
-  border:.4cqw solid rgba(255,255,255,.25);
+.nu-btn{
+  display:flex;align-items:center;justify-content:center;width:100%;min-height:max(50px,14.5cqw);padding:0 5cqw;
+  border:0;border-radius:99px;cursor:pointer;text-decoration:none;
+  background:linear-gradient(#4a63e6,var(--azul));color:#fff;font-size:5.2cqw;font-weight:600;
+  box-shadow:0 2cqw 5cqw -2cqw rgba(48,73,201,.8);
 }
+.nu-btn:disabled{background:#e4eafb;color:#7d8bb8;box-shadow:none;cursor:not-allowed}
+
+.nu-resumo{display:grid;gap:1cqw;font-size:5.2cqw}
+.nu-resumo span:first-child{font-weight:600}
+.nu-painel{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw 3cqw;padding:4cqw 5cqw;border-radius:4.5cqw;background:#eef3ff}
 .nu-painel .nu-rot{grid-column:1 / -1}
 .nu-painel div{display:grid}
-.nu-painel b{font:700 12cqw/1 "Dancing Script",cursive;color:#ffe9a0}
-.nu-painel span{font-size:4cqw;color:#d6ddff}
-.nu-pronto .nu-btn{background:#fff;color:var(--tinta);box-shadow:0 2cqw 5cqw -2cqw rgba(0,0,0,.4)}
+.nu-painel b{font:italic 400 12cqw/1 "Instrument Serif",Georgia,serif;color:var(--azul)}
+.nu-painel span:not(.nu-rot){font-size:4cqw;color:var(--suave)}
 .nu-refazer{
-  min-height:44px;border:0;background:none;cursor:pointer;color:#fff;
+  display:block;margin-inline:auto;min-height:44px;border:0;background:none;cursor:pointer;
   font-size:4.4cqw;font-weight:600;text-decoration:underline;text-underline-offset:1cqw;
 }
 
-/* ---------- balões que sobem ---------- */
-.nu-chuva{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none}
-.nu-balao{position:absolute;top:0;left:0;display:block;width:9cqw;height:16.2cqw;will-change:transform,opacity}
-.nu-balao svg{display:block;width:100%;height:100%}
+/* ---------- avião que decola e fumaça ---------- */
+.nu-fx{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none}
+.nu-voa{position:absolute;top:0;left:0;display:block;width:14cqw;height:14cqw;margin:-7cqw 0 0 -7cqw}
+.nu-voa svg{display:block;width:100%;height:100%;fill:var(--azul)}
+.nu-puf{position:absolute;top:0;left:0;display:block;width:6cqw;height:6cqw;border-radius:50%;background:#fff}
 
 @media (prefers-reduced-motion:reduce){
-  .nu-ponto,.nu-opc,.nu-amarra{transition:none}
-  .nu-presente[aria-pressed="true"] .nu-amarra{animation:none}
+  .nu-lampada[data-estado="espera"]{animation:none}
 }

@@ -1,225 +1,143 @@
 /* =====================================================================
    MODELO NUVEM  (chá de bebê)
-   Personalidade: uma viagem pelo céu. O fundo é o protagonista: o céu amanhece, vira tarde, pôr do
-   sol e termina de noite (lua, estrelas e o bebê dormindo na nuvem). Três camadas de nuvens andam em
-   velocidades diferentes. ROLANDO, o céu acompanha a rolagem; no PASSO A PASSO, a tela "voa" para
-   cima e o céu muda junto. A confirmação sobe num balão; cada presente escolhido ganha o seu balão.
-
-   A navegação (rolar / passo a passo) vem do Kit.navegacao; este arquivo cuida do que é do Nuvem.
+   Jeito próprio: o convite é UMA PASSAGEM DE VOO (o bebê está a caminho). Não existem telas em
+   sequência: tudo está na passagem, que a pessoa lê, ajusta e confirma.
+   - Data, hora, portão (o local) e "embarque em N dias" já estão na passagem.
+   - Acompanhantes são "passageiros".
+   - Confirmar é DESLIZAR o avião no canhoto. O canhoto rasga, um avião decola e a "bagagem" abre:
+     os presentes viram etiquetas de mala (ou Pix).
+   - "Despachar" fecha tudo e mostra o resumo e o painel.
+   Fundo liso e calmo de propósito: o que importa é a passagem.
+   Não usa a chave Rolar | Passo a passo (por isso não tem mudarModo).
 
    Mapa do arquivo
    0. CONTEÚDO .......... textos de exemplo (troque aqui)
-   1. AJUSTES ........... céu (cores de cada hora), nuvens, tempos
-   2. Desenhos .......... nuvem, bebê dormindo, balão, estrela
+   1. AJUSTES ........... tempos do movimento
+   2. Desenhos .......... avião, nuvem
    3. Marcação .......... o HTML do convite
-   4. Montar/desmontar .. o que o carrossel chama (destruir e mudarModo)
-   5. O céu ............. cor, nuvens, sol, lua e estrelas ligados à rolagem ou à tela
-   6. Telas ............. o que acontece em cada tela
-   7. Respostas ......... presença, acompanhantes, presente, Pix, resumo
-   8. Efeitos ........... balões, bebê respirando, nuvens à deriva
+   4. Montar/desmontar .. o que o carrossel chama (destruir)
+   5. Entrada ........... a passagem chega voando
+   6. Canhoto ........... deslizar para confirmar, rasgar, decolar
+   7. Respostas ......... passageiros, bagagem, Pix, resumo
    ===================================================================== */
 (() => {
   const K = window.Kit;
-  if (!K || !K.navegacao) return;
+  if (!K) return;
 
   /* ---------- 0. CONTEÚDO (de mentira) ---------- */
   const DADOS = {
-    pre: "Chá da",
     nome: "Alice",
-    sub: "chegando em junho",
+    voo: "NV 001",
+    de: "Hoje",
+    para: "Junho",                    // quando o bebê chega
     hora: "15h",
     dias: 35,                         // a festa fica sempre 35 dias à frente de hoje
     local: "Espaço Algodão Doce",
     endereco: "Rua das Nuvens, 88",
     pix: "pix@convite.exemplo",
-    presentes: [                      // [nome, já escolhido por outro convidado?, cor do balão]
-      ["Kit de mamadeiras", false, "#f4a6c0"],
-      ["Carrinho de passeio", true, "#8fbcf5"],
-      ["Cesta de banho", false, "#ffd966"],
-      ["Manta de algodão", false, "#b9a2e0"],
+    presentes: [                      // [nome, já escolhido por outro convidado?]
+      ["Kit de mamadeiras", false],
+      ["Carrinho de passeio", true],
+      ["Cesta de banho", false],
+      ["Manta de algodão", false],
     ],
     mensagemWhatsApp: "Olá, Matheus! Quero o convite modelo Nuvem.",
   };
   const PAINEL = { confirmados: 17, pessoas: 41 };   // painel antes da resposta
   const MAX_ACOMPANHANTES = 3;
-  const CORES_BALAO = ["#f4a6c0", "#8fbcf5", "#ffd966", "#b9a2e0", "#9ad6c2"];
 
   /* ---------- 1. AJUSTES ---------- */
-  // Cor do céu em cada tela (de cima, de baixo). Entre duas telas a cor é misturada.
-  // Se mudar aqui, mude também as cores de reserva em css/modelos/nuvem.css (usadas sem animação).
-  const CEU = [
-    ["#bcd4ff", "#f3f7ff"],   // 1 manhã
-    ["#8fbcf5", "#dcebff"],   // 2 dia
-    ["#9fb4ee", "#f8e4ee"],   // 3 tarde
-    ["#b19ae0", "#ffd9c7"],   // 4 pôr do sol
-    ["#25336f", "#5766b3"],   // 5 noite
-  ];
-  // Camadas de nuvens: quantas, largura (cqw), densidade e quanto andam por tela (em % da camada).
-  const CAMADAS = [
-    { nome: "longe", seed: 7, n: 14, larg: [20, 30], opac: 0.5, anda: 2.5 },
-    { nome: "meio", seed: 19, n: 12, larg: [30, 42], opac: 0.7, anda: 5 },
-    { nome: "perto", seed: 31, n: 9, larg: [48, 64], opac: 0.88, anda: 8.3 },
-  ];
   const AJ = {
-    voo: 0.8,                 // quanto demora a tela para "voar" no passo a passo
-    ceuTroca: 1.1,            // quanto demora o céu para mudar no passo a passo
-    nBaloes: 5,
-    chuvaCelular: 7,
-    chuvaGrande: 10,
+    entrada: 0.9,             // a passagem chegando
+    limiar: 0.85,             // quanto do trilho precisa ser percorrido para confirmar (0 a 1)
+    voo: 1.5,                 // o avião que decola
+    nPufes: 8,                // bolinhas de fumaça atrás do avião
   };
 
   /* ---------- 2. Desenhos ---------- */
-  const SETA = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>';
+  const AVIAO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>';
   const NUVEM = '<svg viewBox="0 0 120 50" aria-hidden="true" focusable="false"><g fill="#fff"><circle cx="30" cy="31" r="16"/><circle cx="54" cy="22" r="20"/><circle cx="80" cy="30" r="17"/><rect x="14" y="30" width="88" height="18" rx="9"/></g></svg>';
-  const NUVEM_DATA = '<svg viewBox="0 0 124 80" aria-hidden="true" focusable="false"><g fill="#c9daff" transform="translate(3 4)"><circle cx="34" cy="48" r="24"/><circle cx="62" cy="34" r="30"/><circle cx="92" cy="48" r="22"/><rect x="12" y="46" width="98" height="28" rx="14"/></g><g fill="#fff"><circle cx="34" cy="48" r="24"/><circle cx="62" cy="34" r="30"/><circle cx="92" cy="48" r="22"/><rect x="12" y="46" width="98" height="28" rx="14"/></g></svg>';
-
-  // Bebê dormindo numa nuvem (capa e tela final). Partes animadas: n-nuvem-grande, n-bebe, n-z.
-  const BEBE = `
-<svg class="nu-bebe-svg" viewBox="0 0 140 100" aria-hidden="true" focusable="false">
-  <g class="n-nuvem-grande">
-    <g fill="#c9daff" transform="translate(3 4)"><circle cx="44" cy="68" r="22"/><circle cx="74" cy="56" r="28"/><circle cx="106" cy="68" r="21"/><rect x="24" y="66" width="100" height="26" rx="13"/></g>
-    <g fill="#fff"><circle cx="44" cy="68" r="22"/><circle cx="74" cy="56" r="28"/><circle cx="106" cy="68" r="21"/><rect x="24" y="66" width="100" height="26" rx="13"/></g>
-  </g>
-  <g class="n-bebe">
-    <rect x="52" y="40" width="48" height="30" rx="15" fill="#ffd2de"/>
-    <path d="M60 51h34M62 59h30" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".75"/>
-    <circle cx="62" cy="42" r="13" fill="#ffe4d2"/>
-    <path d="M50 33q12-15 26 0z" fill="#9fc1f5"/><circle cx="63" cy="20" r="3" fill="#fff"/>
-    <g fill="none" stroke="#7a5a4a" stroke-width="1.6" stroke-linecap="round"><path d="M55 42q3 3 6 0M64 42q3 3 6 0M60 48q2.5 2 5 0"/></g>
-    <circle cx="55" cy="47" r="2.6" fill="#f4a6c0" opacity=".6"/><circle cx="70" cy="47" r="2.6" fill="#f4a6c0" opacity=".6"/>
-  </g>
-  <g class="n-zs" fill="#8aa6e6"><circle class="n-z" cx="92" cy="30" r="2.6"/><circle class="n-z" cx="100" cy="21" r="3.4"/><circle class="n-z" cx="110" cy="11" r="4.2"/></g>
-</svg>`;
-
-  const balaoSvg = (cor) => `<svg viewBox="0 0 40 72" aria-hidden="true" focusable="false"><path d="M20 2C9 2 3 11 3 21c0 11 8 20 17 22 9-2 17-11 17-22C37 11 31 2 20 2z" fill="${cor}"/><path d="M20 43l-3.4 5.2h6.8z" fill="${cor}"/><path d="M20 48c-3 7 3 11 0 22" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.2"/><ellipse cx="13" cy="14" rx="3.8" ry="6.2" fill="#fff" opacity=".35" transform="rotate(20 13 14)"/></svg>`;
-  const estrelaSvg = (cor) => `<svg class="nu-estrelinha" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="${cor}" d="M12 2l2.6 6.4 6.4.8-5 4.4 1.6 7.4L12 17.3 6.4 21l1.6-7.4-5-4.4 6.4-.8z"/></svg>`;
-  const SOL_ICONE = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><g stroke="#f2b632" stroke-width="3" stroke-linecap="round"><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M32 8l-3.5 3.5M11.5 28.5L8 32"/></g><circle cx="20" cy="20" r="8.5" fill="#ffd966"/></svg>';
-  const CHUVA_ICONE = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><g fill="#9fb4ee"><circle cx="13" cy="17" r="8"/><circle cx="23" cy="13" r="10"/><circle cx="30" cy="19" r="7"/><rect x="6" y="17" width="31" height="9" rx="4.5"/></g><g stroke="#5f86d8" stroke-width="2.6" stroke-linecap="round"><path d="M14 31l-2 5M22 31l-2 5M30 31l-2 5"/></g></svg>';
-
-  // Números "aleatórios" sempre iguais (o céu fica igual a cada abertura).
-  function sorteio(seed) {
-    let s = seed;
-    return (min, max) => { s = (s * 16807) % 2147483647; return min + (s / 2147483647) * (max - min); };
-  }
 
   /* ---------- 3. Marcação ---------- */
   function marcacao(data) {
-    const pontos = [0, 1, 2, 3, 4].map(() => '<i class="nu-ponto"></i>').join("");
-    const camadas = CAMADAS.map((c) => {
-      const r = sorteio(c.seed);
-      const nuvens = Array.from({ length: c.n }, () =>
-        `<span class="nu-n" style="left:${r(-10, 88).toFixed(1)}%;top:${r(0, 72).toFixed(1)}%;width:${r(...c.larg).toFixed(1)}cqw;opacity:${c.opac}">${NUVEM}</span>`
-      ).join("");
-      return `<div class="nu-camada nu-${c.nome}" data-camada="${c.anda}">${nuvens}</div>`;
-    }).join("");
-    const r2 = sorteio(5);
-    const estrelas = Array.from({ length: 22 }, () => {
-      const t = r2(0.8, 2).toFixed(1);
-      return `<i class="nu-st" style="left:${r2(3, 96).toFixed(1)}%;top:${r2(2, 60).toFixed(1)}%;width:${t}cqw;height:${t}cqw"></i>`;
-    }).join("");
-    const presentes = DADOS.presentes.map(([nome, tomado, cor], i) => `
-      <li><button type="button" class="nu-presente" data-i="${i}" aria-pressed="false"${tomado ? " disabled" : ""}>
-        ${estrelaSvg(cor)}<span class="nome">${nome}</span><span class="estado">${tomado ? "Já escolhido" : "Escolher"}</span>
-        <span class="nu-amarra" aria-hidden="true">${balaoSvg(cor)}</span>
+    const etiquetas = DADOS.presentes.map(([nome, tomado], i) => `
+      <li><button type="button" class="nu-etiqueta" data-i="${i}" aria-pressed="false"${tomado ? " disabled" : ""}>
+        <span class="nome">${nome}</span><span class="estado">${tomado ? "Já escolhido" : "Escolher"}</span>
       </button></li>`).join("");
 
     return `
-<div class="nu" data-modo="passos" data-tela="0">
-  <div class="nu-ceu" aria-hidden="true">
-    <div class="nu-sol"></div>
-    <div class="nu-lua"></div>
-    <div class="nu-estrelas">${estrelas}</div>
-    ${camadas}
-  </div>
+<div class="nu">
+  <div class="nu-fundo" aria-hidden="true"><span class="nu-nv a">${NUVEM}</span><span class="nu-nv b">${NUVEM}</span></div>
 
-  <div class="nu-topo">
-    <button type="button" class="nu-voltar oculto" aria-label="Voltar">${SETA}</button>
-    <div class="nu-pontos" aria-hidden="true">${pontos}</div>
-  </div>
+  <div class="nu-pagina">
 
-  <div class="nu-rolagem">
+    <article class="nu-bilhete" aria-label="Passagem do voo do chá da ${DADOS.nome}">
+      <header class="nu-faixa">${AVIAO}<strong>Chá da ${DADOS.nome}</strong><span>${DADOS.voo}</span></header>
 
-    <section class="nu-tela nu-capa" aria-label="Capa">
-      <p class="nu-chamada">Você está convidado</p>
-      <div class="nu-dorme">${BEBE}</div>
-      <div class="nu-centro">
-        <p class="nu-pre">${DADOS.pre}</p>
-        <p class="nu-nome">${DADOS.nome}</p>
-        <p class="nu-sub">${DADOS.sub}</p>
-      </div>
-      <div class="nu-pe">
-        <p class="nu-data">${data.curta}, ${DADOS.hora}</p>
-        <button type="button" class="nu-btn" data-avancar>Abrir convite</button>
-      </div>
-    </section>
-
-    <section class="nu-tela" aria-label="Quando e onde" hidden>
-      <h3 class="nu-titulo" data-in>Quando e onde</h3>
-      <div class="nu-quando" data-in>
-        <div class="nu-dia-nuvem" aria-hidden="true">
-          ${NUVEM_DATA}
-          <b data-contar-de="1" data-contar-ate="${data.dia}">${data.dia}</b>
-          <span>${data.mesCurto}</span>
+      <div class="nu-corpo">
+        <div class="nu-rota" data-in>
+          <div><span class="nu-rot">De</span><b>${DADOS.de}</b></div>
+          <div class="nu-caminho" aria-hidden="true"><span class="nu-aviao-mini">${AVIAO}</span></div>
+          <div class="dir"><span class="nu-rot">Para</span><b>${DADOS.para}</b></div>
         </div>
-        <div class="nu-quando-texto" aria-hidden="true">
-          <p class="nu-sem">${data.semana}</p>
-          <p class="nu-hora">às ${DADOS.hora}</p>
+
+        <dl class="nu-dados" data-in>
+          <div><dt class="nu-rot">Data</dt><dd>${data.dia} ${data.mesCurto}<span class="sr-only">, ${data.longa}</span></dd></div>
+          <div><dt class="nu-rot">Hora</dt><dd>${DADOS.hora}</dd></div>
+          <div class="largo"><dt class="nu-rot">Portão</dt><dd>${DADOS.local}<small>${DADOS.endereco}</small></dd></div>
+          <div><dt class="nu-rot">Embarque em</dt><dd><b data-dias>${DADOS.dias}</b> dias</dd></div>
+          <div><dt class="nu-rot">Status</dt><dd class="nu-status"><i class="nu-lampada" data-estado="espera" aria-hidden="true"></i><span data-status>Aguardando</span></dd></div>
+        </dl>
+
+        <div class="nu-pass" data-in>
+          <div class="nu-pass-topo">
+            <span class="nu-rot">Passageiros</span>
+            <div class="nu-stepper">
+              <button type="button" class="nu-step" data-acomp="-1" aria-label="Menos um passageiro" disabled>−</button>
+              <output class="nu-pass-n" aria-live="polite">1</output>
+              <button type="button" class="nu-step" data-acomp="1" aria-label="Mais um passageiro">+</button>
+            </div>
+          </div>
+          <div class="nu-nomes"></div>
         </div>
-        <p class="sr-only">${data.longa}, às ${DADOS.hora}</p>
       </div>
-      <div class="nu-local nu-card" data-in>
-        <span class="nu-rot">Local</span>
-        <strong>${DADOS.local}</strong>
-        <em>${DADOS.endereco}</em>
-      </div>
-      <p class="nu-falta" data-in>Faltam <b data-contar-de="0" data-contar-ate="${DADOS.dias}">${DADOS.dias}</b> dias</p>
-      <button type="button" class="nu-btn" data-in data-avancar>Quero ir</button>
-    </section>
 
-    <section class="nu-tela" aria-label="Confirmar presença" hidden>
-      <h3 class="nu-titulo" data-in>Você vem?</h3>
-      <div class="nu-escolha" data-in role="group" aria-label="Resposta">
-        <button type="button" class="nu-opc nu-sim" data-resp="sim" aria-pressed="false">${SOL_ICONE}<span>Vou!</span></button>
-        <button type="button" class="nu-opc nu-nao" data-resp="nao" aria-pressed="false">${CHUVA_ICONE}<span>Não posso</span></button>
-      </div>
-      <div class="nu-extra" hidden>
-        <p class="nu-rot">Quem vai com você?</p>
-        <div class="nu-stepper">
-          <button type="button" class="nu-step" data-acomp="-1" aria-label="Menos um acompanhante" disabled>−</button>
-          <output class="nu-acomp-n" aria-live="polite">0</output>
-          <button type="button" class="nu-step" data-acomp="1" aria-label="Mais um acompanhante">+</button>
+      <div class="nu-perfura" aria-hidden="true"></div>
+
+      <div class="nu-canhoto">
+        <div class="nu-trilho" data-in>
+          <span class="nu-enche" aria-hidden="true"></span>
+          <span class="nu-dica" aria-hidden="true">Deslize para confirmar</span>
+          <button type="button" class="nu-alca" data-alca aria-label="Confirmar presença. Deslize para a direita ou aperte Enter">${AVIAO}</button>
         </div>
-        <div class="nu-nomes"></div>
+        <button type="button" class="nu-nao" data-in data-nao>Não poderei ir</button>
+        <div class="nu-barras" aria-hidden="true"></div>
       </div>
-      <button type="button" class="nu-btn nu-fim" data-in data-confirmar disabled>Confirmar presença</button>
+    </article>
+
+    <section class="nu-bagagem nu-cartao" aria-label="Bagagem" hidden>
+      <h3 class="nu-titulo">Despache sua bagagem</h3>
+      <p class="nu-dizer">Escolha um presente ou contribua com Pix.</p>
+      <ul class="nu-etiquetas">${etiquetas}</ul>
+      <button type="button" class="nu-pix-btn" data-pix><span>${DADOS.pix}</span><b>Copiar Pix</b></button>
+      <button type="button" class="nu-btn" data-despachar disabled>Despachar</button>
     </section>
 
-    <section class="nu-tela" aria-label="Presente" hidden>
-      <h3 class="nu-titulo" data-in>Escolha um presente</h3>
-      <ul class="nu-presentes" data-in>${presentes}</ul>
-      <div class="nu-pix" data-in>
-        <p class="nu-rot">Ou contribua com Pix</p>
-        <button type="button" class="nu-pix-btn" data-pix><span>${DADOS.pix}</span><b>Copiar</b></button>
-      </div>
-      <button type="button" class="nu-btn nu-fim" data-in data-concluir disabled>Concluir</button>
-    </section>
-
-    <section class="nu-tela nu-pronto" aria-label="Pronto" hidden>
-      <div class="nu-dorme pequeno" data-in>${BEBE}</div>
-      <h3 class="nu-titulo" data-in data-ok-titulo>Até breve!</h3>
-      <p class="nu-resumo" data-in data-resumo></p>
-      <div class="nu-painel" data-in>
+    <section class="nu-fim nu-cartao" aria-label="Embarque" hidden>
+      <h3 class="nu-titulo" data-ok-titulo>Embarque confirmado!</h3>
+      <p class="nu-resumo" data-resumo></p>
+      <div class="nu-painel">
         <p class="nu-rot">Painel do organizador</p>
         <div><b data-n-conf>${PAINEL.confirmados}</b><span>confirmados</span></div>
         <div><b data-n-pess>${PAINEL.pessoas}</b><span>pessoas</span></div>
       </div>
-      <a class="nu-btn nu-fim" data-in href="${K.linkWhatsApp(DADOS.mensagemWhatsApp)}" target="_blank" rel="noopener">Quero este modelo</a>
-      <button type="button" class="nu-refazer" data-in data-reiniciar>Ver de novo</button>
+      <a class="nu-btn" href="${K.linkWhatsApp(DADOS.mensagemWhatsApp)}" target="_blank" rel="noopener">Quero este modelo</a>
+      <button type="button" class="nu-refazer" data-reiniciar>Ver de novo</button>
     </section>
 
   </div>
 
-  <div class="nu-chuva" aria-hidden="true"></div>
+  <div class="nu-fx" aria-hidden="true"></div>
   <p class="sr-only" aria-live="polite" data-aviso></p>
 </div>`;
   }
@@ -227,170 +145,195 @@
   /* ---------- 4. Montar / desmontar ---------- */
   function montar(alvo) {
     let raiz = null;
-    let estado = null;      // respostas da pessoa
-    let nav = null;         // navegação (Kit.navegacao)
-    let ceu = null;         // peças do céu
+    let estado = null;
     let limpezas = [];
     let continuas = [];     // animações que repetem para sempre
-    let modoAtual = "rolar";      // lembra a escolha, mesmo depois de "Ver de novo"
-    const prog = { p: 0 };        // posição no céu: 0 = manhã ... 4 = noite (decimal entre telas)
+    let timers = [];
+    let voltaTween = null;
+    let foiArraste = false;
     const $ = (s) => raiz.querySelector(s);
     const $$ = (s) => [...raiz.querySelectorAll(s)];
-    const telas = () => $$(".nu-tela");
+    const depois = (ms, fn) => { timers.push(setTimeout(() => { if (raiz) fn(); }, ms)); };
 
     function iniciar() {
       estado = { resp: null, acomp: 0, presente: null, pix: false, festejou: false };
-      prog.p = 0;
       alvo.innerHTML = marcacao(K.dataFutura(DADOS.dias));
       raiz = alvo.querySelector(".nu");
       raiz.addEventListener("click", aoClicar);
       if (window.gsap) {
-        limpezas.push(K.toqueMola(raiz, ".nu-btn, .nu-opc, .nu-step, .nu-presente, .nu-pix-btn, .nu-voltar, .nu-refazer"));
+        limpezas.push(K.toqueMola(raiz, ".nu-btn, .nu-step, .nu-etiqueta, .nu-pix-btn, .nu-nao, .nu-refazer"));
       }
-      prepararCeu();
-      nav = K.navegacao({
-        raiz, rolagem: $(".nu-rolagem"), telas, modoInicial: modoAtual,
-        trocar: voar, aoTela, aoSincronizar,
-      });
-      entradaCapa();
+      ligarTrilho();
+      entrada();
     }
 
     function parar() {
-      if (nav) { nav.destruir(); nav = null; }
+      timers.forEach(clearTimeout);
+      timers = [];
       limpezas.forEach((f) => f());
       limpezas = [];
       continuas.forEach((a) => a.kill());
       continuas = [];
-      if (window.gsap) { gsap.killTweensOf(prog); if (raiz) gsap.killTweensOf(raiz.querySelectorAll("*")); }
+      if (voltaTween) { voltaTween.kill(); voltaTween = null; }
+      if (window.gsap && raiz) gsap.killTweensOf(raiz.querySelectorAll("*"));
       alvo.replaceChildren();
       raiz = null;
-      ceu = null;
-    }
-
-    function mudarModo(novo) {
-      modoAtual = novo;
-      if (nav) nav.mudarModo(novo);
     }
 
     iniciar();
-    return { destruir: parar, mudarModo };
+    return { destruir: parar };
 
-    /* ---------- 5. O céu ---------- */
-    // Guarda as peças e liga a rolagem ao céu. Sem animação, o CSS pinta o céu de cada tela.
-    function prepararCeu() {
+    /* ---------- 5. Entrada ---------- */
+    // A passagem chega voando de baixo e as linhas aparecem em sequência.
+    function entrada() {
+      const dias = $("[data-dias]");
       if (K.semMov()) return;
-      ceu = {
-        fundo: $(".nu-ceu"), sol: $(".nu-sol"), lua: $(".nu-lua"), estrelas: $(".nu-estrelas"),
-        camadas: $$("[data-camada]").map((el) => ({ el, anda: Number(el.dataset.camada) })),
-      };
-      aplicarCeu(0);
-      const rolagem = $(".nu-rolagem");
-      rolagem.addEventListener("scroll", aoRolar, { passive: true });
-      limpezas.push(() => rolagem.removeEventListener("scroll", aoRolar));
+      gsap.timeline({ delay: 0.15 })
+        .from($(".nu-bilhete"), { yPercent: 14, rotation: 3, autoAlpha: 0, duration: AJ.entrada, ease: "back.out(1.3)" }, 0)
+        .from($$(".nu-bilhete [data-in]"), { y: 14, autoAlpha: 0, duration: 0.45, ease: "power2.out", stagger: 0.09, clearProps: "transform,opacity,visibility" }, 0.4)
+        .add(() => { if (raiz) K.contar(dias, 0, DADOS.dias, { duracao: 1, atraso: 0 }); }, 0.6)
+        .add(() => { if (raiz) movimentoContinuo(); }, 1);
     }
 
-    // p = 0..4. Mistura as cores e mexe nas nuvens, no sol, na lua e nas estrelas.
-    function aplicarCeu(p) {
-      if (!ceu) return;
-      const i = Math.min(Math.floor(p), CEU.length - 2);
-      const t = Math.min(1, Math.max(0, p - i));
-      ceu.fundo.style.setProperty("--c1", gsap.utils.interpolate(CEU[i][0], CEU[i + 1][0], t));
-      ceu.fundo.style.setProperty("--c2", gsap.utils.interpolate(CEU[i][1], CEU[i + 1][1], t));
-      ceu.camadas.forEach((c) => gsap.set(c.el, { yPercent: -p * c.anda }));
-      const rampa = (a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
-      gsap.set(ceu.sol, { yPercent: rampa(0, 3.2) * 240, autoAlpha: 1 - rampa(2.3, 3.4) });
-      gsap.set(ceu.lua, { yPercent: (1 - rampa(3, 4)) * 160, autoAlpha: rampa(3, 4) });
-      gsap.set(ceu.estrelas, { autoAlpha: rampa(3.2, 4) });
-    }
-
-    // Rolando: o céu acompanha a rolagem (entre uma tela e a seguinte, mistura).
-    function aoRolar() {
-      if (!nav || nav.modo !== "rolar" || !ceu) return;
-      const lista = telas();
-      const y = $(".nu-rolagem").scrollTop;
-      let i = 0;
-      lista.forEach((t, k) => { if (y >= t.offsetTop - 1) i = k; });
-      const d = lista[i + 1] ? lista[i + 1].offsetTop - lista[i].offsetTop : 0;
-      const t = d > 0 ? Math.min(1, Math.max(0, (y - lista[i].offsetTop) / d)) : 0;
-      gsap.killTweensOf(prog);
-      prog.p = i + t;
-      aplicarCeu(prog.p);
-    }
-
-    // Passo a passo: o céu muda com calma até a hora da nova tela.
-    function irCeu(alvoP) {
-      if (!ceu) return;
-      gsap.to(prog, { p: alvoP, duration: AJ.ceuTroca, ease: "power2.inOut", overwrite: true, onUpdate: () => aplicarCeu(prog.p) });
-    }
-
-    /* ---------- 6. Telas ---------- */
-    // Passo a passo: a tela atual sobe e some; a nova sobe de baixo (ou desce, ao voltar).
-    function voar(atual, prox, { voltando, itens }) {
-      const dir = voltando ? -1 : 1;
-      const tl = gsap.timeline();
-      gsap.set([atual, prox], { zIndex: 1 });
-      tl.to(atual, { yPercent: -14 * dir, scale: 0.96, autoAlpha: 0, duration: AJ.voo * 0.7, ease: "power2.in" }, 0)
-        .fromTo(prox, { yPercent: 16 * dir, scale: 0.96, autoAlpha: 0 },
-          { yPercent: 0, scale: 1, autoAlpha: 1, duration: AJ.voo, ease: "power3.out", clearProps: "transform,opacity,visibility" }, AJ.voo * 0.3);
-      if (!voltando) {
-        tl.fromTo(itens, { y: 18, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(1.5)", stagger: 0.07, clearProps: "transform,opacity,visibility" }, AJ.voo * 0.55);
-      }
-      return tl;
-    }
-
-    function aoSincronizar({ modo, tela }) {
-      $$(".nu-ponto").forEach((p, k) => {
-        p.classList.toggle("feito", k < tela);
-        p.classList.toggle("atual", k === tela);
+    // O aviãozinho da rota vai e volta; as duas nuvens do fundo andam bem devagar.
+    function movimentoContinuo() {
+      continuas.push(gsap.fromTo($(".nu-aviao-mini"), { left: "0%" }, { left: "88%", duration: 3.4, ease: "power1.inOut", repeat: -1, repeatDelay: 1.4 }));
+      $$(".nu-nv").forEach((n, k) => {
+        continuas.push(gsap.to(n, { xPercent: k ? -14 : 14, duration: 14 + k * 4, ease: "sine.inOut", yoyo: true, repeat: -1 }));
       });
-      // Voltar só existe no passo a passo (rolando, basta rolar para cima).
-      $(".nu-voltar").classList.toggle("oculto", modo !== "passos" || tela === 0 || tela === 4);
-      if (modo === "passos") irCeu(tela);
     }
 
-    // Uma tela virou a atual (pelos botões ou rolando).
-    function aoTela(i, tela, { primeira }) {
-      $("[data-aviso]").textContent = tela.getAttribute("aria-label");
-      if (i === 1 && primeira) {
-        tela.querySelectorAll("[data-contar-ate]").forEach((el) =>
-          K.contar(el, Number(el.dataset.contarDe), Number(el.dataset.contarAte), { atraso: 0.4, duracao: 1 })
-        );
+    /* ---------- 6. Canhoto ---------- */
+    // O avião do canhoto é uma alça: arrasta até o fim para confirmar.
+    // Teclado: Enter ou espaço confirma direto. Um toque comum só dá uma "cutucada" de dica.
+    function medidasTrilho() {
+      const trilho = $(".nu-trilho");
+      const folga = parseFloat(getComputedStyle(trilho).paddingLeft) || 0;
+      return Math.max(0, trilho.getBoundingClientRect().width - $("[data-alca]").getBoundingClientRect().width - folga * 2);
+    }
+    // Move a alça e o preenchimento (via --x) e apaga o texto de dica conforme avança.
+    function posicionar(px) {
+      $(".nu-trilho").style.setProperty("--x", px + "px");
+      $(".nu-dica").style.opacity = String(Math.max(0, 1 - px / 90));
+    }
+
+    function ligarTrilho() {
+      const alca = $("[data-alca]");
+      let arr = null;
+      alca.addEventListener("pointerdown", (e) => {
+        if (estado.resp) return;
+        if (voltaTween) { voltaTween.kill(); voltaTween = null; }
+        arr = { id: e.pointerId, x0: e.clientX, max: medidasTrilho(), v: 0, moveu: false };
+        try { alca.setPointerCapture(e.pointerId); } catch { /* sem captura: segue assim mesmo */ }
+      });
+      alca.addEventListener("pointermove", (e) => {
+        if (!arr || e.pointerId !== arr.id) return;
+        const dx = e.clientX - arr.x0;
+        if (Math.abs(dx) > 4) arr.moveu = true;
+        arr.v = Math.min(arr.max, Math.max(0, dx));
+        posicionar(arr.v);
+      });
+      const soltar = (e) => {
+        if (!arr || e.pointerId !== arr.id) return;
+        const a = arr;
+        arr = null;
+        if (a.moveu) { foiArraste = true; timers.push(setTimeout(() => (foiArraste = false), 80)); }
+        if (a.max > 10 && a.v / a.max >= AJ.limiar) { posicionar(a.max); confirmarEmbarque(); }
+        else voltarTrilho(a.v);
+      };
+      alca.addEventListener("pointerup", soltar);
+      alca.addEventListener("pointercancel", soltar);
+    }
+
+    // Anima o trilho de "de" até "para" (px).
+    function moverTrilho(de, para, { duracao, ease, depoisFn } = {}) {
+      if (voltaTween) { voltaTween.kill(); voltaTween = null; }
+      if (K.semMov()) { posicionar(para); if (depoisFn) depoisFn(); return; }
+      const o = { x: de };
+      voltaTween = gsap.to(o, { x: para, duration: duracao, ease, onUpdate: () => posicionar(o.x), onComplete: () => { voltaTween = null; if (depoisFn) depoisFn(); } });
+    }
+    function voltarTrilho(de) {
+      moverTrilho(de, 0, { duracao: 0.55, ease: "elastic.out(1, 0.6)" });
+    }
+    function dica() {
+      moverTrilho(0, 26, { duracao: 0.25, ease: "power2.out", depoisFn: () => voltarTrilho(26) });
+    }
+
+    function lampada(situacao, texto) {
+      $(".nu-lampada").dataset.estado = situacao;
+      $("[data-status]").textContent = texto;
+    }
+
+    // Confirmar: o avião chega ao fim, o canhoto rasga, outro avião decola e a bagagem abre.
+    function confirmarEmbarque() {
+      if (estado.resp) return;
+      estado.resp = "sim";
+      moverTrilho(Number($(".nu-trilho").style.getPropertyValue("--x").replace("px", "")) || 0, medidasTrilho(), { duracao: 0.3, ease: "power2.out" });
+      lampada("ok", "Confirmado");
+      $(".nu-bilhete").classList.add("rasgado");
+      rasgar();
+      decolar();
+      $("[data-aviso]").textContent = "Presença confirmada. Escolha a sua bagagem.";
+      depois(K.semMov() ? 0 : 700, () => mostrar($(".nu-bagagem")));
+    }
+
+    function naoVou() {
+      if (estado.resp) return;
+      estado.resp = "nao";
+      lampada("fora", "Aviso recebido");
+      $(".nu-bilhete").classList.add("rasgado");
+      K.fecharBloco($(".nu-canhoto"));
+      $(".nu-pass").setAttribute("inert", "");
+      resumo();
+      mostrar($(".nu-fim"));
+    }
+
+    // O canhoto balança, rasga na ponta e cai.
+    function rasgar() {
+      const canhoto = $(".nu-canhoto");
+      if (K.semMov()) { canhoto.hidden = true; return; }
+      gsap.timeline()
+        .to(canhoto, { rotation: 6, transformOrigin: "0% 0%", yPercent: 3, duration: 0.3, ease: "power2.in" }, 0.35)
+        .to(canhoto, { rotation: 18, xPercent: 55, yPercent: 40, autoAlpha: 0, duration: 0.55, ease: "power2.in" })
+        .add(() => { if (raiz) canhoto.hidden = true; });
+    }
+
+    // Um avião cruza a tela deixando bolinhas de fumaça.
+    function decolar() {
+      if (K.semMov() || !raiz) return;
+      const fx = $(".nu-fx");
+      const w = raiz.clientWidth;
+      const h = raiz.clientHeight;
+      const x0 = -w * 0.2, x1 = w * 1.15, y0 = h * 0.78, y1 = h * 0.08;
+      const aviao = document.createElement("i");
+      aviao.className = "nu-voa";
+      aviao.innerHTML = AVIAO;
+      fx.append(aviao);
+      gsap.set(aviao, { x: x0, y: y0, rotation: 65 });
+      gsap.to(aviao, { x: x1, y: y1, duration: AJ.voo, ease: "power2.in", onComplete: () => aviao.remove() });
+      for (let k = 1; k <= AJ.nPufes; k++) {
+        const t = k / (AJ.nPufes + 2);
+        const p = document.createElement("i");
+        p.className = "nu-puf";
+        fx.append(p);
+        gsap.set(p, { x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t, scale: 0, xPercent: -50, yPercent: -50 });
+        // com "power2.in" o avião chega a t quando o tempo é voo * raiz(t)
+        gsap.timeline({ delay: AJ.voo * Math.sqrt(t), onComplete: () => p.remove() })
+          .to(p, { scale: gsap.utils.random(0.8, 1.5), duration: 0.35, ease: "power2.out" })
+          .to(p, { autoAlpha: 0, y: "-=12", duration: 0.7, ease: "power1.in" }, 0.2);
       }
-      if (i === 4) resumo();
-    }
-
-    function aoClicar(e) {
-      const b = e.target.closest("button");
-      if (!b || !raiz.contains(b)) return;
-      if (b.matches("[data-avancar]")) nav.avancar(nav.tela + 1);
-      else if (b.matches(".nu-voltar")) nav.voltar();
-      else if (b.matches("[data-resp]")) responder(b);
-      else if (b.matches("[data-acomp]")) acompanhantes(Number(b.dataset.acomp));
-      else if (b.matches("[data-confirmar]")) confirmar(b);
-      else if (b.matches(".nu-presente")) escolherPresente(b);
-      else if (b.matches("[data-pix]")) copiarPix(b);
-      else if (b.matches("[data-concluir]")) nav.avancar(4);
-      else if (b.matches("[data-reiniciar]")) { parar(); iniciar(); }
     }
 
     /* ---------- 7. Respostas ---------- */
-    function responder(botao) {
-      estado.resp = botao.dataset.resp;
-      $$("[data-resp]").forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
-      const extra = $(".nu-extra");
-      if (estado.resp === "sim") {
-        baloes(botao, 3);
-        if (extra.hidden) K.abrirBloco(extra);
-      } else if (!extra.hidden) {
-        K.fecharBloco(extra);
-      }
-      const confirmarBtn = $("[data-confirmar]");
-      confirmarBtn.disabled = false;
-      confirmarBtn.textContent = estado.resp === "sim" ? "Confirmar presença" : "Enviar resposta";
+    function mostrar(el) {
+      K.abrirBloco(el);
+      depois(K.semMov() ? 0 : 450, () => {
+        $(".nu-pagina").scrollTo({ top: el.offsetTop - 12, behavior: K.semMov() ? "auto" : "smooth" });
+      });
     }
 
-    function acompanhantes(delta) {
+    // Acompanhantes = passageiros. O número mostra você + acompanhantes.
+    function passageiro(delta) {
       const novo = Math.min(MAX_ACOMPANHANTES, Math.max(0, estado.acomp + delta));
       if (novo === estado.acomp) return;
       const caixa = $(".nu-nomes");
@@ -399,46 +342,37 @@
         const campo = document.createElement("input");
         campo.type = "text";
         campo.autocomplete = "off";
-        campo.placeholder = `Nome de quem vai junto (${novo})`;
+        campo.placeholder = `Nome do passageiro ${novo + 1}`;
         campo.setAttribute("aria-label", `Nome do acompanhante ${novo}`);
         rotulo.append(campo);
         caixa.append(rotulo);
         if (!K.semMov()) gsap.from(rotulo, { height: 0, autoAlpha: 0, duration: 0.35, ease: "power3.out", clearProps: "height,opacity,visibility" });
       } else {
-        const ultima = caixa.lastElementChild;
-        if (K.semMov()) ultima.remove();
-        else gsap.to(ultima, { height: 0, autoAlpha: 0, duration: 0.25, ease: "power2.in", onComplete: () => ultima.remove() });
+        K.removerUltimo(caixa);
       }
       estado.acomp = novo;
-      const numero = $(".nu-acomp-n");
-      numero.textContent = novo;
+      const numero = $(".nu-pass-n");
+      numero.textContent = 1 + novo;
       if (!K.semMov()) gsap.fromTo(numero, { scale: 1.5 }, { scale: 1, duration: 0.45, ease: "back.out(3)" });
       $("[data-acomp='-1']").disabled = novo === 0;
       $("[data-acomp='1']").disabled = novo === MAX_ACOMPANHANTES;
     }
 
-    // Confirmar: um cacho de balões sobe do botão.
-    function confirmar(botao) {
-      if (!estado.resp) return;
-      if (estado.resp === "sim") { baloes(botao, AJ.nBaloes); nav.avancar(3); }
-      else nav.avancar(4);
+    function habilitarDespachar() {
+      $("[data-despachar]").disabled = estado.presente === null && !estado.pix;
     }
 
-    function habilitarConcluir() {
-      $("[data-concluir]").disabled = estado.presente === null && !estado.pix;
-    }
-
-    // O balão do presente fica amarrado no cartão (o CSS cuida; aria-pressed liga e desliga).
-    function escolherPresente(botao) {
+    // Etiqueta de mala: escolher um presente (ou tirar a escolha).
+    function etiqueta(botao) {
       const i = Number(botao.dataset.i);
       const marcar = estado.presente !== i;
-      $$(".nu-presente").forEach((b) => {
+      $$(".nu-etiqueta").forEach((b) => {
         const ligado = b === botao && marcar;
         b.setAttribute("aria-pressed", String(ligado));
         b.querySelector(".estado").textContent = b.disabled ? "Já escolhido" : ligado ? "Escolhido" : "Escolher";
       });
       estado.presente = marcar ? i : null;
-      habilitarConcluir();
+      habilitarDespachar();
     }
 
     async function copiarPix(botao) {
@@ -447,100 +381,50 @@
       const rotulo = botao.querySelector("b");
       rotulo.textContent = "Copiado";
       estado.pix = true;
-      habilitarConcluir();
-      baloes(botao, 2);
-      setTimeout(() => { if (rotulo.isConnected) rotulo.textContent = "Copiar"; }, 1800);
+      habilitarDespachar();
+      depois(1800, () => { rotulo.textContent = "Copiar Pix"; });
+    }
+
+    // Despachar: tranca o que foi escolhido, mostra o resumo e o avião decola de novo.
+    function despachar() {
+      $(".nu-pass").setAttribute("inert", "");
+      $(".nu-bagagem").setAttribute("inert", "");
+      resumo();
+      mostrar($(".nu-fim"));
+      if (!estado.festejou) { estado.festejou = true; decolar(); }
     }
 
     function resumo() {
-      const titulo = $("[data-ok-titulo]");
-      const lista = $("[data-resumo]");
-      const texto = (t) => Object.assign(document.createElement("span"), { textContent: t });
-
-      if (estado.resp === null) {
-        // Rolou até o fim sem responder: pede para voltar, sem comemorar.
-        titulo.textContent = "Falta confirmar";
-        lista.replaceChildren(texto("Volte e diga se você vem."));
-        return;
-      }
       const nao = estado.resp === "nao";
-      titulo.textContent = nao ? "Obrigado por avisar" : "Até breve!";
+      $("[data-ok-titulo]").textContent = nao ? "Obrigado por avisar" : "Embarque confirmado!";
       const linhas = [];
       if (nao) {
         linhas.push("Vamos sentir a sua falta.");
       } else {
         linhas.push(estado.acomp ? `Você e mais ${estado.acomp}` : "Só você");
-        if (estado.presente !== null) linhas.push(`Presente: ${DADOS.presentes[estado.presente][0]}`);
+        if (estado.presente !== null) linhas.push(`Bagagem: ${DADOS.presentes[estado.presente][0]}`);
         else if (estado.pix) linhas.push("Contribuição por Pix");
       }
-      lista.replaceChildren(...linhas.map(texto));
-
-      K.contar($("[data-n-conf]"), PAINEL.confirmados, PAINEL.confirmados + (nao ? 0 : 1), { atraso: 0.9 });
-      K.contar($("[data-n-pess]"), PAINEL.pessoas, PAINEL.pessoas + (nao ? 0 : 1 + estado.acomp), { atraso: 0.9 });
-
-      if (!nao && !estado.festejou) { estado.festejou = true; baloes(null, window.innerWidth <= 640 ? AJ.chuvaCelular : AJ.chuvaGrande); }
+      $("[data-resumo]").replaceChildren(...linhas.map((t) => Object.assign(document.createElement("span"), { textContent: t })));
+      K.contar($("[data-n-conf]"), PAINEL.confirmados, PAINEL.confirmados + (nao ? 0 : 1), { atraso: 0.8 });
+      K.contar($("[data-n-pess]"), PAINEL.pessoas, PAINEL.pessoas + (nao ? 0 : 1 + estado.acomp), { atraso: 0.8 });
+      $("[data-aviso]").textContent = nao ? "Aviso recebido." : "Embarque confirmado.";
     }
 
-    /* ---------- 8. Efeitos ---------- */
-    function entradaCapa() {
-      if (K.semMov()) return;
-      const capa = $(".nu-capa");
-      gsap.timeline({ delay: 0.2 })
-        .from(capa.querySelector(".nu-chamada"), { y: -14, autoAlpha: 0, duration: 0.5 }, 0.1)
-        // a nuvem com o bebê desce do céu e assenta
-        .from(capa.querySelector(".nu-dorme"), { y: -80, scale: 0.8, autoAlpha: 0, duration: 1, ease: "back.out(1.5)" }, 0.15)
-        .from(capa.querySelector(".nu-pre"), { y: 16, autoAlpha: 0, duration: 0.4 }, 0.7)
-        .from(capa.querySelector(".nu-nome"), { scale: 0.5, autoAlpha: 0, duration: 1, ease: "elastic.out(1, 0.55)" }, 0.8)
-        .from(capa.querySelector(".nu-sub"), { y: 14, autoAlpha: 0, duration: 0.4 }, 1.1)
-        .from(capa.querySelectorAll(".nu-data, .nu-pe .nu-btn"), { y: 22, autoAlpha: 0, duration: 0.5, ease: "back.out(1.6)", stagger: 0.08 }, 1.2)
-        .add(() => { if (raiz) movimentoContinuo(); }, 1.1);
-    }
-
-    // O bebê respira, as bolinhas de sono sobem, as nuvens vão à deriva e as estrelas piscam.
-    function movimentoContinuo() {
-      $$(".n-bebe").forEach((b) => {
-        continuas.push(gsap.to(b, { scale: 1.035, svgOrigin: "76 56", duration: 1.8, ease: "sine.inOut", yoyo: true, repeat: -1 }));
-      });
-      $$(".n-nuvem-grande").forEach((n) => {
-        continuas.push(gsap.to(n, { y: -2.5, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 }));
-      });
-      $$(".n-z").forEach((z, k) => {
-        continuas.push(gsap.fromTo(z, { y: 0, opacity: 0 }, { y: -9, opacity: 0.9, duration: 1.6, ease: "sine.out", repeat: -1, delay: k * 0.4 }));
-      });
-      $$(".nu-n").forEach((n, k) => {
-        continuas.push(gsap.to(n, { xPercent: k % 2 ? 8 : -8, duration: 7 + (k % 5) * 1.3, ease: "sine.inOut", yoyo: true, repeat: -1 }));
-      });
-      continuas.push(gsap.to($$(".nu-st"), { opacity: 0.25, duration: 1.3, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: { each: 0.15, from: "random" } }));
-    }
-
-    // Balões que sobem, saindo de um elemento (ou de baixo da tela, se origem for null).
-    function baloes(origem, n) {
-      if (K.semMov() || !raiz) return;
-      const area = $(".nu-chuva");
-      const w = raiz.clientWidth;
-      const h = raiz.clientHeight;
-      const r = raiz.getBoundingClientRect();
-      let cx = w / 2;
-      let cy = h + 30;
-      if (origem) {
-        const o = origem.getBoundingClientRect();
-        cx = o.left + o.width / 2 - r.left;
-        cy = o.top + o.height / 2 - r.top;
+    function aoClicar(e) {
+      const b = e.target.closest("button");
+      if (!b || !raiz.contains(b)) return;
+      if (b.matches("[data-acomp]")) passageiro(Number(b.dataset.acomp));
+      else if (b.matches("[data-alca]")) {
+        if (foiArraste) return;                       // o "clique" que vem depois de arrastar
+        if (e.detail === 0) confirmarEmbarque();      // teclado
+        else if (!estado.resp) dica();                // toque comum: só mostra como se faz
       }
-      for (let k = 0; k < n; k++) {
-        const b = document.createElement("i");
-        b.className = "nu-balao";
-        b.innerHTML = balaoSvg(CORES_BALAO[k % CORES_BALAO.length]);
-        area.append(b);
-        const x0 = origem ? cx + gsap.utils.random(-w * 0.1, w * 0.1) : gsap.utils.random(w * 0.05, w * 0.95);
-        const sobe = gsap.utils.random(2.8, 4.4);
-        gsap.set(b, { x: x0, y: cy, xPercent: -50, yPercent: -50, scale: 0.3, rotation: gsap.utils.random(-8, 8) });
-        gsap.timeline({ delay: k * 0.14, onComplete: () => b.remove() })
-          .to(b, { scale: gsap.utils.random(0.8, 1.25), duration: 0.45, ease: "back.out(2)" }, 0)
-          .to(b, { y: -h * 0.2 - 60, duration: sobe, ease: "power1.in", force3D: true }, 0.1)
-          .to(b, { x: `+=${gsap.utils.random(-26, 26)}`, duration: sobe / 3, ease: "sine.inOut", yoyo: true, repeat: 2 }, 0.1)
-          .to(b, { autoAlpha: 0, duration: 0.4 }, sobe - 0.2);
-      }
+      else if (b.matches("[data-nao]")) naoVou();
+      else if (b.matches(".nu-etiqueta")) etiqueta(b);
+      else if (b.matches("[data-pix]")) copiarPix(b);
+      else if (b.matches("[data-despachar]")) despachar();
+      else if (b.matches("[data-reiniciar]")) { parar(); iniciar(); }
     }
   }
 

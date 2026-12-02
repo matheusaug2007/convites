@@ -368,9 +368,7 @@
         if (!K.semMov()) gsap.from(rotulo, { height: 0, autoAlpha: 0, duration: 0.35, ease: "power3.out", clearProps: "height,opacity,visibility" });
         falar("Quanto mais, melhor!");
       } else {
-        const ultima = caixa.lastElementChild;
-        if (K.semMov()) ultima.remove();
-        else gsap.to(ultima, { height: 0, autoAlpha: 0, duration: 0.25, ease: "power2.in", onComplete: () => ultima.remove() });
+        K.removerUltimo(caixa);
         falar("Tudo bem!");
       }
       estado.acomp = novo;

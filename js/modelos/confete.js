@@ -414,9 +414,7 @@
         caixa.append(rotulo);
         if (!K.semMov()) gsap.from(rotulo, { height: 0, autoAlpha: 0, duration: 0.35, ease: "power3.out", clearProps: "height,opacity,visibility" });
       } else {
-        const ultima = caixa.lastElementChild;
-        if (K.semMov()) ultima.remove();
-        else gsap.to(ultima, { height: 0, autoAlpha: 0, duration: 0.25, ease: "power2.in", onComplete: () => ultima.remove() });
+        K.removerUltimo(caixa);
       }
       estado.acomp = novo;
       const numero = $(".cf-acomp-n");
