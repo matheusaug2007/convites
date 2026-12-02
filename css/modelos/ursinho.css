@@ -1,0 +1,231 @@
+/* =====================================================================
+   MODELO URSINHO (chá de bebê)
+   Livro de histórias: papel creme, costura pontilhada na borda, lombada à esquerda,
+   marrom quente e azul-bebê. Um ursinho fixo no topo conversa com a pessoa.
+   Tudo em cqw (% da largura da tela).
+   ===================================================================== */
+.ur{
+  --papel:#fbf1e0;--marrom:#7a4e2d;--marrom-esc:#4d2f17;--suave:#7b5a40;
+  --azul:#7fa8d8;--rosa:#e58f8f;--sage:#9bb59a;--ouro:#e8b863;--linha:#ead9bd;
+  position:absolute;inset:0;overflow:hidden;
+  background:var(--papel);color:var(--marrom-esc);
+  font-family:"Fredoka","Inter Tight",system-ui,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.ur button{font-family:inherit;color:inherit}
+.ur p,.ur h3,.ur ul{margin:0}
+.ur ul{padding:0;list-style:none}
+.ur :focus-visible{outline:.9cqw solid var(--azul);outline-offset:.8cqw}
+
+/* ---------- topo: voltar + bolinhas ---------- */
+.ur-topo{
+  position:absolute;z-index:6;top:0;left:0;right:0;height:15cqw;
+  display:flex;align-items:center;gap:3cqw;
+  padding:4cqw 17cqw 0 6cqw;   /* direita livre para o botão de fechar */
+  background:var(--papel);
+}
+.ur-voltar{
+  flex:none;display:grid;place-items:center;cursor:pointer;
+  width:max(44px,10.5cqw);height:max(44px,10.5cqw);border-radius:50%;
+  border:.5cqw solid var(--linha);background:#fff;
+}
+.ur-voltar svg{width:45%;height:45%;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ur-voltar.oculto{visibility:hidden}
+.ur[data-modo="rolar"] .ur-voltar{display:none}
+.ur-pontos{flex:1;display:flex;justify-content:center;gap:2.6cqw}
+.ur-ponto{
+  display:block;width:2.8cqw;height:2.8cqw;border-radius:50%;background:rgba(122,78,45,.2);
+  transition:transform .35s cubic-bezier(.34,1.8,.64,1),background-color .3s;
+}
+.ur-ponto.feito{background:var(--marrom)}
+.ur-ponto.atual{background:var(--marrom);transform:scale(1.6)}
+
+/* ---------- ursinho fixo no topo (some na capa, que tem o ursinho grande) ---------- */
+.ur-cabeca{
+  position:absolute;z-index:5;top:13cqw;left:0;right:0;height:31cqw;
+  display:flex;align-items:flex-end;gap:2cqw;padding:0 7cqw;pointer-events:none;
+  background:linear-gradient(var(--papel) 72%,rgba(251,241,224,0));
+  transition:opacity .3s,transform .3s;
+}
+.ur[data-tela="0"] .ur-cabeca{opacity:0;transform:translateY(-6cqw)}
+.ur-mini{flex:none;width:23cqw}
+.ur .urso{display:block;width:100%;height:auto;overflow:visible}
+.ur .urso[data-humor="feliz"] .u-boca-triste,.ur .urso[data-humor="triste"] .u-boca-feliz{display:none}
+.ur .u-presente{opacity:0}
+.ur .u-caixa{fill:var(--presente,#7fa8d8)}
+.ur-fala{
+  position:relative;flex:1;margin-bottom:8cqw;padding:3cqw 4.2cqw;
+  background:#fff;border-radius:4.5cqw;
+  font-size:4.4cqw;line-height:1.25;font-weight:500;
+  box-shadow:0 1cqw 3cqw -1.5cqw rgba(90,56,32,.4);
+}
+.ur-fala::before{
+  content:"";position:absolute;left:-2cqw;bottom:3.6cqw;
+  border:2.2cqw solid transparent;border-left:0;border-right-color:#fff;
+}
+
+/* ---------- o livro e as páginas ---------- */
+.ur-livro{position:absolute;inset:0}
+.ur-livro::after{ /* costura da borda, por cima de tudo */
+  content:"";position:absolute;z-index:7;inset:2.6cqw;
+  border:.6cqw dashed rgba(122,78,45,.4);border-radius:5cqw;pointer-events:none;
+}
+.ur-rolagem{position:absolute;inset:0}
+.ur-tela{
+  position:absolute;inset:0;display:flex;flex-direction:column;gap:4cqw;
+  padding:46cqw 9cqw 10cqw;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;
+  /* papel com sombra de lombada à esquerda (o fundo não rola junto) */
+  background:linear-gradient(90deg,rgba(122,78,45,.18),rgba(122,78,45,0) 8cqw),var(--papel);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-origin:0 50%;
+  font-size:4.7cqw;line-height:1.3;
+}
+.ur-tela::-webkit-scrollbar{display:none}
+.ur-tela[hidden]{display:none}
+
+/* modo rolar: as páginas ficam empilhadas; o topo e o ursinho não rolam junto */
+.ur[data-modo="rolar"] .ur-rolagem{
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  scroll-snap-type:y proximity;scrollbar-width:none;
+}
+.ur[data-modo="rolar"] .ur-rolagem::-webkit-scrollbar{display:none}
+.ur[data-modo="rolar"] .ur-tela{
+  position:relative;inset:auto;height:auto;min-height:100%;
+  overflow:visible;scroll-snap-align:start;
+}
+
+.ur-titulo{font:italic 400 10.5cqw/1.02 "Instrument Serif",Georgia,serif;color:var(--marrom)}
+.ur-titulo:focus{outline:none}
+.ur-rot{font-size:4cqw;font-weight:600;color:var(--suave)}
+.ur-fim{margin-top:auto}
+
+/* botão principal: marrom, macio */
+.ur-btn{
+  flex:none;display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:max(50px,14.5cqw);padding:0 5cqw;border:0;border-radius:99px;
+  background:var(--marrom);color:var(--papel);text-decoration:none;cursor:pointer;
+  font-size:5.2cqw;font-weight:600;
+  box-shadow:0 2cqw 3.6cqw -1.8cqw rgba(77,47,23,.7);
+}
+.ur-btn:disabled{background:#e4d3b8;color:#a48b72;box-shadow:none;cursor:not-allowed}
+
+/* ---------- 1. capa ---------- */
+.ur-capa{align-items:center;text-align:center;padding-top:19cqw;gap:1cqw}
+.ur-estrela{position:absolute;fill:var(--ouro);pointer-events:none}
+.ur-chamada{position:relative;font:italic 400 6.4cqw/1 "Instrument Serif",Georgia,serif;color:var(--marrom)}
+.ur-grande{width:56cqw;margin-top:2cqw}
+.ur-centro{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:1cqw}
+.ur-pre{font-size:7.4cqw;font-weight:500}
+.ur-nome{font-size:27cqw;font-weight:600;line-height:.95;color:var(--marrom)}
+.ur-pe{width:100%;display:grid;gap:3.6cqw;margin-top:auto}
+.ur-data{font-size:5cqw;font-weight:500}
+
+/* ---------- 2. quando e onde ---------- */
+.ur-placa{
+  position:relative;display:flex;align-items:center;gap:5cqw;padding:5cqw 6cqw;
+  border-radius:4cqw;color:#fbf1e0;
+  background:repeating-linear-gradient(176deg,rgba(255,255,255,.06) 0 .6cqw,rgba(0,0,0,.05) .6cqw 1.8cqw),#b98655;
+  box-shadow:0 2cqw 0 #8c6038,0 4cqw 5cqw -2cqw rgba(77,47,23,.5);
+}
+.ur-prego{position:absolute;top:2.2cqw;left:2.6cqw;width:2cqw;height:2cqw;border-radius:50%;background:#6c4526}
+.ur-prego.d{left:auto;right:2.6cqw}
+.ur-placa-dia{font-size:21cqw;font-weight:600;line-height:1;min-width:2ch;text-align:center}
+.ur-placa-mes{font-size:6cqw;font-weight:600;text-transform:capitalize}
+.ur-placa-sem{font-size:5.4cqw;text-transform:capitalize}
+.ur-placa-hora{font-size:5.4cqw;font-weight:600}
+.ur-local{display:grid;gap:.8cqw;padding:4.5cqw 5cqw;border-radius:5cqw;background:#fff}
+.ur-local strong{font-size:5.4cqw;font-weight:600;line-height:1.2}
+.ur-local em{font-style:normal;font-size:4.3cqw;color:var(--suave)}
+.ur-falta{text-align:center;font-size:5.2cqw;font-weight:500;margin-top:auto}
+.ur-falta b{display:inline-block;min-width:1.4em;font-size:12cqw;font-weight:600;color:var(--marrom);line-height:1}
+.ur-falta + .ur-btn{margin-top:0}
+
+/* ---------- 3. presença ---------- */
+.ur-escolha{display:grid;grid-template-columns:1fr 1fr;gap:3.5cqw}
+.ur-opc{
+  min-height:max(56px,18cqw);border-radius:5cqw;cursor:pointer;
+  border:.6cqw solid var(--linha);background:#fff;font-size:5.8cqw;font-weight:600;
+  transition:background-color .2s,border-color .2s;
+}
+.ur-sim[aria-pressed="true"]{background:var(--sage);border-color:#6f906e;color:#1d3a1c}
+.ur-nao[aria-pressed="true"]{background:#f7d3d3;border-color:var(--rosa)}
+.ur-extra{display:grid;gap:3cqw;overflow:hidden;padding-top:1cqw}
+.ur-extra[hidden]{display:none}
+.ur-mesa{display:flex;flex-wrap:wrap;justify-content:center;gap:2cqw;min-height:11cqw}
+.ur-conv{display:block;width:11cqw;height:11cqw}
+.ur-conv svg{display:block;width:100%;height:100%}
+.ur-stepper{display:flex;align-items:center;justify-content:space-between;padding:2cqw;border-radius:5cqw;background:#fff}
+.ur-acomp-n{font-size:9cqw;font-weight:600;display:inline-block}
+.ur-step{
+  width:max(44px,12.5cqw);height:max(44px,12.5cqw);padding:0;border-radius:50%;cursor:pointer;
+  border:.5cqw solid var(--linha);background:var(--papel);font-size:7cqw;line-height:1;
+}
+.ur-step:disabled{opacity:.3;cursor:default}
+.ur-nomes{display:grid;gap:2.4cqw}
+.ur-nomes label{display:block;overflow:hidden}
+.ur-nomes input{
+  display:block;width:100%;height:max(48px,13cqw);padding:0 4.5cqw;
+  border:.5cqw solid var(--linha);border-radius:4cqw;background:#fff;color:var(--marrom-esc);
+  font:400 max(16px,4.6cqw) "Fredoka",system-ui,sans-serif; /* 16px no mínimo: o iPhone não dá zoom */
+}
+.ur-nomes input:focus{outline:.8cqw solid var(--azul);outline-offset:.2cqw;border-color:transparent}
+
+/* ---------- 4. presente ---------- */
+.ur-presentes{display:grid;gap:2.6cqw}
+.ur-presente{
+  width:100%;min-height:max(48px,14cqw);padding:0 4.5cqw;cursor:pointer;
+  display:flex;align-items:center;gap:3.4cqw;text-align:left;
+  border:.5cqw solid var(--linha);border-radius:4.5cqw;background:#fff;
+  font-size:4.8cqw;font-weight:500;
+}
+.ur-caixinha{flex:none;width:7cqw;height:7cqw}
+.ur-presente .nome{flex:1}
+.ur-presente .estado{flex:none;font-size:4cqw;font-weight:600;color:#3f6aa0}
+.ur-presente[aria-pressed="true"]{border-color:var(--marrom);background:#fff8ea;box-shadow:inset 0 0 0 .5cqw var(--marrom)}
+.ur-presente[aria-pressed="true"] .estado{color:var(--marrom)}
+.ur-presente:disabled{cursor:default;opacity:.5}
+.ur-presente:disabled .nome{text-decoration:line-through}
+.ur-presente:disabled .estado{color:var(--suave)}
+.ur-pix{display:grid;gap:2cqw}
+.ur-pix-btn{
+  width:100%;min-height:max(48px,14cqw);padding:0 4.5cqw;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:3cqw;
+  border:.5cqw dashed var(--marrom);border-radius:4.5cqw;background:transparent;
+  font-size:4.6cqw;font-weight:500;
+}
+.ur-pix-btn b{font-weight:600;color:#3f6aa0}
+
+/* ---------- 5. pronto ---------- */
+.ur-pronto{align-items:center;text-align:center}
+.ur-carimbo{
+  position:relative;flex:none;display:grid;place-items:center;
+  width:36cqw;height:36cqw;border-radius:50%;
+  border:1cqw solid #c95f5f;color:#c95f5f;
+  font:italic 400 6.6cqw/1 "Instrument Serif",Georgia,serif;
+  transform:rotate(-8deg);opacity:0;
+}
+.ur-carimbo::after{content:"";position:absolute;inset:1.6cqw;border:.5cqw dashed currentColor;border-radius:50%}
+.ur-carimbo.ligado{opacity:1}
+.ur-resumo{display:grid;gap:1cqw;font-size:5.2cqw}
+.ur-resumo span:first-child{font-weight:600}
+.ur-painel{
+  width:100%;display:grid;grid-template-columns:1fr 1fr;gap:1cqw 3cqw;
+  padding:4cqw 5cqw;border-radius:5cqw;background:#fff;text-align:left;
+}
+.ur-painel .ur-rot{grid-column:1 / -1}
+.ur-painel div{display:grid}
+.ur-painel b{font-size:11cqw;font-weight:600;line-height:1.05;color:var(--marrom)}
+.ur-painel span{font-size:4cqw;color:var(--suave)}
+.ur-refazer{
+  min-height:44px;border:0;background:none;cursor:pointer;
+  font-size:4.4cqw;font-weight:600;text-decoration:underline;text-underline-offset:1cqw;
+}
+
+/* ---------- corações que voam ---------- */
+.ur-chuva{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none}
+.ur-coracao{position:absolute;top:0;left:0;display:block;width:6cqw;height:6cqw;will-change:transform,opacity}
+.ur-coracao svg{display:block;width:100%;height:100%}
+
+@media (prefers-reduced-motion:reduce){
+  .ur-ponto,.ur-opc,.ur-cabeca{transition:none}
+}

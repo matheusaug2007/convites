@@ -31,7 +31,7 @@ Os convites são **demonstrações**, com nomes fictícios.
 |---|---|---|
 | Confete | Aniversário | Abre e funciona (`js/modelos/confete.js`) |
 | Nuvem | Chá de bebê | Só prévia no carrossel |
-| Ursinho | Chá de bebê | Só prévia no carrossel |
+| Ursinho | Chá de bebê | Abre e funciona (`js/modelos/ursinho.js`): livro com páginas que viram e ursinho que reage |
 | Ele ou ela | Chá revelação | Só prévia no carrossel |
 
 ### Rolar ou passo a passo
@@ -43,7 +43,11 @@ A chave é do site (`index.html` + `js/carrossel.js`); cada modelo implementa os
 `mudarModo(modo)` que devolve em `montar()`. Se um modelo não tiver `mudarModo`, a chave some.
 
 ### Criar um modelo novo
-1. Copie `js/modelos/confete.js` e `css/modelos/confete.css` com o novo nome.
+Use o **Ursinho** como base: ele usa `Kit.navegacao` (em `js/modelos/kit.js`), que já resolve rolar, passo a passo,
+bolinhas e voltar; o modelo só define como a página troca e o que cada tela faz.
+(O Confete tem a mesma lógica escrita dentro do próprio arquivo e pode migrar para o kit depois.)
+
+1. Copie `js/modelos/ursinho.js` e `css/modelos/ursinho.css` com o novo nome.
 2. No fim do JS, registre com o mesmo nome do `data-modelo` do slide: `window.Modelos["nuvem"] = { montar }`.
 3. Inclua os dois arquivos no `<head>` do `index.html`.
 O botão "Abrir convite" aparece sozinho quando o modelo existe.
