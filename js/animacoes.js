@@ -86,42 +86,29 @@
       scrollTrigger: gatilho,
     });
 
-    const numeros = gsap.utils.toArray(".painel-numeros [data-contar]");
-    const finais = numeros.map((el) => parseInt(el.dataset.contar, 10));
-    numeros.forEach((el, i) => {
+    // "18 de 24": o número conta e a barra enche (só transform, sem mexer no layout)
+    const el = document.querySelector(".painel-frase [data-contar]");
+    const barra = document.querySelector(".painel-barra i");
+    const final = el ? parseInt(el.dataset.contar, 10) : 0;
+    if (el) {
       const o = { v: 0 };
       el.textContent = "0";
       gsap.to(o, {
-        v: finais[i], duration: 1.2, ease: "power2.out", snap: { v: 1 }, delay: 0.3,
+        v: final, duration: 1.2, ease: "power2.out", snap: { v: 1 }, delay: 0.3,
         onUpdate: () => (el.textContent = o.v),
         scrollTrigger: gatilho,
       });
-    });
-    return () => numeros.forEach((el, i) => (el.textContent = finais[i]));
-  }
-
-  /* ---------- 5. Preço ---------- */
-  function preco() {
-    const el = document.querySelector(".preco-num");
-    if (!el) return () => {};
-    const final = parseInt(el.textContent, 10);
-    const contador = { valor: 0 };
-    el.textContent = "0";
-    gsap.to(contador, {
-      valor: final, duration: 1.4, ease: "power2.out", snap: { valor: 1 },
-      onUpdate: () => (el.textContent = contador.valor),
-      scrollTrigger: { trigger: ".valor", start: "top 70%", once: true },
-    });
-    return () => (el.textContent = final);
+    }
+    if (barra) gsap.from(barra, { scaleX: 0, duration: 1.2, ease: "power3.out", delay: 0.3, scrollTrigger: gatilho });
+    return () => { if (el) el.textContent = final; };
   }
 
   /* ---------- 6. Contato ---------- */
-  // Ao aparecer: as festas entram, a mensagem chega, a resposta "digita" e o botão fecha a conversa.
+  // Ao aparecer: a mensagem chega, a resposta "digita" e o botão fecha a conversa.
   function contato() {
     const enviada = document.getElementById("bolha");
     const resposta = document.getElementById("resposta");
     const botao = document.querySelector(".btn-whats");
-    const opcoes = gsap.utils.toArray(".festa-op");
     if (!enviada || !resposta || !botao) return () => {};
 
     const pontos = resposta.querySelectorAll(".bolha-digitando i");
@@ -141,14 +128,12 @@
       .to(icone, { rotation: 0, duration: 0.12 });
 
     gsap.set([enviada, resposta, botao], { autoAlpha: 0, y: 14 });
-    gsap.set(opcoes, { autoAlpha: 0, y: 10 });
 
     const entrada = gsap.timeline({
       scrollTrigger: { trigger: ".fechamento", start: "top 70%", once: true },
       onComplete: () => { onda.play(); toque.play(0); },
     })
-      .to(opcoes, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out", stagger: 0.06, clearProps: "transform" })
-      .to(enviada, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.3)
+      .to(enviada, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out" })
       .to(resposta, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" }, "+=0.5")
       .add(() => resposta.classList.add("digitando"))
       .to(pontos, { y: -4, duration: 0.2, stagger: 0.1, repeat: 5, yoyo: true, ease: "sine.inOut" })
@@ -165,17 +150,10 @@
       },
     });
 
-    // Trocou a festa: o texto da mensagem de exemplo troca com um fade curto.
-    const trocou = (e) => {
-      gsap.fromTo(e.detail.texto, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: true, clearProps: "transform" });
-    };
-    document.addEventListener("festa-escolhida", trocou);
-
     // Se a animação for desligada, volta tudo ao normal.
     return () => {
-      document.removeEventListener("festa-escolhida", trocou);
       resposta.classList.remove("digitando");
-      gsap.set([enviada, resposta, botao, ...opcoes], { clearProps: "all" });
+      gsap.set([enviada, resposta, botao], { clearProps: "all" });
     };
   }
 
@@ -188,9 +166,8 @@
     baloesFlutuando();
     carrossel();
     const desfazerPainel = painel();
-    const desfazerPreco = preco();
     const desfazerContato = contato();
-    return () => { desfazerPainel(); desfazerPreco(); desfazerContato(); };
+    return () => { desfazerPainel(); desfazerContato(); };
   });
 
   liberar();

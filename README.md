@@ -16,7 +16,7 @@ Leia antes de criar ou mudar um modelo.
 - `css/style.css`: visual geral e as prévias dos convites no carrossel. Cores no bloco `:root`.
 - `css/carrossel.css`: carrossel e o convite aberto por cima da página.
 - `css/modelos/<modelo>.css`: visual de cada convite.
-- `js/main.js`: WhatsApp e botão de copiar número.
+- `js/main.js`: link do WhatsApp (e a mensagem que já vai pronta).
 - `js/carrossel.js`: carrossel (deslizar, setas, bolinhas) e abrir/fechar o convite.
 - `js/modelos/kit.js`: ferramentas que todos os modelos usam.
 - `js/modelos/<modelo>.js`: cada convite (conteúdo, regras e animações próprias).
@@ -24,7 +24,7 @@ Leia antes de criar ou mudar um modelo.
 
 ## O que editar
 - **Preço:** em `index.html`, procure `TROQUE O VALOR AQUI`. Mude só o número.
-- **WhatsApp:** no topo de `js/main.js` (`WHATSAPP` e `TELEFONE_VISIVEL`) e o número escrito no fim do `index.html`.
+- **WhatsApp:** no topo de `js/main.js` (`WHATSAPP`).
 - **Textos de um convite:** bloco `CONTEÚDO` no topo de `js/modelos/<modelo>.js`.
 - **Velocidade das animações:** bloco `AJUSTES` no topo de cada arquivo JS.
 
