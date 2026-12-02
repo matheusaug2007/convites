@@ -9,7 +9,9 @@
    1. Abertura .......... topo, título, botões, balões subindo
    2. Balões flutuando .. balanço lento; pausa fora da tela
    3. Carrossel ......... celulares sobem ao chegar na seção (uma vez só)
-   4. Preço ............. o valor conta de 0 até o preço (uma vez só)
+   4. Painel ............ cartão sobe, números contam e a lista entra (uma vez só)
+   5. Preço ............. o valor conta de 0 até o preço (uma vez só)
+   6. Contato ........... balão "digita" a mensagem; botão do WhatsApp pulsa (só na tela)
 
    Quem ativou "reduzir movimento" no aparelho vê a página pronta, sem animar.
    Se o GSAP não carregar, o site funciona igual.
@@ -75,7 +77,30 @@
     });
   }
 
-  /* ---------- 4. Preço ---------- */
+  /* ---------- 4. Painel ---------- */
+  function painel() {
+    const gatilho = { trigger: ".painel", start: "top 70%", once: true };
+    gsap.from(".painel-card", { y: 50, autoAlpha: 0, duration: 0.9, ease: AJ.curva, scrollTrigger: gatilho });
+    gsap.from(".painel-lista li", {
+      x: -16, autoAlpha: 0, duration: 0.5, ease: AJ.curva, stagger: 0.12, delay: 0.3,
+      scrollTrigger: gatilho,
+    });
+
+    const numeros = gsap.utils.toArray(".painel-numeros [data-contar]");
+    const finais = numeros.map((el) => parseInt(el.dataset.contar, 10));
+    numeros.forEach((el, i) => {
+      const o = { v: 0 };
+      el.textContent = "0";
+      gsap.to(o, {
+        v: finais[i], duration: 1.2, ease: "power2.out", snap: { v: 1 }, delay: 0.3,
+        onUpdate: () => (el.textContent = o.v),
+        scrollTrigger: gatilho,
+      });
+    });
+    return () => numeros.forEach((el, i) => (el.textContent = finais[i]));
+  }
+
+  /* ---------- 5. Preço ---------- */
   function preco() {
     const el = document.querySelector(".preco-num");
     if (!el) return () => {};
@@ -90,6 +115,77 @@
     return () => (el.textContent = final);
   }
 
+  /* ---------- 6. Contato ---------- */
+  function contato() {
+    const bolha = document.getElementById("bolha");
+    const botao = document.querySelector(".btn-whats");
+    if (!bolha || !botao) return () => {};
+
+    // A frase vira letras soltas (para "digitar"). Leitor de tela lê a frase inteira.
+    const texto = bolha.querySelector(".bolha-texto");
+    const frase = texto.dataset.texto;
+    const original = texto.innerHTML;
+    const visivel = document.createElement("span");
+    visivel.setAttribute("aria-hidden", "true");
+    const letras = [...frase].map((c) => {
+      const s = document.createElement("span");
+      s.textContent = c;
+      s.style.visibility = "hidden";
+      visivel.append(s);
+      return s;
+    });
+    const lido = document.createElement("span");
+    lido.className = "sr-only";
+    lido.textContent = frase;
+    texto.replaceChildren(lido, visivel);
+
+    const pontos = bolha.querySelectorAll(".bolha-digitando i");
+    const halo = botao.querySelector(".btn-whats-halo");
+    const icone = botao.querySelector("svg");
+
+    // Pulso do botão: só roda enquanto a seção está na tela.
+    const pulso = gsap.timeline({ paused: true })
+      .to(botao, { scale: 1.04, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: -1 }, 0);
+    const onda = gsap.fromTo(halo, { scale: 1, opacity: 0.45 },
+      { scale: 1.35, opacity: 0, duration: 1.6, ease: "power1.out", repeat: -1, repeatDelay: 0.3, paused: true });
+    gsap.set(icone, { transformOrigin: "50% 50%" });
+    const toque = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 3.2 })
+      .to(icone, { rotation: -16, duration: 0.09 })
+      .to(icone, { rotation: 14, duration: 0.09 })
+      .to(icone, { rotation: -10, duration: 0.09 })
+      .to(icone, { rotation: 8, duration: 0.09 })
+      .to(icone, { rotation: 0, duration: 0.12 });
+
+    gsap.set(botao, { autoAlpha: 0, y: 16 });
+
+    const entrada = gsap.timeline({
+      scrollTrigger: { trigger: ".fechamento", start: "top 70%", once: true },
+      onComplete: () => { pulso.play(); onda.play(); toque.play(); },
+    })
+      .from(bolha, { autoAlpha: 0, y: 16, scale: 0.9, transformOrigin: "100% 100%", duration: 0.4, ease: "back.out(1.7)" })
+      .add(() => bolha.classList.add("digitando"))
+      .to(pontos, { y: -5, duration: 0.22, stagger: 0.12, repeat: 5, yoyo: true, ease: "sine.inOut" })
+      .add(() => bolha.classList.remove("digitando"))
+      .to(letras, { visibility: "visible", duration: 0.001, stagger: 0.03 })
+      .to(botao, { autoAlpha: 1, y: 0, duration: 0.5, ease: "back.out(1.7)" }, "+=0.15");
+
+    // Depois da entrada, pausa tudo que repete quando a seção sai da tela.
+    ScrollTrigger.create({
+      trigger: ".fechamento", start: "top bottom", end: "bottom top",
+      onToggle: (st) => {
+        if (!entrada.progress() || entrada.progress() < 1) return;
+        [pulso, onda, toque].forEach((a) => (st.isActive ? a.play() : a.pause()));
+      },
+    });
+
+    // Se a animação for desligada, volta o texto e o botão normais.
+    return () => {
+      texto.innerHTML = original;
+      bolha.classList.remove("digitando");
+      gsap.set([botao, bolha], { clearProps: "all" });
+    };
+  }
+
   /* ---------- Ligar ---------- */
   const mm = gsap.matchMedia();
   mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -98,8 +194,10 @@
     if (raiz.classList.contains("anim-pendente")) abertura();
     baloesFlutuando();
     carrossel();
+    const desfazerPainel = painel();
     const desfazerPreco = preco();
-    return () => desfazerPreco();
+    const desfazerContato = contato();
+    return () => { desfazerPainel(); desfazerPreco(); desfazerContato(); };
   });
 
   liberar();

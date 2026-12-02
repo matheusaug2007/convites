@@ -228,6 +228,31 @@
     <p class="sr-only" aria-live="polite" id="aviso-carrossel"></p>
   </section>
 
+  <!-- ============ PAINEL DO ORGANIZADOR ============ -->
+  <section class="painel" id="painel" aria-labelledby="titulo-painel">
+    <div class="painel-dentro">
+      <div class="painel-texto">
+        <h2 id="titulo-painel">Você acompanha tudo em um painel.</h2>
+        <p>Quem confirmou, quantos vão junto e quais presentes já foram escolhidos. Sem contar mensagem por mensagem.</p>
+      </div>
+
+      <div class="painel-card">
+        <div class="painel-numeros">
+          <div><b data-contar="18">18</b><span>Confirmados</span></div>
+          <div><b data-contar="6">6</b><span>Pendentes</span></div>
+          <div><b data-contar="9">9</b><span>Presentes</span></div>
+        </div>
+        <ul class="painel-lista">
+          <li><span class="painel-nome">Rafaela M.</span><span class="painel-status ok">Confirmado</span></li>
+          <li><span class="painel-nome">Diego + 2</span><span class="painel-status ok">Confirmado</span></li>
+          <li><span class="painel-nome">Vitória S.</span><span class="painel-status espera">Aguardando</span></li>
+          <li><span class="painel-nome">Família Souza</span><span class="painel-status ok">Confirmado</span></li>
+        </ul>
+        <p class="painel-nota">Exemplo com nomes inventados.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ VALOR ============ -->
   <section class="valor" id="valor">
     <div class="valor-dentro">
@@ -251,10 +276,28 @@
   </section>
 
   <!-- ============ FECHAMENTO ============ -->
-  <section class="fechamento">
-    <h2>Me conta a data da sua festa.</h2>
-    <a class="btn btn-claro" data-wa href="#">Falar no WhatsApp</a>
-    <p class="num"><span>(44) 99907-1031</span> <button type="button" id="copiar" class="copiar">copiar número</button></p>
+  <section class="fechamento" id="contato">
+    <div class="fechamento-dentro">
+      <div class="fechamento-texto">
+        <h2>Me conta a data da sua festa.</h2>
+        <p class="fechamento-sub">Eu respondo e a gente começa o seu convite.</p>
+        <p class="num"><span>(44) 99907-1031</span> <button type="button" id="copiar" class="copiar">copiar número</button></p>
+      </div>
+
+      <div class="fechamento-chat">
+        <!-- Mensagem de exemplo: digita sozinha quando a seção aparece. -->
+        <div class="bolha" id="bolha">
+          <span class="bolha-digitando" aria-hidden="true"><i></i><i></i><i></i></span>
+          <p class="bolha-texto" data-texto="Oi! Quero um convite para a minha festa.">Oi! Quero um convite para a minha festa.</p>
+        </div>
+
+        <a class="btn-whats" data-wa href="#">
+          <span class="btn-whats-halo" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.04 2a9.93 9.93 0 0 0-8.5 15.1L2 22l5.04-1.5A9.94 9.94 0 1 0 12.04 2Zm0 18.1a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3 .88.9-2.92-.2-.31a8.1 8.1 0 1 1 6.73 3.66Zm4.45-6.07c-.24-.12-1.44-.71-1.66-.79-.22-.08-.39-.12-.55.12-.16.24-.63.79-.77.95-.14.16-.28.18-.52.06a6.6 6.6 0 0 1-1.95-1.2 7.3 7.3 0 0 1-1.35-1.68c-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.55-1.32-.75-1.8-.2-.47-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.1 3.64.57.25 1.02.4 1.37.5.58.18 1.1.16 1.52.1.46-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28Z"/></svg>
+          <span>Chamar no WhatsApp</span>
+        </a>
+      </div>
+    </div>
   </section>
 
 </main>
@@ -267,11 +310,20 @@
 <!-- ============ CONVITE ABERTO (por cima da página) ============ -->
 <div class="sobreposicao" id="sobreposicao" role="dialog" aria-modal="true" aria-label="Convite de exemplo" hidden>
   <div class="sobre-fundo" data-fechar></div>
-  <button type="button" class="sobre-fechar" data-fechar aria-label="Fechar convite">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
-  </button>
-  <div class="sobre-fone">
-    <div class="sobre-tela" id="sobre-tela"></div>
+  <div class="sobre-cabecalho">
+    <!-- Só aparece para modelos que sabem rolar e passar (têm mudarModo). -->
+    <div class="sobre-modo" id="sobre-modo" role="group" aria-label="Como navegar pelo convite" hidden>
+      <button type="button" class="modo-opc" data-modo="rolar" aria-pressed="true">Rolar</button>
+      <button type="button" class="modo-opc" data-modo="passos" aria-pressed="false">Passo a passo</button>
+    </div>
+    <button type="button" class="sobre-fechar" data-fechar aria-label="Fechar convite">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sobre-fone-area">
+    <div class="sobre-fone">
+      <div class="sobre-tela" id="sobre-tela"></div>
+    </div>
   </div>
 </div>
 

@@ -4,10 +4,16 @@
    js/modelos/<nome>.js e se registra assim:
 
      window.Modelos.<nome> = {
-       montar(alvo) { ...monta o convite dentro de "alvo"...; return { destruir() {} } }
+       montar(alvo) {
+         ...monta o convite dentro de "alvo"...
+         return { destruir() {}, mudarModo(modo) {} }
+       }
      }
 
    O carrossel (js/carrossel.js) chama montar() ao abrir e destruir() ao fechar.
+   mudarModo("rolar" | "passos") é opcional: se o modelo tiver, a chave "Rolar | Passo a passo"
+   aparece no topo do convite aberto. Todo modelo deve abrir em "rolar".
+   Ver js/modelos/confete.js para um exemplo completo dos dois modos.
    ===================================================================== */
 window.Modelos = window.Modelos || {};
 

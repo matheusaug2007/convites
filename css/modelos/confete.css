@@ -36,6 +36,23 @@
 .cf-ponto.feito{background:var(--c)}
 .cf-ponto.atual{background:var(--c);transform:scale(1.6)}
 
+/* ---------- rolagem (modo "rolar") ----------
+   .cf-rolagem guarda as telas. No passo a passo é só uma caixa parada; no modo rolar vira
+   a área que rola, com cada tela do tamanho da janela e um leve ímã entre elas.
+   O topo e a chuva de confete ficam fora dela, por isso não rolam junto. */
+.cf-rolagem{position:absolute;inset:0}
+.cf[data-modo="rolar"] .cf-rolagem{
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  scroll-snap-type:y proximity;scrollbar-width:none;
+}
+.cf[data-modo="rolar"] .cf-rolagem::-webkit-scrollbar{display:none}
+.cf[data-modo="rolar"] .cf-tela{
+  position:relative;inset:auto;height:auto;min-height:100%;
+  overflow:visible;scroll-snap-align:start;
+}
+.cf[data-modo="rolar"] .cf-voltar{display:none}
+.cf[data-modo="rolar"] .cf-topo{background:linear-gradient(#fff 55%,rgba(255,255,255,0))}
+
 /* ---------- telas ---------- */
 .cf-tela{
   position:absolute;inset:0;

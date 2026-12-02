@@ -4,12 +4,18 @@
    as letras do nome saltam, botões soltam confete quando tocados e a
    confirmação termina com chuva de confete.
 
+   Dois jeitos de navegar (o convidado troca na chave do topo do convite):
+   - ROLAR (começa assim): as 5 telas ficam uma embaixo da outra; rola com o dedo
+     e os itens de cada tela aparecem quando ela chega.
+   - PASSO A PASSO: uma tela por vez, com os botões.
+   O estado (resposta, acompanhantes, presente) é o mesmo nos dois.
+
    Mapa do arquivo
    0. CONTEÚDO .......... textos de exemplo (troque aqui)
    1. AJUSTES ........... tempos e curvas do movimento
    2. Marcação .......... o HTML do convite
-   3. Montar/desmontar .. o que o carrossel chama
-   4. Navegação ......... troca de tela com "estouro" (sai encolhendo, entra pulando)
+   3. Montar/desmontar .. o que o carrossel chama (destruir e mudarModo)
+   4. Navegação ......... passo a passo ("estouro") e rolagem (aparece ao chegar)
    5. Telas ............. presença, acompanhantes, presente, Pix, resumo
    6. Efeitos ........... entrada da capa, estouro de confete, chuva, mola
    ===================================================================== */
@@ -81,6 +87,7 @@
     <div class="cf-pontos" aria-hidden="true">${pontos}</div>
   </div>
 
+  <div class="cf-rolagem">
   <section class="cf-tela cf-capa" aria-label="Capa">
     <div class="cf-pecas" aria-hidden="true">${pecas}</div>
     <p class="cf-chamada">Você foi convidado!</p>
@@ -159,6 +166,7 @@
     <a class="cf-btn cf-fim" data-in href="${K.linkWhatsApp(DADOS.mensagemWhatsApp)}" target="_blank" rel="noopener">Quero este modelo</a>
     <button type="button" class="cf-refazer" data-in data-reiniciar>Ver de novo</button>
   </section>
+  </div>
 
   <div class="cf-chuva" aria-hidden="true"></div>
   <p class="sr-only" aria-live="polite" data-aviso></p>
@@ -171,23 +179,33 @@
     let estado = null;
     let limpezas = [];      // funções que desligam eventos
     let continuas = [];     // animações que repetem para sempre
+    let modoAtual = "rolar";      // lembra a escolha, mesmo depois de "Ver de novo"
+    let desligarRolagem = null;   // desliga o observador da rolagem
     const $ = (s) => raiz.querySelector(s);
     const $$ = (s) => [...raiz.querySelectorAll(s)];
     const telas = () => $$(".cf-tela");
 
     function iniciar() {
-      estado = { tela: 0, historico: [], resp: null, acomp: 0, presente: null, pix: false, ocupado: false, festejou: false };
+      // O HTML nasce no formato "passo a passo" (só a capa à vista); se o modo for rolar, converte logo abaixo.
+      estado = {
+        modo: "passos", tela: 0, historico: [], reveladas: new Set([0]), transicao: null,
+        resp: null, acomp: 0, presente: null, pix: false, ocupado: false, festejou: false,
+      };
       alvo.innerHTML = marcacao(K.dataFutura(DADOS.dias));
       raiz = alvo.querySelector(".cf");
+      raiz.dataset.modo = "passos";
       raiz.addEventListener("click", aoClicar);
       if (window.gsap) {
         limpezas.push(K.toqueMola(raiz, ".cf-btn, .cf-opc, .cf-step, .cf-presente, .cf-pix-btn, .cf-voltar, .cf-refazer"));
       }
       sincronizarTopo();
       entradaCapa();
+      if (modoAtual === "rolar") mudarModo("rolar");
     }
 
     function parar() {
+      if (desligarRolagem) { desligarRolagem(); desligarRolagem = null; }
+      if (estado && estado.transicao) estado.transicao.kill();
       limpezas.forEach((f) => f());
       limpezas = [];
       continuas.forEach((a) => a.kill());
@@ -198,11 +216,12 @@
     }
 
     iniciar();
-    return { destruir: parar };
+    return { destruir: parar, mudarModo };
 
     /* ---------- 4. Navegação ---------- */
+    // Passo a passo: uma tela por vez.
     function irPara(i, { voltando = false } = {}) {
-      if (estado.ocupado || i === estado.tela) return;
+      if (estado.modo !== "passos" || estado.ocupado || i === estado.tela) return;
       const lista = telas();
       const atual = lista[estado.tela];
       const prox = lista[i];
@@ -223,7 +242,7 @@
       // Estouro: a tela atual encolhe e some; a nova entra grande e assenta pulando.
       estado.ocupado = true;
       const lado = voltando ? -1 : 1;
-      gsap.timeline({ onComplete: () => { estado.ocupado = false; focarTitulo(prox); } })
+      estado.transicao = gsap.timeline({ onComplete: () => { estado.ocupado = false; estado.transicao = null; focarTitulo(prox); } })
         .to(atual, { scale: lado > 0 ? 0.9 : 1.06, rotation: -2 * lado, autoAlpha: 0, duration: AJ.saida, ease: AJ.sai })
         .add(() => { atual.hidden = true; gsap.set(atual, { clearProps: "transform,opacity,visibility" }); })
         .fromTo(prox,
@@ -237,7 +256,20 @@
     }
 
     function voltar() {
+      if (estado.modo !== "passos") return;
       if (estado.historico.length) irPara(estado.historico.pop(), { voltando: true });
+    }
+
+    // Botões "Abrir convite", "Quero ir", "Confirmar", "Concluir": no passo a passo trocam de tela,
+    // no modo rolar levam a rolagem até a tela de destino.
+    function avancarPara(i) {
+      const lista = telas();
+      const alvoTela = lista[Math.min(i, lista.length - 1)];
+      if (estado.modo === "rolar") {
+        $(".cf-rolagem").scrollTo({ top: alvoTela.offsetTop, behavior: K.semMov() ? "auto" : "smooth" });
+      } else {
+        irPara(i);
+      }
     }
 
     function sincronizarTopo() {
@@ -245,7 +277,79 @@
         p.classList.toggle("feito", k < estado.tela);
         p.classList.toggle("atual", k === estado.tela);
       });
-      $(".cf-voltar").classList.toggle("oculto", estado.tela === 0 || estado.tela === 4);
+      // Voltar só existe no passo a passo (rolando, basta rolar para cima).
+      $(".cf-voltar").classList.toggle("oculto", estado.modo !== "passos" || estado.tela === 0 || estado.tela === 4);
+    }
+
+    /* ----- modo rolar ----- */
+    // Descobre qual tela está no meio da janela: ela vira a "atual" (bolinhas) e, na primeira vez,
+    // seus itens aparecem. Observa uma faixa fina no meio, assim funciona mesmo se a tela for mais alta que a janela.
+    function ligarRolagem() {
+      const lista = telas();
+      const obs = new IntersectionObserver((entradas) => {
+        entradas.forEach((e) => {
+          if (e.isIntersecting) atualizarTelaAtual(lista.indexOf(e.target));
+        });
+      }, { root: $(".cf-rolagem"), rootMargin: "-45% 0px -45% 0px", threshold: 0 });
+      lista.forEach((t) => obs.observe(t));
+      return () => obs.disconnect();
+    }
+
+    function atualizarTelaAtual(i) {
+      if (i < 0 || !raiz) return;
+      const tela = telas()[i];
+      estado.tela = i;
+      sincronizarTopo();
+      $("[data-aviso]").textContent = tela.getAttribute("aria-label");
+      // Contagens da tela de detalhes só na primeira vez; o resumo sempre (a resposta pode ter mudado).
+      if (i === 4 || !estado.reveladas.has(i)) aoEntrar(i, tela);
+      if (!estado.reveladas.has(i)) {
+        estado.reveladas.add(i);
+        if (!K.semMov()) {
+          gsap.to(tela.querySelectorAll("[data-in]"), {
+            autoAlpha: 1, y: 0, duration: 0.5, ease: "back.out(1.6)", stagger: AJ.intervalo,
+            clearProps: "transform,opacity,visibility",
+          });
+        }
+      }
+    }
+
+    // Chamada pela chave "Rolar | Passo a passo" do convite aberto.
+    function mudarModo(novo) {
+      if (!raiz || novo === estado.modo) return;
+      modoAtual = novo;
+      estado.modo = novo;
+      raiz.dataset.modo = novo;
+      if (desligarRolagem) { desligarRolagem(); desligarRolagem = null; }
+      // Se estava no meio de uma troca de tela, cancela (o que sobrar de estilo é limpo abaixo).
+      if (estado.transicao) { estado.transicao.kill(); estado.transicao = null; }
+      estado.ocupado = false;
+
+      const lista = telas();
+      if (novo === "rolar") {
+        lista.forEach((tela, i) => {
+          tela.hidden = false;
+          if (K.semMov()) return;
+          gsap.set(tela, { clearProps: "transform,opacity,visibility" });
+          // O que ainda não foi visto espera escondido; o que já foi visto fica como está.
+          if (estado.reveladas.has(i)) gsap.set(tela.querySelectorAll("[data-in]"), { clearProps: "transform,opacity,visibility" });
+          else gsap.set(tela.querySelectorAll("[data-in]"), { autoAlpha: 0, y: 24 });
+        });
+        desligarRolagem = ligarRolagem();
+        // Pula (sem animar) para a tela em que a pessoa estava.
+        requestAnimationFrame(() => {
+          const atualTela = raiz && telas()[estado.tela];
+          if (atualTela) $(".cf-rolagem").scrollTo({ top: atualTela.offsetTop, behavior: "auto" });
+        });
+      } else {
+        lista.forEach((tela, i) => {
+          tela.hidden = i !== estado.tela;
+          if (K.semMov()) return;
+          gsap.set(tela, { clearProps: "transform,opacity,visibility" });
+          gsap.set(tela.querySelectorAll("[data-in]"), { clearProps: "transform,opacity,visibility" });
+        });
+      }
+      sincronizarTopo();
     }
 
     function focarTitulo(tela) {
@@ -267,14 +371,14 @@
     function aoClicar(e) {
       const b = e.target.closest("button");
       if (!b || !raiz.contains(b)) return;
-      if (b.matches("[data-avancar]")) { estourar(b); irPara(estado.tela + 1); }
+      if (b.matches("[data-avancar]")) { estourar(b); avancarPara(estado.tela + 1); }
       else if (b.matches(".cf-voltar")) voltar();
       else if (b.matches("[data-resp]")) responder(b);
       else if (b.matches("[data-acomp]")) acompanhantes(Number(b.dataset.acomp));
       else if (b.matches("[data-confirmar]")) confirmar(b);
       else if (b.matches(".cf-presente")) escolherPresente(b);
       else if (b.matches("[data-pix]")) copiarPix(b);
-      else if (b.matches("[data-concluir]")) { estourar(b); irPara(4); }
+      else if (b.matches("[data-concluir]")) { estourar(b); avancarPara(4); }
       else if (b.matches("[data-reiniciar]")) { parar(); iniciar(); }
     }
 
@@ -324,8 +428,8 @@
 
     function confirmar(botao) {
       if (!estado.resp) return;
-      if (estado.resp === "sim") { estourar(botao); irPara(3); }
-      else irPara(4);
+      if (estado.resp === "sim") { estourar(botao); avancarPara(3); }
+      else avancarPara(4);
     }
 
     function habilitarConcluir() {
@@ -357,6 +461,15 @@
     }
 
     function resumo() {
+      const ok = $(".cf-ok");
+      if (estado.resp === null) {
+        // Rolou até o fim sem responder: pede para voltar, sem comemorar.
+        $("[data-ok-titulo]").textContent = "Falta confirmar";
+        $("[data-resumo]").replaceChildren(Object.assign(document.createElement("span"), { textContent: "Volte e diga se você vai." }));
+        ok.style.display = "none";
+        return;
+      }
+      ok.style.display = "";
       const nao = estado.resp === "nao";
       $("[data-ok-titulo]").textContent = nao ? "Obrigado por avisar" : "Presença confirmada!";
       const linhas = [];
@@ -373,7 +486,6 @@
       K.contar($("[data-n-pess]"), PAINEL.pessoas, PAINEL.pessoas + (nao ? 0 : 1 + estado.acomp), { atraso: 0.7 });
 
       if (!K.semMov()) {
-        const ok = $(".cf-ok");
         gsap.fromTo(ok.querySelector("circle"), { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.55, delay: 0.25, ease: "back.out(2)" });
         gsap.fromTo(ok.querySelector("path"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, delay: 0.6, ease: "power2.out" });
       }

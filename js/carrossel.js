@@ -224,7 +224,8 @@
   const fone = sobre.querySelector(".sobre-fone");
   const fundo = sobre.querySelector(".sobre-fundo");
   const fechar = sobre.querySelector(".sobre-fechar");
-  let aberto = null;              // { destruir } do modelo montado
+  const modoBox = document.getElementById("sobre-modo");   // chave Rolar | Passo a passo
+  let aberto = null;              // { destruir, mudarModo? } do modelo montado
   let entrouNoHistorico = false;  // para o "voltar" do celular fechar o convite
   let focoAntes = null;
 
@@ -237,6 +238,11 @@
     document.documentElement.classList.add("travado");
     aberto = window.Modelos[slide.dataset.modelo].montar(tela);
 
+    // A chave só aparece se o modelo sabe rolar e passar. Todo modelo abre em "rolar".
+    const temModo = typeof aberto.mudarModo === "function";
+    modoBox.hidden = !temModo;
+    modoBox.querySelectorAll(".modo-opc").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modo === "rolar")));
+
     try {
       history.pushState({ convite: slide.dataset.modelo }, "");
       entrouNoHistorico = true;
@@ -247,8 +253,16 @@
       gsap.fromTo(fundo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 });
       gsap.fromTo(fone, { y: 60, scale: 0.9, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.55, ease: "back.out(1.5)" });
       gsap.fromTo(fechar, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.4, delay: 0.3, ease: "back.out(2)" });
+      if (temModo) gsap.fromTo(modoBox, { scale: 0.8, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.4, delay: 0.25, ease: "back.out(1.8)" });
     }
   }
+
+  modoBox.addEventListener("click", (e) => {
+    const b = e.target.closest(".modo-opc");
+    if (!b || !aberto || typeof aberto.mudarModo !== "function") return;
+    modoBox.querySelectorAll(".modo-opc").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    aberto.mudarModo(b.dataset.modo);
+  });
 
   function fecharAgora() {
     if (!aberto) return;
@@ -257,14 +271,15 @@
       aberto.destruir();
       aberto = null;
       sobre.hidden = true;
+      modoBox.hidden = true;
       document.documentElement.classList.remove("travado");
-      if (temGsap) gsap.set([fundo, fone, fechar], { clearProps: "all" });
+      if (temGsap) gsap.set([fundo, fone, fechar, modoBox], { clearProps: "all" });
       if (focoAntes && focoAntes.focus) focoAntes.focus({ preventScroll: true });
     };
     if (semMov()) { terminar(); return; }
     gsap.timeline({ onComplete: terminar })
       .to(fone, { y: 50, scale: 0.92, autoAlpha: 0, duration: 0.28, ease: "power2.in" })
-      .to([fundo, fechar], { autoAlpha: 0, duration: 0.22 }, "<0.06");
+      .to([fundo, fechar, modoBox], { autoAlpha: 0, duration: 0.22 }, "<0.06");
   }
 
   // Fechar pelo X, pelo fundo ou pelo Esc volta uma página no histórico;

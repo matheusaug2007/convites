@@ -8,7 +8,7 @@ A primeira versão está em `Downloads/convite-digital-site-versao-1`; as outras
 2. Instale a extensão "Live Server" e clique em "Go Live".
 
 ## Estrutura
-- `index.html`: conteúdo (abertura, carrossel de modelos, valor, contato).
+- `index.html`: conteúdo (abertura, carrossel de modelos, painel do organizador, valor, contato).
 - `css/style.css`: visual geral e as prévias dos convites no carrossel. Cores no bloco `:root`.
 - `css/carrossel.css`: carrossel e o convite aberto por cima da página.
 - `css/modelos/<modelo>.css`: visual de cada convite.
@@ -34,11 +34,20 @@ Os convites são **demonstrações**, com nomes fictícios.
 | Ursinho | Chá de bebê | Só prévia no carrossel |
 | Ele ou ela | Chá revelação | Só prévia no carrossel |
 
-Para criar um modelo novo:
+### Rolar ou passo a passo
+Todo convite aberto tem, no topo, a chave **Rolar | Passo a passo** (começa em Rolar):
+- **Rolar:** as telas ficam uma embaixo da outra; os itens aparecem quando a tela chega.
+- **Passo a passo:** uma tela por vez, com os botões.
+
+A chave é do site (`index.html` + `js/carrossel.js`); cada modelo implementa os dois jeitos na função
+`mudarModo(modo)` que devolve em `montar()`. Se um modelo não tiver `mudarModo`, a chave some.
+
+### Criar um modelo novo
 1. Copie `js/modelos/confete.js` e `css/modelos/confete.css` com o novo nome.
 2. No fim do JS, registre com o mesmo nome do `data-modelo` do slide: `window.Modelos["nuvem"] = { montar }`.
 3. Inclua os dois arquivos no `<head>` do `index.html`.
 O botão "Abrir convite" aparece sozinho quando o modelo existe.
+Cada modelo deve ter jeito próprio (layout, interação e movimento), não só outras cores.
 
 ## Animações
 Feitas com GSAP (carregado de cdnjs). Se o GSAP não carregar, o site funciona sem animação.

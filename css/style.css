@@ -162,19 +162,70 @@ button{font:inherit;color:inherit}
 }
 .inclui + .btn{margin-top:28px}
 
-/* ---------- fechamento ---------- */
-.fechamento{
-  background:var(--azul);color:#fff;
-  padding-block:clamp(64px,10vw,120px);
-  padding-inline:max(var(--margem),calc((100% - var(--max)) / 2 + var(--margem)));
+/* ---------- painel do organizador ---------- */
+.painel{padding:96px var(--margem)}
+.painel-dentro{
+  max-width:var(--max);margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:48px 64px;align-items:center;
 }
-.fechamento h2{font:400 clamp(2.6rem,7vw,5.6rem)/1 var(--serif);letter-spacing:-.02em;margin-bottom:36px}
-.fechamento .num{margin-top:22px;font-size:16px;color:#dfe3ff}
+.painel-texto h2{font:400 clamp(2.2rem,5vw,3.6rem)/1.05 var(--serif);letter-spacing:-.02em}
+.painel-texto p{margin-top:16px;max-width:28em;color:var(--suave);font-size:17px}
+.painel-card{
+  padding:28px;border:1px solid var(--linha);border-radius:28px;background:#fafaff;
+  box-shadow:0 30px 50px -36px rgba(22,21,58,.35);
+}
+.painel-numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px;text-align:center}
+.painel-numeros b{display:block;font:400 clamp(2.4rem,5vw,3.2rem)/1 var(--serif);color:var(--azul)}
+.painel-numeros span{font-size:13px;color:var(--suave)}
+.painel-lista li{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 0;border-top:1px solid var(--linha);font-size:15px;font-weight:500;
+}
+.painel-status{flex:none;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:600}
+.painel-status.ok{background:#e1f6e8;color:#17703a}
+.painel-status.espera{background:#fff1d6;color:#8a5a00}
+.painel-nota{margin-top:14px;font-size:12px;color:var(--suave);text-align:right}
+
+/* ---------- contato (WhatsApp) ---------- */
+.fechamento{
+  background:#eaf5ee;color:var(--tinta);
+  padding:clamp(64px,10vw,112px) var(--margem);
+}
+.fechamento-dentro{
+  max-width:var(--max);margin:0 auto;
+  display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;
+}
+.fechamento h2{font:400 clamp(2.5rem,6vw,4.8rem)/1.02 var(--serif);letter-spacing:-.02em}
+.fechamento-sub{margin-top:16px;max-width:26em;font-size:18px;color:var(--suave)}
+.fechamento .num{margin-top:26px;font-size:15px;color:var(--suave)}
 .copiar{
-  font:500 14px var(--sans);color:#fff;background:transparent;border:1px solid #9aa4ff;
+  font:500 13px var(--sans);color:var(--tinta);background:transparent;border:1px solid #bcd3c4;
   border-radius:999px;padding:6px 12px;margin-left:10px;cursor:pointer;
 }
-.copiar:hover{background:#fff;color:var(--azul)}
+.copiar:hover{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+
+.fechamento-chat{display:flex;flex-direction:column;align-items:flex-end;gap:20px}
+.bolha{
+  position:relative;max-width:300px;min-height:48px;padding:14px 18px;
+  border-radius:20px 20px 4px 20px;background:#d9fdd3;color:#14301f;
+  font-size:16px;line-height:1.4;box-shadow:0 10px 24px -14px rgba(0,0,0,.35);
+}
+.bolha-texto{margin:0}
+.bolha-digitando{display:none;gap:5px;align-items:center;height:20px}
+.bolha-digitando i{width:8px;height:8px;border-radius:50%;background:#5f8f70}
+.bolha.digitando .bolha-digitando{display:flex}
+.bolha.digitando .bolha-texto{display:none}
+
+.btn-whats{
+  position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:12px;
+  padding:18px 30px;border-radius:999px;background:#25d366;color:#fff;
+  font:600 18px/1 var(--sans);text-decoration:none;
+  box-shadow:0 14px 28px -14px rgba(18,140,126,.9);
+  transition:background-color .2s;   /* sem transform: o pulso é feito pelo GSAP */
+}
+.btn-whats:hover{background:#1fb858}
+.btn-whats svg{width:26px;height:26px;fill:currentColor;flex:none}
+.btn-whats-halo{position:absolute;inset:0;z-index:-1;border-radius:999px;background:#25d366;opacity:0;pointer-events:none}
 
 .rodape{
   max-width:var(--max);margin:0 auto;padding:28px var(--margem);
@@ -185,7 +236,11 @@ button{font:inherit;color:inherit}
 @media (max-width:860px){
   .abertura{grid-template-columns:1fr;min-height:0;padding-bottom:56px;gap:28px}
   .abertura-arte svg{max-width:230px;margin:0 auto}
+  .painel{padding-block:64px}
+  .painel-dentro{grid-template-columns:1fr;gap:28px}
   .valor-dentro{grid-template-columns:1fr;padding-block:64px}
+  .fechamento-dentro{grid-template-columns:1fr;gap:32px}
+  .fechamento-chat{align-items:flex-start}
 }
 @media (max-width:640px){
   body{font-size:16px}
@@ -195,5 +250,5 @@ button{font:inherit;color:inherit}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .btn{transition:none}
+  .btn,.btn-whats{transition:none}
 }
