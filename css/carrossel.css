@@ -1,0 +1,87 @@
+/* =====================================================================
+   CARROSSEL DE MODELOS + CONVITE ABERTO
+   ===================================================================== */
+
+/* ---------- seção ---------- */
+.modelos{padding:80px 0 96px;overflow-x:clip}
+.modelos-cabeca{max-width:var(--max);margin:0 auto;padding:0 var(--margem);text-align:center}
+.modelos h2{font:400 clamp(2.6rem,6vw,4.4rem)/1 var(--serif);letter-spacing:-.02em}
+.modelos-sub{margin-top:10px;color:var(--suave)}
+
+/* ---------- carrossel ---------- */
+.carrossel{
+  --slide:clamp(210px,60vw,290px);   /* largura de cada celular */
+  --gap:clamp(14px,3vw,36px);
+  position:relative;margin-top:28px;
+}
+.carrossel-janela{
+  overflow:hidden;touch-action:pan-y;cursor:grab;
+  padding:28px 0 40px;              /* espaço para a sombra e o celular aumentado */
+  -webkit-user-select:none;user-select:none;
+}
+.carrossel-janela.arrastando{cursor:grabbing}
+.carrossel-pista{display:flex;gap:var(--gap);will-change:transform}
+.slide{flex:0 0 var(--slide);transform-origin:50% 70%;cursor:pointer}
+.slide .fone{pointer-events:none}   /* o toque vai para o slide inteiro */
+
+.carrossel-seta{
+  position:absolute;z-index:2;top:50%;margin-top:-28px;
+  width:56px;height:56px;border-radius:50%;
+  display:grid;place-items:center;cursor:pointer;
+  background:#fff;border:2px solid var(--tinta);color:var(--tinta);
+  transition:background-color .2s,color .2s,opacity .2s;
+}
+.carrossel-seta svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.carrossel-seta:hover:not(:disabled){background:var(--tinta);color:#fff}
+.carrossel-seta:disabled{opacity:.25;cursor:default}
+.anterior{left:calc(50% - var(--slide) / 2 - 92px)}
+.proxima{right:calc(50% - var(--slide) / 2 - 92px)}
+
+.carrossel-pontos{display:flex;justify-content:center;gap:2px}
+.ponto{width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.ponto i{display:block;width:10px;height:10px;border-radius:99px;background:var(--linha);transition:width .3s,background-color .3s}
+.ponto[aria-current="true"] i{width:30px;background:var(--tinta)}
+
+.carrossel-info{margin-top:6px;padding:0 var(--margem);text-align:center}
+.info-festa{font-size:15px;font-weight:600;color:var(--suave)}
+.info-nome{margin-top:4px;font:400 clamp(2.2rem,5vw,3.2rem)/1 var(--serif);letter-spacing:-.01em}
+.info-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.info-acoes [hidden]{display:none}
+
+/* ---------- convite aberto ---------- */
+.sobreposicao{position:fixed;inset:0;z-index:100;display:grid;place-items:center}
+.sobreposicao[hidden]{display:none}
+.sobre-fundo{position:absolute;inset:0;background:rgba(22,21,58,.78)}
+.sobre-fechar{
+  position:absolute;z-index:5;top:18px;right:18px;
+  width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;
+  display:grid;place-items:center;background:#fff;color:var(--tinta);
+  box-shadow:0 4px 14px rgba(0,0,0,.18);
+}
+.sobre-fechar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.sobre-fone{
+  position:relative;z-index:2;padding:12px;border-radius:50px;background:var(--tinta);
+  width:min(400px,calc((100vh - 56px) * .5));
+  width:min(400px,calc((100svh - 56px) * .5));
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.6);
+}
+/* A tela onde o modelo é montado. Os modelos medem tudo em cqw (% desta largura). */
+.sobre-tela{
+  position:relative;container-type:inline-size;overflow:hidden;
+  aspect-ratio:9/18.5;border-radius:38px;background:#fff;
+}
+
+/* No celular o convite ocupa a tela toda, sem moldura. */
+@media (max-width:640px){
+  .sobre-fone{width:100%;height:100%;padding:0;border-radius:0;box-shadow:none;justify-self:stretch;align-self:stretch}
+  .sobre-tela{aspect-ratio:auto;height:100%;border-radius:0}
+  .sobre-fechar{top:12px;right:12px;width:44px;height:44px;background:rgba(255,255,255,.94)}
+}
+
+/* ---------- telas menores ---------- */
+@media (max-width:700px){
+  .carrossel-seta{display:none}   /* no celular: deslizar e bolinhas */
+}
+@media (prefers-reduced-motion:reduce){
+  .ponto i,.carrossel-seta{transition:none}
+}

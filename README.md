@@ -1,40 +1,48 @@
 # Convite Digital · página de vendas
 
 Site estático (HTML, CSS e JS puro). Não precisa instalar nada.
-A versão anterior está em `Downloads/convite-digital-site-versao-1`.
+A primeira versão está em `Downloads/convite-digital-site-versao-1`; as outras, no histórico do Git.
 
 ## Rodar no computador
 1. Abra a pasta no VS Code.
 2. Instale a extensão "Live Server" e clique em "Go Live".
 
 ## Estrutura
-- `index.html`: conteúdo (abertura com o convite de exemplo, festas + modelos, valor, contato).
-- `css/style.css`: visual geral. Cores no bloco `:root`, no topo.
-- `css/demo.css`: abertura e o convite de exemplo (os 3 temas ficam no começo do arquivo).
-- `js/main.js`: WhatsApp, filtro por festa, botão de copiar número.
-- `js/demo.js`: regras do convite de exemplo e os textos de cada tema (objeto `TEMAS`).
-- `js/demo-animacoes.js`: animações de dentro do convite (troca de tela, deslizar, confete...).
-- `js/animacoes.js`: animações da página (entrada, galeria, filtro, preço).
+- `index.html`: conteúdo (abertura, carrossel de modelos, valor, contato).
+- `css/style.css`: visual geral e as prévias dos convites no carrossel. Cores no bloco `:root`.
+- `css/carrossel.css`: carrossel e o convite aberto por cima da página.
+- `css/modelos/<modelo>.css`: visual de cada convite.
+- `js/main.js`: WhatsApp e botão de copiar número.
+- `js/carrossel.js`: carrossel (deslizar, setas, bolinhas) e abrir/fechar o convite.
+- `js/modelos/kit.js`: ferramentas que todos os modelos usam.
+- `js/modelos/<modelo>.js`: cada convite (conteúdo, regras e animações próprias).
+- `js/animacoes.js`: animações da página (entrada, balões, carrossel, preço).
 
 ## O que editar
 - **Preço:** em `index.html`, procure `TROQUE O VALOR AQUI`. Mude só o número.
 - **WhatsApp:** no topo de `js/main.js` (`WHATSAPP` e `TELEFONE_VISIVEL`) e o número escrito no fim do `index.html`.
-- **Velocidade das animações:** bloco `AJUSTES` no topo de `js/animacoes.js`.
+- **Textos de um convite:** bloco `CONTEÚDO` no topo de `js/modelos/<modelo>.js`.
+- **Velocidade das animações:** bloco `AJUSTES` no topo de cada arquivo JS.
 
 ## Modelos
-Os 8 modelos da galeria são **demonstrações desenhadas em código**, com nomes fictícios.
-Troque pelos seus convites reais assim que puder:
+Os convites são **demonstrações**, com nomes fictícios.
 
-- Cada modelo é um `<li class="modelo">` no `index.html`.
-- `data-nicho` define a festa: `aniversario`, `bebe` ou `revelacao`. A contagem nos botões é automática.
-- Para usar um print real, apague o conteúdo de dentro de `<div class="tela ...">` e coloque
-  `<img src="img/nome-do-modelo.jpg" alt="">` (print vertical, de celular).
-- Os 3 celulares da abertura copiam modelos da galeria: mude `data-copia="safari"` para o id do modelo (sem o `m-`).
-- Não use prints com nome, telefone ou chave Pix de clientes de verdade sem autorização.
+| Modelo | Festa | Situação |
+|---|---|---|
+| Confete | Aniversário | Abre e funciona (`js/modelos/confete.js`) |
+| Nuvem | Chá de bebê | Só prévia no carrossel |
+| Ursinho | Chá de bebê | Só prévia no carrossel |
+| Ele ou ela | Chá revelação | Só prévia no carrossel |
+
+Para criar um modelo novo:
+1. Copie `js/modelos/confete.js` e `css/modelos/confete.css` com o novo nome.
+2. No fim do JS, registre com o mesmo nome do `data-modelo` do slide: `window.Modelos["nuvem"] = { montar }`.
+3. Inclua os dois arquivos no `<head>` do `index.html`.
+O botão "Abrir convite" aparece sozinho quando o modelo existe.
 
 ## Animações
 Feitas com GSAP (carregado de cdnjs). Se o GSAP não carregar, o site funciona sem animação.
-Quem ativou "reduzir movimento" no celular ou no computador vê a página pronta, sem animar.
+Quem ativou "reduzir movimento" no celular ou no computador vê tudo pronto, sem animar.
 
 ## Publicar (Netlify)
-Arraste a pasta inteira em app.netlify.com/drop. Depois, em "Domain management", aponte seu domínio.
+Com o projeto do Netlify ligado ao repositório do GitHub, cada `git push` publica o site sozinho.
