@@ -1,0 +1,173 @@
+/* =====================================================================
+   MODELO ELE OU ELA (chá revelação): arena de jogo
+   Pôster de torcida: o palco é dividido na diagonal em azul-claro (ele) e rosa-claro (ela), com
+   letras condensadas grandes (Anton) e balões bem saturados que se destacam do fundo claro.
+   Embaixo, uma "gaveta" branca com o placar e o conteúdo de cada fase.
+   Tudo em cqw (% da largura da tela).
+   ===================================================================== */
+.ee{
+  --azul:#4a8cf0;--azul-esc:#2f66c4;--rosa:#f0629a;--rosa-esc:#c43f78;
+  --tinta:#1b2350;--suave:#58628f;--linha:#e3e8f7;
+  /* cor do time escolhido (antes de escolher, fica neutra) */
+  --time:#1b2350;--time-esc:#0e1330;--time-claro:#eef1fb;
+  position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;
+  background:#fff;color:var(--tinta);font-family:"Inter Tight",system-ui,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.ee[data-time="ele"]{--time:var(--azul);--time-esc:var(--azul-esc);--time-claro:#dce9ff}
+.ee[data-time="ela"]{--time:var(--rosa);--time-esc:var(--rosa-esc);--time-claro:#ffe0ec}
+.ee button{font-family:inherit;color:inherit}
+.ee p,.ee h3,.ee ul,.ee dl,.ee dd{margin:0}
+.ee ul{padding:0;list-style:none}
+.ee :focus-visible{outline:.9cqw solid var(--tinta);outline-offset:.8cqw}
+.ee [inert]{opacity:.6}
+
+/* ---------- palco ---------- */
+.ee-palco{
+  position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+  padding:5cqw 6cqw 0;
+  background:linear-gradient(112deg,#bcd6ff 0 50%,#ffc6dc 50% 100%);
+}
+.ee-topo{text-align:center}
+.ee-sub{
+  display:inline-block;padding:1.6cqw 3.6cqw;border-radius:99px;background:rgba(255,255,255,.9);
+  font-size:3.6cqw;font-weight:600;line-height:1.2;
+}
+.ee-titulo{
+  display:flex;align-items:baseline;justify-content:center;gap:2.6cqw;margin-top:2.4cqw;
+  font:400 15cqw/1 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em;
+}
+.ee-titulo span:first-child{color:#1f4ea3}
+.ee-titulo span:last-child{color:#a82d63}
+.ee-titulo i{
+  align-self:center;display:grid;place-items:center;width:8.6cqw;height:8.6cqw;border-radius:50%;
+  background:#fff;color:var(--tinta);font:400 4cqw/1 "Anton",Impact,sans-serif;font-style:normal;
+}
+
+.ee-arena{flex:1;min-height:0;display:flex;flex-direction:column}
+.ee-baloes{flex:1;min-height:0;display:flex;justify-content:space-around;align-items:flex-end;padding:3cqw 2cqw 0}
+.ee-balao{
+  position:relative;display:block;flex:none;width:30cqw;padding:0;border:0;background:none;cursor:pointer;
+  touch-action:manipulation;
+}
+.ee-balao[hidden]{display:none}
+.ee-balao svg{display:block;width:100%;height:auto}
+.ee-balao span{
+  position:absolute;left:0;right:0;top:19%;text-align:center;
+  font:400 9cqw/1 "Anton",Impact,sans-serif;text-transform:uppercase;color:#fff;
+}
+
+/* placar: números, barra de cabo de guerra e torcida */
+.ee-placar{
+  --p:.55;margin-top:3cqw;padding:3.4cqw 5cqw 3cqw;border-radius:5cqw 5cqw 0 0;background:#fff;
+  box-shadow:0 -1cqw 4cqw -2cqw rgba(27,35,80,.35);
+}
+.ee-lados{display:flex;justify-content:space-between}
+.ee-lado b{display:block;font:400 11cqw/1 "Anton",Impact,sans-serif}
+.ee-lado span{font-size:3.5cqw;font-weight:600;color:var(--suave)}
+.ee-lado.ele b{color:var(--azul-esc)}
+.ee-lado.ela{text-align:right}
+.ee-lado.ela b{color:var(--rosa-esc)}
+.ee-barra{position:relative;display:flex;height:4cqw;margin-top:2cqw;border-radius:99px;background:#eceff9}
+.ee-parte{display:block;height:100%}
+.ee-parte.ele{flex-grow:var(--p);background:var(--azul);border-radius:99px 0 0 99px}
+.ee-parte.ela{flex-grow:calc(1 - var(--p));background:var(--rosa);border-radius:0 99px 99px 0}
+.ee-no{
+  position:absolute;top:50%;left:calc(var(--p) * 100%);width:6.4cqw;height:6.4cqw;margin:-3.2cqw 0 0 -3.2cqw;
+  border-radius:50%;background:#fff;border:1cqw solid var(--tinta);
+}
+.ee-torcida{display:flex;justify-content:space-between;gap:3cqw;margin-top:2.6cqw;min-height:3cqw}
+.ee-torcida > div{display:flex;flex:1;flex-wrap:wrap;gap:1cqw;align-content:flex-start}
+.ee-torcida .ela{justify-content:flex-end}
+.ee-bolinha{display:block;width:2.6cqw;height:2.6cqw;border-radius:50%;background:#a9c8f8}
+.ee-torcida .ela .ee-bolinha{background:#f7adc9}
+.ee-bolinha.meu{background:var(--time);box-shadow:0 0 0 .5cqw #fff,0 0 0 1cqw var(--time)}
+
+/* ---------- gaveta ---------- */
+.ee-gaveta{
+  flex:none;max-height:56%;display:grid;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  background:#fff;padding:3cqw 6cqw 8cqw;
+}
+.ee-gaveta::-webkit-scrollbar{display:none}
+.ee-fase{grid-area:1 / 1;display:grid;gap:3.6cqw;align-content:start;font-size:4.7cqw;line-height:1.3}
+.ee-fase[hidden]{display:none}
+.ee-gt{font:400 8.6cqw/1.05 "Anton",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.ee-dica{font-size:4.3cqw;color:var(--suave)}
+.ee-rot{font-size:3.4cqw;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+
+.ee-botoes{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.ee-btn{
+  display:flex;align-items:center;justify-content:center;width:100%;min-height:max(54px,15cqw);
+  padding:0 4cqw;border:0;border-radius:4cqw;cursor:pointer;text-decoration:none;
+  font:400 8cqw/1 "Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#fff;
+}
+.ee-btn.ele{background:var(--azul);box-shadow:0 1.6cqw 0 var(--azul-esc)}
+.ee-btn.ela{background:var(--rosa);box-shadow:0 1.6cqw 0 var(--rosa-esc)}
+.ee-btn.principal{background:var(--time);box-shadow:0 1.6cqw 0 var(--time-esc);margin-bottom:1.6cqw}
+.ee-btn:active{transform:translateY(1cqw)}
+.ee-btn:disabled{background:#e4e8f6;color:#8b94b8;box-shadow:none;cursor:not-allowed}
+
+.ee-info{display:grid;grid-template-columns:1fr 1fr;gap:3cqw 4cqw;padding-top:3.4cqw;border-top:.4cqw solid var(--linha)}
+.ee-info > div{display:grid;gap:.8cqw;align-content:start}
+.ee-info .largo{grid-column:1 / -1}
+.ee-info dd{font-size:5cqw;font-weight:600;line-height:1.15}
+.ee-info dd small{display:block;margin-top:.6cqw;font-size:4cqw;font-weight:400;color:var(--suave)}
+.ee-info dd b{font:400 7.4cqw/1 "Anton",Impact,sans-serif}
+.ee-nao{
+  justify-self:center;min-height:44px;padding:0 3cqw;border:0;background:none;cursor:pointer;
+  font-size:4.2cqw;font-weight:600;color:var(--suave);text-decoration:underline;text-underline-offset:1cqw;
+}
+
+/* fase do seu time */
+.ee-linha{display:flex;align-items:center;justify-content:space-between;gap:3cqw}
+.ee-stepper{display:flex;align-items:center;gap:3cqw}
+.ee-acomp-n{min-width:1.2em;text-align:center;font:400 8cqw/1 "Anton",Impact,sans-serif;display:inline-block}
+.ee-step{
+  width:max(44px,11.5cqw);height:max(44px,11.5cqw);padding:0;border-radius:50%;cursor:pointer;
+  border:.5cqw solid var(--time);background:var(--time-claro);font-size:6.6cqw;line-height:1;
+}
+.ee-step:disabled{opacity:.3;cursor:default}
+.ee-nomes{display:grid;gap:2.4cqw}
+.ee-nomes:empty{display:none}
+.ee-nomes label{display:block;overflow:hidden}
+.ee-nomes input{
+  display:block;width:100%;height:max(48px,13cqw);padding:0 4.5cqw;
+  border:.5cqw solid var(--linha);border-radius:3.5cqw;background:#f7f8fd;color:var(--tinta);
+  font:400 max(16px,4.6cqw) "Inter Tight",system-ui,sans-serif; /* 16px no mínimo: o iPhone não dá zoom */
+}
+.ee-nomes input:focus{outline:.8cqw solid var(--time);outline-offset:.2cqw;border-color:transparent}
+.ee-presentes{display:grid;gap:2.4cqw}
+.ee-presente{
+  display:flex;align-items:center;gap:3cqw;width:100%;min-height:max(48px,14cqw);padding:0 4.5cqw;cursor:pointer;
+  text-align:left;border:.5cqw solid var(--linha);border-radius:4cqw;background:#fff;font-size:4.8cqw;font-weight:500;
+}
+.ee-presente .nome{flex:1}
+.ee-presente .estado{flex:none;font-size:3.8cqw;font-weight:700;color:var(--time-esc)}
+.ee-presente[aria-pressed="true"]{border-color:var(--time);background:var(--time-claro)}
+.ee-presente:disabled{cursor:default;opacity:.55}
+.ee-presente:disabled .nome{text-decoration:line-through}
+.ee-presente:disabled .estado{color:var(--suave)}
+.ee-pix-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:3cqw;width:100%;min-height:max(48px,14cqw);
+  padding:0 4.5cqw;cursor:pointer;border:.5cqw dashed var(--tinta);border-radius:4cqw;background:transparent;
+  font-size:4.6cqw;font-weight:500;
+}
+.ee-pix-btn b{font-size:3.6cqw;font-weight:700;color:var(--time-esc)}
+
+/* fase final */
+.ee-resumo{display:grid;gap:1cqw;font-size:5cqw}
+.ee-resumo span:first-child{font-weight:700}
+.ee-painel{display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw 3cqw;padding:4cqw 5cqw;border-radius:4cqw;background:var(--time-claro)}
+.ee-painel .ee-rot{grid-column:1 / -1}
+.ee-painel div{display:grid}
+.ee-painel b{font:400 11cqw/1 "Anton",Impact,sans-serif;color:var(--time-esc)}
+.ee-painel span:not(.ee-rot){font-size:4cqw;color:var(--suave)}
+.ee-refazer{
+  justify-self:center;min-height:44px;border:0;background:none;cursor:pointer;
+  font-size:4.4cqw;font-weight:600;text-decoration:underline;text-underline-offset:1cqw;
+}
+
+/* ---------- confete ---------- */
+.ee-fx{position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:none}
+.ee-papel{position:absolute;top:0;left:0;display:block;width:2.2cqw;height:3.4cqw;border-radius:.5cqw;will-change:transform,opacity}
+.ee-papel.bola{width:2.4cqw;height:2.4cqw;border-radius:50%}

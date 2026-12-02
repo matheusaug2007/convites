@@ -140,12 +140,23 @@ button{font:inherit;color:inherit}
 .t-ursinho .c-nome{font-weight:600;font-size:24cqw}
 .t-ursinho .c-btn{background:#7a4e2d;color:#f5e9d6}
 
-/* Ele ou ela */
-.t-ele-ou-ela{background:#fff6ee;color:var(--tinta)}
-.t-ele-ou-ela .dupla{width:56cqw;margin-bottom:6cqw}
-.t-ele-ou-ela .c-nome{font:italic 400 19cqw/1 var(--serif)}
-.t-ele-ou-ela .c-sub{font-size:5.8cqw;margin-top:4cqw;color:var(--suave)}
-.t-ele-ou-ela .c-btn{background:#ff6f93;color:#fff}
+/* Ele ou ela: pôster dividido, balões e placar */
+.t-ele-ou-ela{background:linear-gradient(112deg,#bcd6ff 0 50%,#ffc6dc 50% 100%);color:var(--tinta)}
+.t-ele-ou-ela .c-centro{justify-content:space-between;padding-top:2cqw}
+.t-ele-ou-ela .eo-titulo{display:flex;align-items:baseline;gap:2cqw;font:400 17cqw/1 "Anton",Impact,sans-serif;text-transform:uppercase}
+.t-ele-ou-ela .eo-titulo span:first-child{color:#1f4ea3}
+.t-ele-ou-ela .eo-titulo span:last-child{color:#a82d63}
+.t-ele-ou-ela .eo-titulo i{align-self:center;display:grid;place-items:center;width:8cqw;height:8cqw;border-radius:50%;background:#fff;font:400 3.6cqw/1 "Anton",Impact,sans-serif;font-style:normal}
+.t-ele-ou-ela .eo-baloes{display:flex;justify-content:space-around;width:100%}
+.t-ele-ou-ela .eo-baloes svg{display:block;width:30cqw;height:auto}
+.t-ele-ou-ela .eo-placar{display:flex;align-items:center;gap:3cqw;width:100%;padding:3cqw 4cqw;border-radius:4cqw;background:#fff;font-size:4cqw;font-weight:600}
+.t-ele-ou-ela .eo-placar b{display:block;font:400 10cqw/1 "Anton",Impact,sans-serif}
+.t-ele-ou-ela .eo-placar span:first-child b{color:#2f66c4}
+.t-ele-ou-ela .eo-placar span:last-child{text-align:right}
+.t-ele-ou-ela .eo-placar span:last-child b{color:#c43f78}
+.t-ele-ou-ela .eo-placar i{flex:1;display:flex;height:3.4cqw;border-radius:99px;background:#f0629a;overflow:hidden}
+.t-ele-ou-ela .eo-placar u{display:block;width:55%;background:#4a8cf0}
+.t-ele-ou-ela .c-btn{background:var(--tinta);color:#fff}
 
 /* ---------- valor ---------- */
 .valor{background:var(--amarelo)}

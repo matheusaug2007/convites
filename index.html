@@ -22,12 +22,13 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono:wght@700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono:wght@700&family=Anton&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/carrossel.css">
   <link rel="stylesheet" href="css/modelos/confete.css">
   <link rel="stylesheet" href="css/modelos/ursinho.css">
   <link rel="stylesheet" href="css/modelos/nuvem.css">
+  <link rel="stylesheet" href="css/modelos/ele-ou-ela.css">
 
   <!-- GSAP (animações). O site funciona mesmo se não carregar. -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -37,6 +38,7 @@
   <script defer src="js/modelos/confete.js"></script>
   <script defer src="js/modelos/ursinho.js"></script>
   <script defer src="js/modelos/nuvem.js"></script>
+  <script defer src="js/modelos/ele-ou-ela.js"></script>
   <script defer src="js/carrossel.js"></script>
   <script defer src="js/animacoes.js"></script>
 </head>
@@ -182,21 +184,14 @@
             <div class="slide-fone">
               <div class="fone"><div class="tela t-ele-ou-ela">
                 <div class="c-centro">
-                  <svg class="dupla" viewBox="0 0 60 64" aria-hidden="true" focusable="false">
-                    <g transform="translate(2 2)">
-                      <ellipse cx="20" cy="20" rx="13" ry="16" fill="#8ab8ff"/>
-                      <ellipse cx="40" cy="22" rx="13" ry="16" fill="#ff9bb5"/>
-                    </g>
-                    <g fill="none" stroke="#16153a" stroke-width="1.4" stroke-linecap="round">
-                      <ellipse cx="20" cy="20" rx="13" ry="16"/><ellipse cx="40" cy="22" rx="13" ry="16"/>
-                      <path d="M20 36c-2 8 3 14 0 26"/><path d="M40 38c2 8-3 14 0 24"/>
-                    </g>
-                  </svg>
-                  <p class="c-nome">Ele ou ela?</p>
-                  <p class="c-sub">Chá revelação da Ana e do Léo</p>
+                  <p class="eo-titulo"><span>Ele</span><i>ou</i><span>ela?</span></p>
+                  <div class="eo-baloes" aria-hidden="true">
+                    <svg viewBox="0 0 60 96" focusable="false"><path d="M30 3C14 3 4 16 4 32c0 17 12 30 26 33 14-3 26-16 26-33C56 16 46 3 30 3z" fill="#4a8cf0"/><path d="M30 65l-4.5 7h9z" fill="#4a8cf0"/><path d="M30 72c-4 10 4 14 0 24" fill="none" stroke="#fff" stroke-width="1.6"/><ellipse cx="19" cy="21" rx="5.4" ry="9" fill="#fff" opacity=".35" transform="rotate(20 19 21)"/></svg>
+                    <svg viewBox="0 0 60 96" focusable="false"><path d="M30 3C14 3 4 16 4 32c0 17 12 30 26 33 14-3 26-16 26-33C56 16 46 3 30 3z" fill="#f0629a"/><path d="M30 65l-4.5 7h9z" fill="#f0629a"/><path d="M30 72c-4 10 4 14 0 24" fill="none" stroke="#fff" stroke-width="1.6"/><ellipse cx="19" cy="21" rx="5.4" ry="9" fill="#fff" opacity=".35" transform="rotate(20 19 21)"/></svg>
+                  </div>
+                  <div class="eo-placar"><span><b>11</b>Ele</span><i><u></u></i><span><b>9</b>Ela</span></div>
                 </div>
                 <div class="c-rodape">
-                  <p class="c-data">15 de junho, 17h</p>
                   <span class="c-btn">Dar meu palpite</span>
                 </div>
               </div></div>

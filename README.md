@@ -32,7 +32,7 @@ Os convites são **demonstrações**, com nomes fictícios.
 | Confete | Aniversário | Abre e funciona (`js/modelos/confete.js`) |
 | Nuvem | Chá de bebê | Abre e funciona (`js/modelos/nuvem.js`): o convite é uma passagem de voo; confirma deslizando o avião, e os presentes viram a bagagem. Não usa a chave Rolar/Passo a passo |
 | Ursinho | Chá de bebê | Abre e funciona (`js/modelos/ursinho.js`): livro com páginas que viram e ursinho que reage |
-| Ele ou ela | Chá revelação | Só prévia no carrossel |
+| Ele ou ela | Chá revelação | Abre e funciona (`js/modelos/ele-ou-ela.js`): arena de jogo; estoura o balão do palpite e o placar de cabo de guerra reage. Não usa a chave Rolar/Passo a passo |
 
 ### Rolar ou passo a passo
 Todo convite aberto tem, no topo, a chave **Rolar | Passo a passo** (começa em Rolar):
@@ -44,7 +44,8 @@ A chave é do site (`index.html` + `js/carrossel.js`); cada modelo implementa os
 
 ### Criar um modelo novo
 **Cada modelo deve ter um jeito próprio de funcionar** (estrutura e interação), não só outro visual:
-o Confete são telas com botões, o Ursinho é um livro, o Nuvem é uma passagem de uma peça só.
+o Confete são telas com botões, o Ursinho é um livro, o Nuvem é uma passagem de uma peça só e o
+Ele ou ela é uma arena com palco fixo, placar ao vivo e uma gaveta que troca de conteúdo.
 
 Para um modelo em telas (rolar / passo a passo), use o **Ursinho** como base: ele usa `Kit.navegacao` (em `js/modelos/kit.js`), que já resolve rolar, passo a passo,
 bolinhas e voltar; o modelo só define como a página troca e o que cada tela faz.
