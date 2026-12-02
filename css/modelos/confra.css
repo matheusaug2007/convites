@@ -1,149 +1,166 @@
 /* =====================================================================
-   MODELO CONFRA (confraternização de fim de ano): o grupo da confra
-   Verde-pinheiro, dourado e creme, com um fio de luzinhas piscando no topo. Parece uma conversa
-   de grupo (de propósito não imita nenhum aplicativo): mensagens de quem organiza à esquerda,
-   as suas respostas em dourado à direita e respostas rápidas embaixo.
-   Tudo em cqw (% da largura da tela).
+   MODELO CONFRA (confraternização de fim de ano): a mesa posta
+   Claro e arejado: fundo creme, texto verde-escuro e um único dourado (só em detalhes: o seu prato,
+   os selos, o confete). Letras DM Sans, limpas e leves. Uma mesa de linho vista de cima, com
+   bastante espaço em volta; embaixo, uma frase grande por vez.
+   A mesa tem o seu próprio "cqw" (1cqw = 1% da largura da mesa), então tudo dentro dela escala junto
+   quando a mesa encolhe no final. Fora da mesa, cqw é a largura da tela do convite.
    ===================================================================== */
-.cr{
-  --pinho:#0f3b32;--pinho-2:#174b40;--pinho-3:#0b2b25;
-  --ouro:#e8c35b;--creme:#fff6e3;--suave:#b9d0c6;--vermelho:#d6453d;
+.cm{
+  --papel:#faf6ee;--tinta:#1c3a30;--suave:#5b6e65;--linha:#e6dfd0;--linho:#f3ecdc;
+  --ouro:#c9a13b;--ouro-claro:#f1e3b5;--prato:#ddd2b8;
   position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;
-  background:var(--pinho);color:var(--creme);font-family:"Inter Tight",system-ui,sans-serif;
+  background:var(--papel);color:var(--tinta);
+  font-family:"DM Sans","Inter Tight",system-ui,sans-serif;
   -webkit-tap-highlight-color:transparent;
 }
-.cr button,.cr input{font-family:inherit}
-.cr p,.cr ul{margin:0}
-.cr ul{padding:0;list-style:none}
-.cr :focus-visible{outline:.9cqw solid var(--ouro);outline-offset:.6cqw}
+.cm button,.cm input{font-family:inherit}
+.cm h2,.cm h3,.cm p,.cm ul{margin:0}
+.cm ul{padding:0;list-style:none}
+.cm :focus-visible{outline:.8cqw solid var(--tinta);outline-offset:.6cqw}
 
-/* ---------- topo: luzinhas e o cabeçalho do grupo ---------- */
-.cr-topo{flex:none;padding:0 5cqw 3.4cqw;background:var(--pinho-3);box-shadow:0 .6cqw 0 rgba(0,0,0,.2)}
-.cr-luzes{display:block;width:calc(100% + 10cqw);height:9cqw;margin:0 -5cqw}
-.cr-luzes .luz{animation:cr-pisca 1.8s ease-in-out infinite;animation-delay:var(--d,0s)}
-@keyframes cr-pisca{50%{opacity:.3}}
-.cr-cab{display:flex;align-items:center;gap:3cqw;margin-top:.6cqw}
-.cr-avatar{flex:none;display:grid;place-items:center;width:12cqw;height:12cqw;border-radius:50%;background:var(--ouro)}
-.cr-avatar svg{width:70%;height:70%}
-.cr-cab strong{display:block;font:700 5.8cqw/1.1 "Fraunces",Georgia,serif}
-.cr-cab small{display:block;margin-top:.6cqw;font-size:3.6cqw;color:var(--suave)}
+/* ---------- topo: quase nada ---------- */
+.cm-topo{flex:none;padding:7cqw 8cqw 0}
+.cm-linha1{display:flex;align-items:baseline;justify-content:space-between;gap:3cqw}
+.cm-evento{font:700 7cqw/1.1 "DM Sans",sans-serif;letter-spacing:-.02em}
+.cm-falta{font-size:3.8cqw;color:var(--suave)}
+.cm-falta b{font-weight:700;color:var(--tinta)}
+.cm-quando{margin-top:1.4cqw;font-size:4.2cqw;color:var(--suave)}
+.cm-quando::first-letter{text-transform:uppercase}
+.cm-onde{font-size:4.2cqw;color:var(--suave)}
+.cm-progresso{display:flex;gap:1.4cqw;margin-top:4.4cqw}
+.cm-progresso i{flex:1;height:.7cqw;border-radius:99px;background:var(--linha);transition:background-color .4s}
+.cm-progresso i.feito{background:var(--tinta)}
 
-/* ---------- a conversa ---------- */
-.cr-feed{
-  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
-  display:flex;flex-direction:column;gap:1.6cqw;padding:4cqw 4cqw 3cqw;
+/* ---------- palco e mesa ---------- */
+.cm-palco{
+  flex:1 1 0;min-height:0;display:grid;place-items:center;padding:3cqw 4cqw;
+  transition:flex-basis .9s cubic-bezier(.4,0,.2,1);
 }
-.cr-feed::-webkit-scrollbar{display:none}
-.cr-msg{display:flex;align-items:flex-end;gap:2cqw}
-.cr-msg.primeira{margin-top:2cqw}
-.cr-msg.eu{justify-content:flex-end}
-.cr-av{
-  flex:none;display:grid;place-items:center;width:7.6cqw;height:7.6cqw;border-radius:50%;
-  background:var(--ouro);color:var(--pinho);font:700 3.8cqw/1 "Inter Tight",sans-serif;
+.cm[data-fase="fim"] .cm-palco{flex:0 0 34%}
+.cm-mesa{position:relative;height:100%;aspect-ratio:74 / 100;max-width:100%;container-type:inline-size}
+.cm-tampo{
+  position:absolute;inset:0;border-radius:9cqw;background:var(--linho);border:.6cqw solid #e4d9c0;
+  box-shadow:0 3cqw 6cqw -4cqw rgba(28,58,48,.28);
 }
-.cr-av.vazio{background:transparent}
-.cr-bolha{
-  max-width:78%;padding:2.8cqw 3.6cqw;border-radius:1cqw 4cqw 4cqw 4cqw;
-  background:var(--pinho-2);font-size:4.4cqw;line-height:1.3;overflow-wrap:anywhere;
-}
-.cr-msg:not(.primeira) .cr-bolha{border-top-left-radius:4cqw}
-.cr-msg.eu .cr-bolha{border-radius:4cqw 1cqw 4cqw 4cqw;background:var(--ouro);color:#14352c;font-weight:600}
-.cr-bolha.larga{width:84%;max-width:84%}
-.cr-nome{display:block;margin-bottom:.8cqw;font-size:3.3cqw;font-weight:700;color:var(--ouro)}
+.cm-tampo::before{content:"";position:absolute;left:27%;right:27%;top:3%;bottom:3%;border-radius:4cqw;background:#ece2cb;opacity:.6}
+.cm-pos{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);translate:-50% -50%}
+.cm-pos[hidden],.cm-centro[hidden]{display:none}
+.cm-centro{position:absolute;inset:0}
 
-/* "digitando..." */
-.cr-msg.digitando .cr-bolha{display:flex;gap:1.4cqw;padding:3.6cqw 4cqw}
-.cr-msg.digitando i{display:block;width:2cqw;height:2cqw;border-radius:50%;background:var(--suave);animation:cr-pula 1s ease-in-out infinite}
-.cr-msg.digitando i:nth-child(2){animation-delay:.15s}
-.cr-msg.digitando i:nth-child(3){animation-delay:.3s}
-@keyframes cr-pula{40%{transform:translateY(-1.2cqw);opacity:.6}}
+/* cadeiras e pratos */
+.cm-lugar{
+  position:relative;display:grid;justify-items:center;width:max(15cqw,44px);padding:0;border:0;
+  background:none;color:inherit;cursor:pointer;
+}
+.cm-lugar:disabled{cursor:default}
+.cm-prato{
+  display:grid;place-items:center;box-sizing:border-box;width:max(15cqw,44px);height:max(15cqw,44px);
+  border-radius:50%;background:#fff;border:.6cqw solid var(--prato);
+  box-shadow:inset 0 0 0 1.5cqw #fff,inset 0 0 0 2cqw #efe7d3;
+}
+.cm-ini{font:700 5cqw/1 "DM Sans",sans-serif;font-style:normal;color:var(--suave)}
+.cm-etq{
+  position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:.8cqw;
+  font-size:max(11px,3.7cqw);font-weight:500;color:var(--suave);white-space:nowrap;
+}
+.cm-lugar.livre .cm-prato{background:transparent;border:.6cqw dashed #c3b898;box-shadow:none}
+.cm-lugar.livre .cm-prato::after{content:"+";font-size:7cqw;line-height:1;color:#a39878}
+.cm[data-fase="lugar"] .cm-lugar.livre .cm-prato,
+.cm[data-fase="gente"] .cm-lugar.livre .cm-prato{animation:cm-respira 2.8s ease-in-out infinite}
+.cm-pos:nth-child(even) .cm-prato{animation-delay:.5s !important}
+@keyframes cm-respira{50%{transform:scale(1.07)}}
+.cm-lugar.meu .cm-prato{
+  border-color:var(--ouro);
+  box-shadow:inset 0 0 0 1.5cqw #fff,inset 0 0 0 2cqw var(--ouro-claro),0 0 0 1cqw rgba(201,161,59,.35);
+}
+.cm-lugar.meu .cm-prato::after{content:"";width:34%;height:34%;border-radius:50%;background:var(--ouro)}
+.cm-lugar.meu .cm-etq{color:var(--tinta);font-weight:700}
+.cm-lugar.conv .cm-prato{border-color:var(--tinta);box-shadow:inset 0 0 0 1.5cqw #fff,inset 0 0 0 2cqw #e2dfd2}
+.cm-lugar.conv .cm-prato::after{content:"";width:26%;height:26%;border-radius:50%;background:var(--tinta)}
+.cm-selos{position:absolute;right:-1.4cqw;top:-1.4cqw;display:flex}
+.cm-selo{
+  display:grid;place-items:center;width:6.4cqw;height:6.4cqw;margin-left:-1.2cqw;border-radius:50%;
+  background:var(--ouro-claro);border:.4cqw solid var(--ouro);color:var(--tinta);
+}
+.cm-selo svg{width:68%;height:68%;fill:var(--tinta)}
 
-/* cartão da data */
-.cr-cartao-data{display:flex;align-items:center;gap:3.4cqw}
-.cr-dia{flex:none;width:19cqw;padding:2cqw 0 2.4cqw;border-radius:3cqw;background:var(--ouro);color:var(--pinho);text-align:center}
-.cr-dia b{display:block;font:700 10.5cqw/1 "Fraunces",Georgia,serif}
-.cr-dia span{font-size:3.6cqw;font-weight:700;text-transform:uppercase}
-.cr-sem{font-size:3.8cqw;font-weight:600;color:var(--ouro);text-transform:capitalize}
-.cr-local{margin-top:.8cqw}
-.cr-local strong{display:block;font-size:4.6cqw;line-height:1.2}
-.cr-local small{display:block;margin-top:.4cqw;font-size:3.8cqw;color:var(--suave)}
-.cr-falta{margin-top:2.8cqw;padding-top:2.4cqw;border-top:.3cqw solid rgba(255,246,227,.18);font-size:3.9cqw;color:var(--suave)}
-.cr-falta b{font:700 5.2cqw/1 "Fraunces",Georgia,serif;color:var(--ouro)}
+/* presente do amigo secreto, pratos e cofrinho: só aparecem na hora deles */
+.cm-presente{display:block;width:16cqw;height:16cqw;transition:opacity .5s}
+.cm-presente svg,.cm-cofre svg{display:block;width:100%;height:100%}
+.cm-cabeceira.usado .cm-presente{opacity:.3}
+.cm-item{
+  position:relative;display:grid;justify-items:center;gap:.8cqw;width:24cqw;padding:0;border:0;
+  background:none;color:var(--tinta);cursor:pointer;
+}
+.cm-item:disabled{cursor:default}
+.cm-icone{
+  display:grid;place-items:center;width:15cqw;height:15cqw;border-radius:50%;
+  background:#fff;border:.6cqw solid var(--prato);
+}
+.cm-icone svg{width:54%;height:54%;fill:var(--tinta)}
+.cm-rot{font-size:max(11px,3.9cqw);font-weight:500;color:var(--suave)}
+.cm-item.livre .cm-icone{border:.6cqw dashed var(--ouro);background:transparent}
+.cm-item.tomado .cm-icone{opacity:.65}
+.cm-item.meu .cm-icone{background:var(--ouro-claro);border-color:var(--ouro)}
+.cm-dono{
+  position:absolute;right:2.2cqw;top:-.6cqw;width:5.4cqw;height:5.4cqw;border-radius:50%;
+  background:var(--tinta);color:var(--papel);font:700 3.2cqw/5.4cqw "DM Sans",sans-serif;font-style:normal;text-align:center;
+}
+.cm-cofre{position:relative;display:block;width:13cqw;height:13cqw}
+.cm-moeda{position:absolute;left:50%;top:-4cqw;width:3.6cqw;height:3.6cqw;margin-left:-1.8cqw;border-radius:50%;background:var(--ouro);opacity:0}
 
-/* enquete */
-.cr-pergunta{margin-bottom:2.2cqw;font:700 5cqw/1.15 "Fraunces",Georgia,serif}
-.cr-voto{
-  position:relative;display:flex;align-items:center;justify-content:space-between;gap:3cqw;
-  width:100%;min-height:max(46px,12.5cqw);margin-top:1.8cqw;padding:0 3.6cqw;overflow:hidden;cursor:pointer;
-  border:.4cqw solid rgba(255,246,227,.35);border-radius:3cqw;background:transparent;color:var(--creme);
-  font-size:4.4cqw;font-weight:600;text-align:left;
+/* ---------- embaixo: uma frase por vez ---------- */
+.cm-painel{
+  flex:none;max-height:56%;display:grid;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  padding:2cqw 8cqw 9cqw;
 }
-.cr-voto:disabled{cursor:default}
-.cr-voto.meu{border-color:var(--ouro)}
-.cr-barra{position:absolute;inset:0 auto 0 0;width:0;background:rgba(232,195,91,.3)}
-.cr-rot,.cr-n{position:relative}
-.cr-n{font-weight:700;color:var(--ouro)}
-.cr-dica{margin-top:2cqw;font-size:3.5cqw;color:var(--suave)}
+.cm-painel::-webkit-scrollbar{display:none}
+.cm[data-fase="fim"] .cm-painel{flex:1 1 0;max-height:none}
+.cm-passo{grid-area:1 / 1;display:grid;gap:3.4cqw;align-content:start}
+.cm-passo[hidden]{display:none}
+.cm-q{font:700 8cqw/1.08 "DM Sans",sans-serif;letter-spacing:-.025em}
+.cm-ajuda{font-size:4.4cqw;line-height:1.4;color:var(--suave)}
+.cm-ajuda b{font-weight:600;color:var(--tinta);overflow-wrap:anywhere}
+.cm-acoes{display:grid;gap:1.4cqw;margin-top:1cqw}
+.cm-btn{
+  display:flex;align-items:center;justify-content:center;width:100%;min-height:max(52px,14.5cqw);padding:0 5cqw;
+  border:0;border-radius:99px;background:var(--tinta);color:var(--papel);text-decoration:none;cursor:pointer;
+  font-size:4.8cqw;font-weight:600;
+}
+.cm-link{
+  justify-self:start;min-height:44px;padding:0 1cqw;border:0;background:none;cursor:pointer;
+  color:var(--suave);font-size:4.2cqw;font-weight:500;text-decoration:underline;text-underline-offset:1cqw;
+}
+.cm-nomes{display:grid;gap:2cqw}
+.cm-nomes[hidden]{display:none}
+.cm-nomes input{
+  display:block;width:100%;height:max(48px,13cqw);padding:0 4.5cqw;
+  border:.5cqw solid var(--linha);border-radius:3.5cqw;background:#fff;color:var(--tinta);
+  font:400 max(16px,4.4cqw) "DM Sans",system-ui,sans-serif; /* 16px no mínimo: o iPhone não dá zoom */
+}
+.cm-nomes input:focus{outline:.7cqw solid var(--tinta);outline-offset:.2cqw}
 
-/* quem leva o quê */
-.cr-itens li{
-  display:flex;align-items:center;justify-content:space-between;gap:2cqw;min-height:max(46px,12cqw);
-  padding:0 1.6cqw;border-top:.3cqw solid rgba(255,246,227,.15);border-radius:2cqw;
-}
-.cr-itens li.meu{background:rgba(232,195,91,.2);border-top-color:transparent}
-.cr-item-nome{font-size:4.4cqw;font-weight:600}
-.cr-quem{font-size:3.8cqw;color:var(--suave)}
-.cr-quem.meu{font-weight:700;color:var(--ouro)}
-.cr-levo{
-  min-height:max(44px,11.5cqw);padding:0 3.6cqw;border-radius:99px;cursor:pointer;
-  border:.4cqw solid var(--ouro);background:transparent;color:var(--ouro);font-size:4cqw;font-weight:700;
-}
-.cr-levo:disabled{opacity:.4;cursor:default}
+/* fim: resumo e painel */
+.cm-fim{gap:3cqw}
+.cm-fim .cm-q{font-size:6.6cqw}
+.cm-resumo li{display:flex;justify-content:space-between;gap:3cqw;padding:2cqw 0;border-top:.3cqw solid var(--linha);font-size:4cqw}
+.cm-resumo span{color:var(--suave)}
+.cm-resumo b{font-weight:600;text-align:right}
+.cm-contagem{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;padding:3cqw 0 1cqw;border-top:.3cqw solid var(--linha)}
+.cm-contagem div{display:grid}
+.cm-contagem b{font:700 9cqw/1 "DM Sans",sans-serif;letter-spacing:-.03em}
+.cm-contagem span{font-size:3.8cqw;color:var(--suave)}
 
-/* Pix */
-.cr-chave{display:grid;gap:.6cqw;padding:2.6cqw 3.2cqw;border-radius:3cqw;background:rgba(0,0,0,.22)}
-.cr-chave span{font-size:3.4cqw;color:var(--suave)}
-.cr-chave b{font-size:4.6cqw;overflow-wrap:anywhere}
-
-/* resumo e painel */
-.cr-resumo li{display:flex;justify-content:space-between;gap:3cqw;padding:1.6cqw 0;border-top:.3cqw solid rgba(255,246,227,.15);font-size:4cqw}
-.cr-resumo span{color:var(--suave)}
-.cr-resumo b{text-align:right;font-weight:600}
-.cr-painel{display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
-.cr-painel div{display:grid}
-.cr-painel b{font:700 10cqw/1 "Fraunces",Georgia,serif;color:var(--ouro)}
-.cr-painel span{font-size:3.8cqw;color:var(--suave)}
-.cr-cta{
-  display:flex;align-items:center;justify-content:center;min-height:max(50px,13.5cqw);padding:0 4cqw;
-  border-radius:99px;background:var(--ouro);color:var(--pinho);text-decoration:none;font-size:4.6cqw;font-weight:700;
-}
-.cr-refazer{
-  display:block;margin:1.6cqw auto 0;min-height:44px;padding:0 3cqw;border:0;background:none;cursor:pointer;
-  color:var(--creme);font-size:4cqw;font-weight:600;text-decoration:underline;text-underline-offset:1cqw;
-}
-
-/* ---------- respostas rápidas ---------- */
-.cr-compor{
-  flex:none;display:flex;flex-wrap:wrap;gap:2.4cqw;padding:3cqw 4cqw 4.4cqw;background:var(--pinho-3);
-  box-shadow:0 -.6cqw 0 rgba(0,0,0,.2);
-}
-.cr-compor[hidden]{display:none}
-.cr-chip{
-  min-height:max(46px,12cqw);padding:0 4.4cqw;border-radius:99px;cursor:pointer;
-  border:.4cqw solid var(--ouro);background:transparent;color:var(--ouro);font-size:4.4cqw;font-weight:700;
-}
-.cr-chip.cheio{background:var(--ouro);color:var(--pinho)}
-.cr-campo{
-  flex:1 1 100%;min-height:max(46px,12.5cqw);padding:0 4cqw;border:0;border-radius:3cqw;
-  background:var(--creme);color:#14352c;font-size:max(16px,4.4cqw);   /* 16px no mínimo: o iPhone não dá zoom */
-}
-.cr-campo:focus{outline:.8cqw solid var(--ouro);outline-offset:.2cqw}
-
-/* ---------- confete dourado ---------- */
-.cr-fx{position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:none}
-.cr-papel{position:absolute;top:0;left:0;display:block;width:2.2cqw;height:3.4cqw;border-radius:.5cqw;will-change:transform,opacity}
-.cr-papel.bola{width:2.4cqw;height:2.4cqw;border-radius:50%}
+/* ---------- ícones que voam e confete ---------- */
+.cm-fx{position:absolute;inset:0;z-index:9;overflow:hidden;pointer-events:none}
+.cm-voa{position:absolute;top:0;left:0;display:block;width:10cqw;height:10cqw}
+.cm-voa svg{display:block;width:100%;height:100%;fill:var(--tinta)}
+.cm-papel{position:absolute;top:0;left:0;display:block;width:2.2cqw;height:3.4cqw;border-radius:.5cqw;will-change:transform,opacity}
+.cm-papel.bola{width:2.4cqw;height:2.4cqw;border-radius:50%}
 
 @media (prefers-reduced-motion:reduce){
-  .cr-luzes .luz,.cr-msg.digitando i{animation:none}
+  .cm-progresso i,.cm-presente{transition:none}
+  .cm-palco{transition:none}
+  .cm[data-fase] .cm-lugar.livre .cm-prato{animation:none}
 }
