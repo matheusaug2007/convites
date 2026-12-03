@@ -20,10 +20,12 @@ Leia antes de criar ou mudar um modelo.
 - `js/carrossel.js`: carrossel (deslizar, setas, bolinhas) e abrir/fechar o convite.
 - `js/modelos/kit.js`: ferramentas que todos os modelos usam.
 - `js/modelos/<modelo>.js`: cada convite (conteúdo, regras e animações próprias).
-- `js/animacoes.js`: animações da página (entrada, balões, carrossel, preço).
+- `js/animacoes.js`: animações da página (entrada, balões, carrossel, painel, contato).
+- `churrasco/index.html`: **convite real** (churrasco da célula), em página própria, no mesmo site. Endereço: `/churrasco/`. Usa `js/modelos/churrasco.js` e `css/modelos/churrasco.css`. Não aparece no carrossel.
 
 ## O que editar
-- **Preço:** em `index.html`, procure `TROQUE O VALOR AQUI`. Mude só o número.
+- **Preço:** a página de vendas não mostra preço ("sob medida"). O preço antigo ficou comentado no `index.html`, na seção `VALOR`.
+- **Churrasco (convite real):** bloco `CONTEÚDO` no topo de `js/modelos/churrasco.js` (data, hora, local, valor, chave Pix, vagas). Para ver o pessoal chegando sem banco, abra `/churrasco/?demo`.
 - **WhatsApp:** no topo de `js/main.js` (`WHATSAPP`).
 - **Textos de um convite:** bloco `CONTEÚDO` no topo de `js/modelos/<modelo>.js`.
 - **Velocidade das animações:** bloco `AJUSTES` no topo de cada arquivo JS.

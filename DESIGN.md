@@ -72,6 +72,18 @@ Regras comuns de conteúdo dos convites:
   Pix de pessoa real (o convite da Ana Laura é de uma pessoa real: serve só de inspiração de recursos).
 - Os convites aparecem como "Modelos", sem aviso de que são desenhos (decisão do dono).
 
+### Convite real: Churrasco da célula (fora do carrossel)
+Página própria em `/churrasco/` (mesmo site e mesmo Netlify), com o modelo `js/modelos/churrasco.js`.
+| Jeito | Paleta | Letra |
+|---|---|---|
+| **Churrasqueira vista de cima:** cada pessoa que confirma ganha um espeto na grelha, com o primeiro nome embaixo; brasa viva, fumaça e faíscas ao fundo. Passos: nome, espeto, bebida, Pix, pronto. **Sem acompanhantes.** | creme `#fbf5ea`, carvão `#2a211c`, brasa `#e8590c` | DM Sans |
+
+- Os dados passam por uma **fonte** (`criarFonteLocal` no começo do arquivo). Hoje é local e de mentira; o
+  Supabase entra trocando só essa fonte (contrato descrito no código: listar, confirmar, atualizar, remover, assinar).
+- Chegada em tempo real = evento `assinar`; a tela ignora eventos do próprio aparelho (`quem`).
+- A brasa e a fumaça repetem sem parar de propósito (é a cena, não um indicador); só transform e opacity,
+  desligam no movimento reduzido e param ao fechar.
+
 ## 5. Respiro (o que o dono pediu de novo)
 
 - **Pouco na tela.** Se a tela parece cheia, tirar elemento antes de diminuir fonte.
