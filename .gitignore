@@ -9,3 +9,6 @@ motion-audits/
 
 # Capturas de tela de teste
 .playwright-mcp/
+
+# Rascunhos visuais das conversas de design (locais)
+.superpowers/

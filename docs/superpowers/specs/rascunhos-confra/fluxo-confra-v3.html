@@ -1,0 +1,141 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap">
+<h2>O caminho do convidado na Confra (clima B)</h2>
+<p class="subtitle">Uma coisa por tela, quase nada escrito. A mesa está sempre ali; cada resposta muda algo nela. Toque numa tela para marcar a que quiser comentar.</p>
+
+<style>
+  .fluxo{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px 18px}
+  .passo{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer}
+  .passo p{margin:0;font:600 13px "DM Sans",sans-serif;color:#444;text-align:center}
+  .passo p small{display:block;font-weight:400;color:#777;margin-top:2px}
+  .fone{width:224px;height:466px;border-radius:38px;padding:8px;background:linear-gradient(145deg,#4a4a4f,#1d1d20 40%,#3a3a3e);box-shadow:0 26px 40px -24px rgba(0,0,0,.6)}
+  .tela{position:relative;width:100%;height:100%;border-radius:31px;overflow:hidden;display:flex;flex-direction:column;align-items:center;
+        background:radial-gradient(90% 60% at 50% 46%,#3a2a1f,#120c09 75%);color:#f6ead8;font-family:"DM Sans",sans-serif;text-align:center}
+  .ilha{position:absolute;top:8px;left:50%;width:66px;height:20px;margin-left:-33px;border-radius:20px;background:#000;z-index:5}
+  .rot{margin-top:50px;font-size:9px;letter-spacing:.28em;text-transform:uppercase;opacity:.6}
+  .tit{margin-top:6px;font:italic 400 34px/1 "Instrument Serif",serif}
+  .info{margin-top:8px;font-size:11px;opacity:.75}
+  .perg{margin-top:46px;font:italic 400 24px/1.1 "Instrument Serif",serif;padding:0 18px}
+  .palco{position:relative;width:100%;height:210px;margin-top:6px;perspective:560px}
+  .mesa{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;transform:rotateX(54deg);
+        background:radial-gradient(circle at 45% 40%,#8a5a36,#5b371f 70%);box-shadow:0 22px 30px -8px rgba(0,0,0,.7),0 0 50px rgba(255,170,80,.16)}
+  .prato{position:absolute;width:27px;height:27px;margin:-13.5px 0 0 -13.5px;border-radius:50%;background:#f4ede2;box-shadow:0 3px 6px rgba(0,0,0,.5)}
+  .prato::after{content:"";position:absolute;inset:5px;border-radius:50%;box-shadow:inset 0 0 0 1px #d9cdb8}
+  .prato.vazio{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(246,234,216,.35)}
+  .prato.vazio::after{display:none}
+  .prato.brilha{background:transparent;box-shadow:inset 0 0 0 2px #ffb347,0 0 12px rgba(255,179,71,.6)}
+  .prato.brilha::after{display:none}
+  .prato.meu{box-shadow:0 0 0 2.5px #ffb347,0 0 14px rgba(255,179,71,.7)}
+  .prato.acomp{box-shadow:0 0 0 2px rgba(255,179,71,.5)}
+  .vela{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle,#ffd27a 0 12%,rgba(255,190,90,.5) 13% 30%,transparent 62%)}
+  .presente{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:4px;background:#ffb347;box-shadow:0 0 14px rgba(255,179,71,.7)}
+  .nome{position:absolute;font-size:9px;font-weight:600;transform:translate(-50%,-50%);white-space:nowrap;opacity:.9}
+  .nome.eu{color:#ffb347;font-weight:700;opacity:1}
+  .base{margin-top:auto;margin-bottom:24px;width:100%;padding:0 18px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px}
+  .bt{padding:11px 0;border-radius:99px;font-size:12px;font-weight:700;background:#ffb347;color:#1f140d}
+  .bt.sec{background:transparent;color:#f6ead8;box-shadow:inset 0 0 0 1px rgba(246,234,216,.3)}
+  .lk{font-size:11px;opacity:.6;text-decoration:underline;text-underline-offset:3px}
+  .campo{padding:11px 14px;border-radius:12px;background:rgba(246,234,216,.08);box-shadow:inset 0 0 0 1px rgba(246,234,216,.25);font-size:12px;text-align:left;opacity:.9}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .chips span{padding:8px 11px;border-radius:99px;font-size:11px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(246,234,216,.3)}
+  .chips span.on{background:#ffb347;color:#1f140d;box-shadow:none}
+  .objetos{display:flex;justify-content:center;gap:22px;margin-bottom:10px}
+  .objetos .item{position:static;transform:none}
+  .objetos .item i{width:46px;height:46px}
+  .objetos .item svg{width:22px;height:22px}
+  .objetos .item small{font-size:10px}
+  .item{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
+  .item i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(18,12,9,.75);color:#f6ead8;box-shadow:inset 0 0 0 1px rgba(246,234,216,.35)}
+  .item svg,.marcas svg,.quando svg{width:16px;height:16px}
+  .item small{font-size:8.5px;font-weight:600;opacity:.8}
+  .item.on i{background:#ffb347;color:#1f140d;box-shadow:0 0 14px rgba(255,179,71,.7)}
+  .item.on small{color:#ffb347;opacity:1}
+  .marcas{position:absolute;transform:translate(-50%,-50%);display:flex;gap:4px}
+  .marcas i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ffb347;color:#1f140d}
+  .marcas svg{width:12px;height:12px}
+  .quando{display:flex;flex-direction:column;gap:10px;margin-top:4px;font-size:12px;opacity:.9}
+  .quando span{display:flex;align-items:center;justify-content:center;gap:8px}
+  .quando svg{color:#ffb347}
+</style>
+
+<div class="fluxo" id="fluxo"></div>
+
+<script>
+  const NOMES = ["Clara", "Du", "Bia", "", "", "Teo", "Ana", "Lu"];
+  // estado de cada lugar por tela: "" = vazio, nome = ocupado
+  // Ícones de traço fino (cor da vela).
+  const S = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const ICO = {
+    cal: S('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+    rel: S('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'),
+    pin: S('<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>'),
+    gelo: S('<rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9 9l2 2"/>'),
+    bolo: S('<path d="M5 20h14v-7H5zM5 15c2 1.5 4-1 7 0s5-1.5 7 0M12 13V9"/><path d="M12 9c-1-1 0-3 0-3s1 2 0 3z"/>'),
+    som: S('<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>'),
+    pres: S('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-3-5-1s5 1 5 1zM12 9c2-4 6-3 5-1s-5 1-5 1z"/>'),
+  };
+  function mesa({ ocupados, meu = -1, acomp = [], brilhar = false, centro = "vela", mostrarNomes = true, itens = false, marcas = false }) {
+    let h = '<div class="palco"><div class="mesa">';
+    if (centro === "presente") h += '<div class="presente"></div>';
+    else if (centro === "vela") h += '<div class="vela"></div>';
+    ocupados.forEach((n, i) => {
+      const a = (i / ocupados.length) * Math.PI * 2 - Math.PI / 2;
+      const x = 50 + Math.cos(a) * 37, y = 50 + Math.sin(a) * 37;
+      let cls = n ? "prato" : (brilhar ? "prato brilha" : "prato vazio");
+      if (i === meu) cls = "prato meu";
+      if (acomp.includes(i)) cls = "prato acomp";
+      h += `<div class="${cls}" style="left:${x}%;top:${y}%"></div>`;
+    });
+    h += "</div>";
+    if (mostrarNomes) ocupados.forEach((n, i) => {
+      if (!n) return;
+      const a = (i / ocupados.length) * Math.PI * 2 - Math.PI / 2;
+      // nomes por fora da mesa, mas longe da borda da tela (raio menor no x)
+      const x = 50 + Math.cos(a) * 40, y = 50 + Math.sin(a) * 30;
+      h += `<div class="nome${i === meu ? " eu" : ""}" style="left:${x}%;top:${y}%">${n}</div>`;
+    });
+    // O que dá para levar fica EM CIMA da mesa; o escolhido brilha (e voaria até o seu prato).
+    if (itens) [["gelo", "Gelo", 50, 1], ["bolo", "Sobremesa", 35, 0], ["som", "Playlist", 65, 0]].forEach(([ic, nome, x, on]) => {
+      h += `<div class="item${on ? " on" : ""}" style="left:${x}%;top:50%"><i>${ICO[ic]}</i><small>${nome}</small></div>`;
+    });
+    // No final, as suas escolhas viram pequenos selos ao lado do seu nome (sem texto).
+    if (marcas) h += `<div class="marcas" style="left:78%;top:82%"><i>${ICO.gelo}</i><i>${ICO.pres}</i></div>`;
+    return h + "</div>";
+  }
+  const vez = (arr, i, v) => arr.map((n, j) => (j === i ? v : n));
+  const comEu = vez(NOMES, 3, "Você");
+  const comAcomp = vez(comEu, 4, "Júlia");
+
+  const TELAS = [
+    ["1. Capa", "o que o cliente personaliza",
+      `<div class="rot">Empresa Exemplo</div><div class="tit">Confra 2026</div><div class="info">Sex, 19 dez · 20h · Sítio dos Pinheiros</div>`
+      + mesa({ ocupados: NOMES })
+      + `<div class="base"><div class="bt">Escolher meu lugar</div><div class="lk">Não vou conseguir ir</div></div>`],
+    ["2. Sentar", "os lugares livres brilham",
+      `<div class="perg">Onde você quer sentar?</div>` + mesa({ ocupados: NOMES, brilhar: true })
+      + `<div class="base"><div class="lk">Toque num lugar livre</div></div>`],
+    ["3. Seu nome", "o prato aparece no lugar",
+      `<div class="perg">Como te chamamos?</div>` + mesa({ ocupados: comEu, meu: 3 })
+      + `<div class="base"><div class="campo">Seu nome</div><div class="bt">Sentar</div></div>`],
+    ["4. Acompanhante", "senta ao seu lado",
+      `<div class="perg">Vai com alguém?</div>` + mesa({ ocupados: comAcomp, meu: 3, acomp: [4] })
+      + `<div class="base"><div class="campo">Júlia</div><div class="bt sec">+ Mais alguém</div><div class="bt">Pronto</div></div>`],
+    ["5. Amigo secreto", "presente no centro da mesa",
+      `<div class="perg">Entra no amigo secreto?</div>` + mesa({ ocupados: comAcomp, meu: 3, acomp: [4], centro: "presente" })
+      + `<div class="base"><div class="info" style="margin:0 0 4px">Valor R$ 50 · sorteio dia 12</div><div class="bt">Quero entrar</div><div class="lk">Dessa vez não</div></div>`],
+    ["6. Quem leva o quê", "toque no que vai levar: ele voa até o seu prato",
+      `<div class="perg">Quer levar algo?</div>` + mesa({ ocupados: comAcomp, meu: 3, acomp: [4], centro: "vela" })
+      + `<div class="base"><div class="objetos">${[["bolo","Sobremesa",0],["gelo","Gelo",1],["som","Playlist",0]].map(([i,n,on])=>`<div class="item${on?" on":""}"><i>${ICO[i]}</i><small>${n}</small></div>`).join("")}</div><div class="lk">Não precisa</div></div>`],
+    ["7. Final", "suas escolhas ficam no seu prato",
+      `<div class="rot">Confra 2026</div><div class="tit">Até dia 19!</div>`
+      + mesa({ ocupados: ["Clara", "Du", "Bia", "Você", "Júlia", "Teo", "Ana", "Lu"], meu: 3, acomp: [4], marcas: true })
+      + `<div class="quando">
+           <span>${ICO.cal}Sexta, 19 de dezembro</span>
+           <span>${ICO.rel}20h</span>
+           <span>${ICO.pin}Sítio dos Pinheiros</span>
+         </div>`
+      + `<div class="base"><div class="lk">Como chegar</div></div>`],
+  ];
+  document.getElementById("fluxo").innerHTML = TELAS.map(([t, s, html], i) =>
+    `<div class="passo" data-choice="tela-${i + 1}" onclick="toggleSelect(this)"><div class="fone"><div class="tela"><div class="ilha"></div>${html}</div></div><p>${t}<small>${s}</small></p></div>`
+  ).join("");
+</script>

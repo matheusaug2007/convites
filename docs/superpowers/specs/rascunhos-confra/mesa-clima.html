@@ -1,0 +1,89 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;600;700&display=swap">
+<h2>Qual clima de mesa combina com a Confra?</h2>
+<p class="subtitle">A mesma mesa redonda em perspectiva, em três climas. O lugar em destaque é o do convidado que acabou de sentar. As cores são só exemplo; cada cliente pode trocar.</p>
+
+<style>
+  .fones{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;margin-top:8px}
+  .fone{width:250px;height:520px;border-radius:40px;padding:9px;background:linear-gradient(145deg,#4a4a4f,#1d1d20 40%,#3a3a3e);box-shadow:0 30px 50px -25px rgba(0,0,0,.6)}
+  .tela{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;display:flex;flex-direction:column;align-items:center;font-family:"DM Sans",system-ui,sans-serif}
+  .ilha{position:absolute;top:9px;left:50%;width:74px;height:22px;margin-left:-37px;border-radius:20px;background:#111;z-index:5}
+  .topo{margin-top:58px;text-align:center}
+  .topo small{display:block;font-size:10px;letter-spacing:.25em;text-transform:uppercase;opacity:.7}
+  .topo b{display:block;margin-top:6px;font:italic 400 30px/1 "Instrument Serif",Georgia,serif}
+  .palco{position:relative;width:100%;height:270px;margin-top:10px;perspective:620px}
+  .mesa{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;transform:rotateX(54deg)}
+  .prato{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%}
+  .prato::after{content:"";position:absolute;inset:6px;border-radius:50%}
+  .centro{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%}
+  .nome{position:absolute;font-size:10px;font-weight:600;transform:translate(-50%,-50%);white-space:nowrap}
+  .eu{font-weight:700}
+  .frase{margin-top:auto;margin-bottom:30px;font-size:15px;font-weight:600;text-align:center;padding:0 24px;line-height:1.3}
+  .frase span{display:block;margin-top:12px;font-size:12px;font-weight:600;padding:12px 0;border-radius:99px}
+
+  /* A: linho claro, de dia */
+  .a .tela{background:radial-gradient(120% 70% at 50% 45%,#fffdf8,#f1eadc);color:#2c2a24}
+  .a .mesa{background:radial-gradient(circle at 45% 40%,#ffffff,#f4efe4 70%);box-shadow:0 24px 30px -10px rgba(90,70,40,.35),inset 0 0 0 3px #ece4d3}
+  .a .prato{background:#fff;box-shadow:0 3px 5px rgba(90,70,40,.25),inset 0 0 0 1.5px #d8c79f}
+  .a .prato::after{box-shadow:inset 0 0 0 1px #e6dcc4}
+  .a .prato.meu{box-shadow:0 0 0 3px #c9a13b,0 3px 8px rgba(201,161,59,.5)}
+  .a .centro{background:radial-gradient(circle,#9fb89a 0 30%,#c7d6bf 31% 55%,transparent 56%)}
+  .a .frase span{background:#2c2a24;color:#fffdf8}
+
+  /* B: madeira e velas, à noite */
+  .b .tela{background:radial-gradient(90% 60% at 50% 48%,#3a2a1f,#120c09 75%);color:#f6ead8}
+  .b .mesa{background:radial-gradient(circle at 45% 40%,#8a5a36,#5b371f 70%);box-shadow:0 26px 34px -8px rgba(0,0,0,.7),0 0 60px rgba(255,170,80,.18)}
+  .b .prato{background:#f4ede2;box-shadow:0 3px 6px rgba(0,0,0,.5)}
+  .b .prato::after{box-shadow:inset 0 0 0 1px #d9cdb8}
+  .b .prato.meu{box-shadow:0 0 0 3px #ffb347,0 0 16px rgba(255,179,71,.7)}
+  .b .centro{background:radial-gradient(circle,#ffd27a 0 12%,rgba(255,190,90,.5) 13% 30%,transparent 60%)}
+  .b .frase span{background:#ffb347;color:#1f140d}
+
+  /* C: verde e dourado, natal discreto */
+  .c .tela{background:radial-gradient(100% 65% at 50% 45%,#24463a,#10241d 80%);color:#f3ecd9}
+  .c .mesa{background:radial-gradient(circle at 45% 40%,#fbf6ea,#e9e0c9 70%);box-shadow:0 24px 30px -8px rgba(0,0,0,.6)}
+  .c .prato{background:#fff;box-shadow:0 3px 5px rgba(0,0,0,.3),inset 0 0 0 1.5px #c9a13b}
+  .c .prato::after{box-shadow:inset 0 0 0 1px #e3d3a3}
+  .c .prato.meu{box-shadow:0 0 0 3px #c9a13b,0 0 14px rgba(201,161,59,.7)}
+  .c .centro{background:radial-gradient(circle,#c9a13b 0 14%,#2f5a48 15% 50%,transparent 52%)}
+  .c .nome{color:#f3ecd9}
+  .c .frase span{background:#c9a13b;color:#10241d}
+</style>
+
+<div class="cards fones-cards">
+  <div class="card" data-choice="linho" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="fones"><div class="fone a"><div class="tela" id="ta"></div></div></div></div>
+    <div class="card-body"><h3>A · Linho, de dia</h3><p>Toalha clara, pratos brancos com filete dourado, luz suave. Calmo e elegante.</p></div>
+  </div>
+  <div class="card" data-choice="velas" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="fones"><div class="fone b"><div class="tela" id="tb"></div></div></div></div>
+    <div class="card-body"><h3>B · Madeira e velas, à noite</h3><p>Mesa de madeira, luz de vela no centro, fundo escuro. Aconchegante, clima de jantar.</p></div>
+  </div>
+  <div class="card" data-choice="verde" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="fones"><div class="fone c"><div class="tela" id="tc"></div></div></div></div>
+    <div class="card-body"><h3>C · Verde e dourado</h3><p>Fundo verde-escuro, mesa creme, detalhes dourados. Natal discreto, sem enfeite.</p></div>
+  </div>
+</div>
+
+<script>
+  // Monta a mesma mesa nas três telas: 8 lugares em volta, o seu em destaque.
+  const nomes = ["Clara", "Du", "Bia", "Você", "Teo", "Ana", "Rafa", "Lu"];
+  function montar(id) {
+    const t = document.getElementById(id);
+    let h = '<div class="ilha"></div><div class="topo"><small>Confra 2026</small><b>Seu lugar está aqui.</b></div><div class="palco"><div class="mesa"><div class="centro"></div>';
+    nomes.forEach((n, i) => {
+      const ang = (i / nomes.length) * Math.PI * 2 - Math.PI / 2;
+      const x = 50 + Math.cos(ang) * 36, y = 50 + Math.sin(ang) * 36;
+      h += `<div class="prato${n === "Você" ? " meu" : ""}" style="left:${x}%;top:${y}%"></div>`;
+    });
+    h += '</div>';
+    // nomes fora da mesa, na projeção da perspectiva (achatada na vertical)
+    nomes.forEach((n, i) => {
+      const ang = (i / nomes.length) * Math.PI * 2 - Math.PI / 2;
+      const x = 50 + Math.cos(ang) * 43, y = 50 + Math.sin(ang) * 29;
+      h += `<div class="nome${n === "Você" ? " eu" : ""}" style="left:${x}%;top:${y}%">${n}</div>`;
+    });
+    h += '</div><div class="frase">Seu lugar está guardado.<span>Continuar</span></div>';
+    t.innerHTML = h;
+  }
+  ["ta", "tb", "tc"].forEach(montar);
+</script>

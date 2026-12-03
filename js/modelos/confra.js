@@ -1,26 +1,22 @@
 /* =====================================================================
-   MODELO CONFRA  (confraternização de fim de ano): A MESA POSTA
-   Jeito próprio: uma mesa de confra vista de cima, calma e com muito espaço em volta.
-   Cada resposta é um gesto na própria mesa:
-   - Seu lugar: toque numa cadeira vazia para sentar (é a confirmação de presença).
-   - Convidados: toque em mais cadeiras vazias; cada uma vira um prato (e dá para escrever o nome).
-   - Amigo secreto: um presente aparece na cabeceira; você entra e ele vira um selo no seu prato.
-   - Quem leva o quê: os pratos aparecem no centro; você toca num livre e ele voa para o seu lugar.
-   - Vaquinha: o cofrinho aparece na ponta da mesa e a moeda cai quando você copia o Pix.
-   Só UM elemento novo aparece por etapa, para a tela respirar. Embaixo fica sempre uma frase só.
-   No fim a mesa encolhe e dá lugar ao resumo e ao painel do organizador.
-   Não usa a chave Rolar | Passo a passo (por isso não tem mudarModo).
+   MODELO CONFRA (confraternização): A MESA REDONDA À LUZ DE VELAS
+   Uma mesa redonda de madeira vista de cima, um pouco inclinada, à noite.
+   O convidado SENTA nela: escolhe o lugar, põe o nome, chama quem vai junto,
+   entra (ou não) no amigo secreto e escolhe o que leva. No fim vê a mesa cheia,
+   com o nome dele no meio. Nada de números, nada de lista de respostas:
+   o que ele escolheu vira selo ao lado do nome.
+   Uma coisa por tela, quase nada escrito. Desenho: docs/superpowers/specs/2026-12-03-confra-mesa-redonda-design.md
 
    Mapa do arquivo
-   0. CONTEÚDO .......... textos de exemplo (troque aqui)
-   1. AJUSTES ........... tempos do movimento
-   2. Desenhos .......... ícones dos pratos, presente, cofrinho
-   3. Marcação .......... o HTML do convite
-   4. Montar/desmontar .. o que o carrossel chama (destruir)
-   5. Etapas ............ troca da frase de baixo e o que aparece na mesa
-   6. Lugar e convidados  sentar, chamar gente, nomes
-   7. Amigo, prato, Pix .. as três etapas seguintes
-   8. Fim e efeitos ..... resumo, painel, confete dourado, voo dos ícones
+   0. CONTEÚDO .......... dados de exemplo (troque aqui para cada cliente)
+   1. AJUSTES ........... tempos e medidas da mesa
+   2. Ícones ............ traço fino, cor da vela
+   3. Marcação .......... o HTML fixo (topo, mesa, base)
+   4. Montar/desmontar .. o que o carrossel chama
+   5. Mesa .............. posição dos lugares, nomes, giro
+   6. Telas ............. o texto e os botões de cada tela
+   7. Respostas ......... sentar, nome, acompanhantes, amigo, levar
+   8. Efeitos ........... entrada, voo do objeto, onda de nomes
    ===================================================================== */
 (() => {
   const K = window.Kit;
@@ -28,162 +24,66 @@
 
   /* ---------- 0. CONTEÚDO (de mentira) ---------- */
   const DADOS = {
-    grupo: "Confra 2026",
+    empresa: "Empresa Exemplo",
+    titulo: "Confra 2026",
+    dias: 17,                                   // a confra fica sempre 17 dias à frente de hoje
     hora: "20h",
-    dias: 17,                         // a confra fica sempre 17 dias à frente de hoje
     local: "Sítio dos Pinheiros",
-    endereco: "Estrada do Lago, km 4",
-    traje: "Natalino, ou do seu jeito",
-    amigoSecreto: { valor: "R$ 50", sorteio: "dia 12" },
-    vaquinha: "R$ 40 por pessoa",
-    pix: "pix@convite.exemplo",
-    // As 10 cadeiras: 5 à esquerda e 5 à direita (de cima para baixo). Nome = já tem alguém; null = vazia.
-    cadeiras: [null, "Clara", null, null, "Du", null, "Bia", null, "Teo", null],
-    itens: [                          // [o que levar, quem já reservou (null = livre)]
-      ["Bebidas", "Du"],
-      ["Salgados", "Bia"],
-      ["Sobremesa", null],
-      ["Gelo", null],
-      ["Pães", "Teo"],
-      ["Playlist", null],
-    ],
-    mensagemWhatsApp: "Olá, Matheus! Quero o convite modelo Confra.",
+    mapa: "Estrada do Lago, km 4",              // o que vai na busca do mapa
+    amigo: { ativo: true, valor: "R$ 50", sorteio: "dia 12" },
+    // O que dá para levar: [id do ícone, nome, quem já pegou (null = livre)]. Só aparecem os livres (até 3).
+    itens: [["bebida", "Bebidas", "Du"], ["bolo", "Sobremesa", null], ["gelo", "Gelo", null], ["som", "Playlist", null]],
+    // 8 lugares em volta da mesa, começando no de cima e indo no sentido do relógio. null = livre.
+    lugares: ["Clara", "Du", "Bia", null, null, "Teo", "Ana", "Lu"],
+    maxAcomp: 3,
   };
-  const PAINEL = { confirmados: 14, pessoas: 29 };   // painel antes da sua resposta
-  const MAX_CONVIDADOS = 3;
-  const ETAPAS = ["lugar", "gente", "amigo", "leva", "pix", "fim"];
-  const CORES_CONFETE = ["#c9a13b", "#e6cf85", "#1c3a30", "#faf6ee", "#7fa593"];
-
-  // Posição das cadeiras e dos pratos, em % do tamanho da mesa.
-  const LINHAS = [10.5, 30.5, 50.5, 70.5, 90.5];
-  const PRATOS = [[38, 33], [62, 33], [38, 53], [62, 53], [38, 73], [62, 73]];
 
   /* ---------- 1. AJUSTES ---------- */
   const AJ = {
-    voo: 0.8,                 // quanto demora o ícone para voar até o seu prato (s)
-    pausa: 750,               // ms entre uma resposta e a próxima etapa
-    confete: 34,
+    inclinacao: 54,      // graus que a mesa deita (0 = vista de frente)
+    raioPrato: 0.74,     // distância do prato ao centro, em fração do raio da mesa
+    nomeX: 1.5,          // quanto o nome se afasta do centro, comparado ao prato (horizontal)
+    nomeY: 1.85,         // idem na vertical
+    giro: 0.9,           // s para a mesa girar até o seu lugar
+    troca: 0.35,         // s da troca de texto entre telas
+  };
+  const N = DADOS.lugares.length;
+  const COS = Math.cos((AJ.inclinacao * Math.PI) / 180);
+
+  /* ---------- 2. Ícones ---------- */
+  const S = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+  const ICO = {
+    cal: S('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+    rel: S('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'),
+    pin: S('<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>'),
+    gelo: S('<rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9 9l2 2"/>'),
+    bolo: S('<path d="M5 20h14v-7H5zM5 15c2 1.5 4-1 7 0s5-1.5 7 0M12 13V9"/><path d="M12 9c-1-1 0-3 0-3s1 2 0 3z"/>'),
+    som: S('<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>'),
+    bebida: S('<path d="M7 4h10l-1.5 16h-7zM7.5 9h9"/>'),
+    pres: S('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-3-5-1s5 1 5 1zM12 9c2-4 6-3 5-1s-5 1-5 1z"/>'),
   };
 
-  /* ---------- 2. Desenhos ---------- */
-  const ICONES = {
-    "Bebidas": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="6" height="13" rx="2"/><rect x="10.5" y="2.5" width="3" height="7" rx="1"/></svg>',
-    "Salgados": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" opacity=".25"/><circle cx="8.6" cy="10.4" r="2.6"/><circle cx="15.2" cy="9.6" r="2.6"/><circle cx="12" cy="15.6" r="2.6"/></svg>',
-    "Sobremesa": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 13h11l-1.4 8H7.9z"/><path d="M5 13a4 4 0 0 1 3-4 4 4 0 0 1 8 0 4 4 0 0 1 3 4z"/><circle cx="12" cy="4.4" r="1.4"/></svg>',
-    "Gelo": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 5h13l-1.6 16H7.1z"/><rect x="8" y="9" width="3.6" height="3.6" rx=".8" fill="#faf6ee"/><rect x="12.6" y="12.4" width="3.6" height="3.6" rx=".8" fill="#faf6ee"/></svg>',
-    "Pães": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 19v-6.5A5.5 5.5 0 0 1 9.5 5h5a5.5 5.5 0 0 1 5 7.5V19z"/></svg>',
-    "Playlist": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 17.5V5.5l10-2v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.6" cy="17.6" r="2.8"/><circle cx="16.6" cy="15.6" r="2.8"/></svg>',
-  };
-  const PRESENTE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="10.5" width="16" height="10.5" rx="2" fill="#1c3a30"/><rect x="3" y="7.5" width="18" height="4" rx="1.5" fill="#1c3a30"/><rect x="11" y="7.5" width="2" height="13.5" fill="#c9a13b"/><path d="M12 7.5c-1-4.4-6-4-5 -1.2.6 1.5 3 1.3 5 1.2zm0 0c1-4.4 6-4 5-1.2-.6 1.5-3 1.3-5 1.2z" fill="#c9a13b"/></svg>';
-  const COFRE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="7.5" width="12" height="13.5" rx="3.2" fill="#1c3a30"/><rect x="7.4" y="4" width="9.2" height="3.6" rx="1.2" fill="#1c3a30"/><path d="M12 18.2s-3.6-2.1-3.6-4.6a1.9 1.9 0 0 1 3.6-.8 1.9 1.9 0 0 1 3.6.8c0 2.5-3.6 4.6-3.6 4.6z" fill="#c9a13b"/></svg>';
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
   /* ---------- 3. Marcação ---------- */
-  function marcacao(data) {
-    const cadeiras = DADOS.cadeiras.map((quem, i) => {
-      const x = i < 5 ? 12.5 : 87.5;
-      const y = LINHAS[i % 5];
-      const outro = quem !== null;
-      return `
-    <div class="cm-pos" style="--x:${x};--y:${y}">
-      <button type="button" class="cm-lugar ${outro ? "outro" : "livre"}" data-seat="${i}"${outro ? ` disabled aria-label="Lugar de ${quem}"` : ' aria-label="Cadeira vazia. Sentar aqui"'}>
-        <span class="cm-prato"><i class="cm-ini" aria-hidden="true">${outro ? quem[0] : ""}</i></span>
-        <span class="cm-etq" aria-hidden="true">${outro ? quem : ""}</span>
-        <span class="cm-selos" aria-hidden="true"></span>
-      </button>
-    </div>`;
-    }).join("");
-
-    const pratos = DADOS.itens.map(([nome, quem], i) => `
-    <div class="cm-pos" style="--x:${PRATOS[i][0]};--y:${PRATOS[i][1]}">
-      <button type="button" class="cm-item ${quem ? "tomado" : "livre"}" data-item="${i}"${quem ? ` disabled aria-label="${nome}: ${quem} leva"` : ` aria-label="${nome}: livre. Tocar para levar"`}>
-        <span class="cm-icone">${ICONES[nome]}</span><span class="cm-rot">${nome}</span>${quem ? `<i class="cm-dono" aria-hidden="true">${quem[0]}</i>` : ""}
-      </button>
-    </div>`).join("");
-
-    const progresso = ETAPAS.map(() => "<i></i>").join("");
-
+  function marcacao() {
+    const lugares = DADOS.lugares.map((_, i) =>
+      `<i class="mr-prato" data-i="${i}"></i>`).join("");
+    const toques = DADOS.lugares.map((_, i) =>
+      `<button type="button" class="mr-toque" data-lugar="${i}" aria-label="Sentar neste lugar" tabindex="-1"></button>`).join("");
     return `
-<div class="cm" data-fase="lugar">
-  <header class="cm-topo">
-    <div class="cm-linha1">
-      <h2 class="cm-evento">${DADOS.grupo}</h2>
-      <p class="cm-falta">faltam <b data-dias>${DADOS.dias}</b> dias</p>
-    </div>
-    <p class="cm-quando">${data.semana}, ${data.curta} · ${DADOS.hora}</p>
-    <p class="cm-onde">${DADOS.local}</p>
-    <div class="cm-progresso" aria-hidden="true">${progresso}</div>
-  </header>
-
-  <div class="cm-palco">
-    <div class="cm-mesa" role="group" aria-label="Mesa da confra">
-      <div class="cm-tampo" aria-hidden="true"></div>
-      <div class="cm-pos cm-cabeceira" style="--x:50;--y:10.5" hidden>
-        <span class="cm-presente" aria-hidden="true">${PRESENTE}</span>
-      </div>
-      ${cadeiras}
-      <div class="cm-centro" hidden>${pratos}</div>
-      <div class="cm-pos cm-pe" style="--x:50;--y:91" hidden>
-        <span class="cm-cofre" aria-hidden="true">${COFRE}<i class="cm-moeda"></i></span>
-      </div>
-    </div>
+<div class="mr" data-tela="capa">
+  <div class="mr-luz" aria-hidden="true"></div>
+  <header class="mr-topo" data-topo></header>
+  <div class="mr-palco">
+    <div class="mr-mesa" aria-hidden="true"><div class="mr-brilho"></div>${lugares}</div>
+    <div class="mr-chama" aria-hidden="true"><i></i></div>
+    <div class="mr-presente" aria-hidden="true">${ICO.pres}</div>
+    <div class="mr-nomes" aria-hidden="true"></div>
+    ${toques}
   </div>
-
-  <section class="cm-painel" aria-label="Seu convite">
-
-    <div class="cm-passo" data-passo="lugar">
-      <h3 class="cm-q">Escolha o seu lugar na mesa.</h3>
-      <p class="cm-ajuda">Toque numa cadeira vazia.</p>
-      <button type="button" class="cm-link" data-nao>Não posso ir</button>
-    </div>
-
-    <div class="cm-passo" data-passo="gente" hidden>
-      <h3 class="cm-q">Vem mais gente com você?</h3>
-      <p class="cm-ajuda">Toque em outras cadeiras para chamar. <span data-conta>Por enquanto, só você.</span></p>
-      <div class="cm-nomes" hidden></div>
-      <div class="cm-acoes">
-        <button type="button" class="cm-btn" data-continuar>Continuar</button>
-        <button type="button" class="cm-link" data-nomes-abrir hidden>Escrever os nomes</button>
-      </div>
-    </div>
-
-    <div class="cm-passo" data-passo="amigo" hidden>
-      <h3 class="cm-q">Amigo secreto?</h3>
-      <p class="cm-ajuda">Limite de ${DADOS.amigoSecreto.valor}. O sorteio sai ${DADOS.amigoSecreto.sorteio}.</p>
-      <div class="cm-acoes">
-        <button type="button" class="cm-btn" data-amigo="sim">Quero entrar</button>
-        <button type="button" class="cm-link" data-amigo="nao">Dessa vez não</button>
-      </div>
-    </div>
-
-    <div class="cm-passo" data-passo="leva" hidden>
-      <h3 class="cm-q">Quem leva o quê?</h3>
-      <p class="cm-ajuda">Toque num prato livre para levar.</p>
-      <button type="button" class="cm-link" data-nada>Não vou levar nada</button>
-    </div>
-
-    <div class="cm-passo" data-passo="pix" hidden>
-      <h3 class="cm-q">Vaquinha da confra.</h3>
-      <p class="cm-ajuda">${DADOS.vaquinha}. Chave Pix: <b>${DADOS.pix}</b></p>
-      <div class="cm-acoes">
-        <button type="button" class="cm-btn" data-pix="copiar">Copiar Pix</button>
-        <button type="button" class="cm-link" data-pix="depois">Pago depois</button>
-      </div>
-    </div>
-
-    <div class="cm-passo cm-fim" data-passo="fim" hidden>
-      <h3 class="cm-q" data-ok-titulo>Sua mesa está pronta.</h3>
-      <ul class="cm-resumo" data-resumo></ul>
-      <div class="cm-contagem">
-        <div><b data-n-conf>${PAINEL.confirmados}</b><span>confirmados</span></div>
-        <div><b data-n-pess>${PAINEL.pessoas}</b><span>pessoas</span></div>
-      </div>
-      <a class="cm-btn" href="${K.linkWhatsApp(DADOS.mensagemWhatsApp)}" target="_blank" rel="noopener">Quero um convite assim</a>
-      <button type="button" class="cm-link" data-reiniciar>Ver de novo</button>
-    </div>
-
-  </section>
-
-  <div class="cm-fx" aria-hidden="true"></div>
+  <div class="mr-base" data-base></div>
   <p class="sr-only" aria-live="polite" data-aviso></p>
 </div>`;
   }
@@ -192,21 +92,34 @@
   function montar(alvo) {
     let raiz = null;
     let estado = null;
-    let limpezas = [];
     let timers = [];
+    let limpezas = [];
     const $ = (s) => raiz.querySelector(s);
     const $$ = (s) => [...raiz.querySelectorAll(s)];
     const depois = (ms, fn) => { timers.push(setTimeout(() => { if (raiz) fn(); }, K.semMov() ? 0 : ms)); };
-    const cadeira = (i) => $(`.cm-lugar[data-seat="${i}"]`);
+    const data = K.dataFutura(DADOS.dias);
 
     function iniciar() {
-      estado = { fase: "lugar", resp: null, meu: null, convidados: [], nomes: {}, amigo: null, leva: null, pix: null, ocupado: false };
-      alvo.innerHTML = marcacao(K.dataFutura(DADOS.dias));
-      raiz = alvo.querySelector(".cm");
+      estado = {
+        tela: "capa",
+        meu: -1,                 // índice do seu lugar
+        nome: "",
+        acomp: [],               // [{ i, nome }]
+        amigo: false,
+        leva: null,              // id do item
+        giro: 0,                 // radianos (a mesa gira para trazer o seu lugar à frente)
+        ocupado: false,          // trava durante animações (evita toque duplo)
+      };
+      alvo.innerHTML = marcacao();
+      raiz = alvo.querySelector(".mr");
       raiz.addEventListener("click", aoClicar);
       raiz.addEventListener("input", aoDigitar);
-      if (window.gsap) limpezas.push(K.toqueMola(raiz, ".cm-btn, .cm-link"));
-      atualizarProgresso();
+      raiz.addEventListener("keydown", aoTeclar);
+      if (window.gsap) limpezas.push(K.toqueMola(raiz, ".mr-btn, .mr-obj"));
+      const aoRedimensionar = () => desenharMesa();
+      window.addEventListener("resize", aoRedimensionar);
+      limpezas.push(() => window.removeEventListener("resize", aoRedimensionar));
+      irPara("capa", { primeira: true });
       entrada();
     }
 
@@ -215,362 +128,351 @@
       timers = [];
       limpezas.forEach((f) => f());
       limpezas = [];
-      if (window.gsap && raiz) gsap.killTweensOf(raiz.querySelectorAll("*"));
+      if (window.gsap && raiz) gsap.killTweensOf([raiz, ...raiz.querySelectorAll("*"), estado]);
       alvo.replaceChildren();
       raiz = null;
     }
 
-    iniciar();
-    return { destruir: parar };
-
+    /* ---------- cliques e teclas ---------- */
     function aoClicar(e) {
       const b = e.target.closest("button, a");
-      if (!b || !raiz.contains(b)) return;
-      if (b.matches(".cm-lugar")) clicouCadeira(Number(b.dataset.seat));
-      else if (b.matches("[data-nao]")) naoVou();
-      else if (b.matches("[data-continuar]")) irFase("amigo");
-      else if (b.matches("[data-nomes-abrir]")) abrirNomes();
-      else if (b.matches("[data-amigo]")) amigo(b.dataset.amigo);
-      else if (b.matches(".cm-item")) levar(Number(b.dataset.item));
-      else if (b.matches("[data-nada]")) nada();
-      else if (b.matches("[data-pix]")) pix(b.dataset.pix);
-      else if (b.matches("[data-reiniciar]")) { parar(); iniciar(); }
+      if (!b || !raiz.contains(b) || b.disabled) return;
+      if (b.tagName === "A" && !b.dataset.acao) return;   // link de verdade (mapa)
+      e.preventDefault();
+      if (estado.ocupado) return;
+      if (b.matches(".mr-toque")) return sentar(Number(b.dataset.lugar));
+      const acao = b.dataset.acao;
+      if (acao === "escolher") irPara("sentar");
+      else if (acao === "naovou") irPara("naovou");
+      else if (acao === "voltar") irPara("capa");
+      else if (acao === "nome") confirmarNome();
+      else if (acao === "mais") adicionarAcomp();
+      else if (acao === "pronto") { adicionarAcomp(); irPara(DADOS.amigo.ativo ? "amigo" : proximaDepoisAmigo()); }
+      else if (acao === "amigo-sim") amigo(true);
+      else if (acao === "amigo-nao") amigo(false);
+      else if (acao === "levar") levar(b.dataset.item, b);
+      else if (acao === "nada") irPara("fim");
     }
 
     function aoDigitar(e) {
-      if (!e.target.matches(".cm-nomes input")) return;
-      estado.nomes[e.target.dataset.seat] = e.target.value.trim();
-      etiquetarConvidados();
-    }
-
-    /* ---------- 5. Etapas ---------- */
-    // Os traços do topo mostram em que etapa você está.
-    function atualizarProgresso() {
-      const n = ETAPAS.indexOf(estado.fase);
-      $$(".cm-progresso i").forEach((t, k) => t.classList.toggle("feito", k <= n));
-    }
-
-    // Troca a frase de baixo e, se a etapa pede, faz aparecer o elemento novo na mesa.
-    function irFase(nome) {
-      if (estado.fase === nome) return;
-      const atual = $(`[data-passo="${estado.fase}"]`);
-      const prox = $(`[data-passo="${nome}"]`);
-      // Onde a mesa está antes de encolher no final (a animação usa só transform, não o layout).
-      const antes = nome === "fim" && !K.semMov() ? $(".cm-mesa").getBoundingClientRect() : null;
-      estado.fase = nome;
-      raiz.dataset.fase = nome;
-      atualizarProgresso();
-      prox.hidden = false;
-      $(".cm-painel").scrollTop = 0;
-      if (antes) encolherMesa(antes);
-      if (K.semMov()) atual.hidden = true;
-      else {
-        gsap.timeline({ onComplete: () => { atual.hidden = true; gsap.set([atual, prox], { clearProps: "transform,opacity,visibility" }); } })
-          .to(atual, { y: -8, autoAlpha: 0, duration: 0.2, ease: "power2.in" })
-          .fromTo(prox, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, ease: "power3.out" }, 0.15);
+      const campo = e.target;
+      if (campo.matches("[data-campo='nome']")) {
+        estado.nome = campo.value.trim();
+        $("[data-acao='nome']").disabled = !estado.nome;
+        desenharNomes();
+      } else if (campo.matches("[data-campo='acomp']")) {
+        atualizarBotoesAcomp();
       }
-      $("[data-aviso]").textContent = prox.querySelector(".cm-q").textContent;
-      if (nome === "amigo") aparecer($(".cm-cabeceira"), { queda: true });
-      if (nome === "leva") aparecer($(".cm-centro"), { filhos: true });
-      if (nome === "pix") aparecer($(".cm-pe"), { queda: true });
-      if (nome === "fim") fim();
     }
 
-    // A mesa encolhe no final: o layout muda de uma vez e a mesa "voa" do tamanho antigo para o novo
-    // (FLIP: só transform, sem animar largura/altura).
-    function encolherMesa(antes) {
-      const mesa = $(".cm-mesa");
-      const depois = mesa.getBoundingClientRect();
-      if (!antes.width || !depois.width) return;
-      gsap.fromTo(mesa,
-        { x: antes.left + antes.width / 2 - (depois.left + depois.width / 2), y: antes.top + antes.height / 2 - (depois.top + depois.height / 2), scale: antes.width / depois.width },
-        { x: 0, y: 0, scale: 1, duration: 0.6, ease: "power3.inOut", clearProps: "transform" });
+    function aoTeclar(e) {
+      if (e.key !== "Enter" || !e.target.matches("input")) return;
+      e.preventDefault();
+      if (e.target.dataset.campo === "nome" && estado.nome) confirmarNome();
+      if (e.target.dataset.campo === "acomp") adicionarAcomp();
     }
 
-    // Faz um elemento da mesa aparecer (pousa de cima ou entra aos poucos). Nada surge do nada: parte de ~85%.
-    function aparecer(el, { queda = false, filhos = false } = {}) {
-      el.hidden = false;
-      if (K.semMov()) return;
-      if (filhos) gsap.from(el.querySelectorAll(".cm-item"), { scale: 0.85, autoAlpha: 0, duration: 0.4, ease: "power3.out", stagger: 0.07, clearProps: "transform,opacity,visibility" });
-      else if (queda) gsap.from(el.firstElementChild, { y: -24, scale: 0.85, autoAlpha: 0, duration: 0.5, ease: "power3.out", clearProps: "transform,opacity,visibility" });
+    /* ---------- 5. Mesa ---------- */
+    // Ângulo do lugar i (0 = em cima), já com o giro da mesa.
+    const angulo = (i) => (i / N) * Math.PI * 2 - Math.PI / 2 + estado.giro;
+
+    // Posição na tela (px, relativa ao palco) do centro do prato i, medida de verdade:
+    // a perspectiva encolhe o fundo da mesa, então a conta 'no papel' erra; o navegador sabe onde ele está.
+    function posPrato(i) {
+      const p = $('.mr-palco').getBoundingClientRect();
+      const r = $(`.mr-prato[data-i="${i}"]`).getBoundingClientRect();
+      return { x: r.left + r.width / 2 - p.left, y: r.top + r.height / 2 - p.top };
+    }
+    // O nome fica para fora do prato, na mesma direção a partir do centro da mesa.
+    function posNome(i) {
+      const palco = $('.mr-palco');
+      const cx = palco.offsetWidth / 2, cy = palco.offsetHeight / 2;
+      const { x, y } = posPrato(i);
+      return { x: cx + (x - cx) * AJ.nomeX, y: cy + (y - cy) * AJ.nomeY };
     }
 
-    function entrada() {
-      K.contar($("[data-dias]"), 0, DADOS.dias, { duracao: 1, atraso: 0.8 });
-      if (K.semMov()) return;
-      gsap.timeline({ delay: 0.1 })
-        .from($$(".cm-topo > *"), { y: -10, autoAlpha: 0, duration: 0.5, stagger: 0.08, clearProps: "transform,opacity,visibility" }, 0)
-        .from($(".cm-tampo"), { scale: 0.94, autoAlpha: 0, duration: 0.8, ease: "power3.out" }, 0.1)
-        .from($$(".cm-lugar"), { scale: 0.85, autoAlpha: 0, duration: 0.4, ease: "power3.out", stagger: { each: 0.05, from: "center" }, clearProps: "transform,opacity,visibility" }, 0.35)
-        .from($$(".cm-passo[data-passo='lugar'] > *"), { y: 14, autoAlpha: 0, duration: 0.5, stagger: 0.08, clearProps: "transform,opacity,visibility" }, 0.7);
+    // Quem está em cada lugar agora (nome ou null).
+    function ocupante(i) {
+      if (i === estado.meu && estado.tela !== "naovou") return estado.nome || "Você";
+      const a = estado.acomp.find((p) => p.i === i);
+      if (a) return a.nome;
+      return DADOS.lugares[i];
     }
 
-    /* ---------- 6. Lugar e convidados ---------- */
-    function clicouCadeira(i) {
-      if (DADOS.cadeiras[i] !== null) return;   // já tem alguém sentado
-      if (estado.fase === "lugar") sentar(i);
-      else if (estado.fase === "gente" && i !== estado.meu) alternarConvidado(i);
+    function desenharMesa() {
+      if (!raiz) return;
+      const mesa = $(".mr-mesa");
+      mesa.style.setProperty("--giro", `${estado.giro}rad`);
+      const sentando = estado.tela === "sentar";
+      $$(".mr-prato").forEach((p) => {
+        const i = Number(p.dataset.i);
+        const livre = !ocupante(i);
+        p.className = "mr-prato"
+          + (livre ? (sentando ? " brilha" : " vazio") : "")
+          + (i === estado.meu && estado.tela !== "naovou" ? " meu" : "")
+          + (estado.acomp.some((a) => a.i === i) ? " acomp" : "");
+        // o prato fica na posição dele dentro da mesa (a mesa toda gira)
+        const a = (i / N) * Math.PI * 2 - Math.PI / 2;
+        p.style.left = `${50 + Math.cos(a) * AJ.raioPrato * 50}%`;
+        p.style.top = `${50 + Math.sin(a) * AJ.raioPrato * 50}%`;
+      });
+      $$(".mr-toque").forEach((t) => {
+        const i = Number(t.dataset.lugar);
+        const pode = sentando && !ocupante(i);
+        const { x, y } = posPrato(i);
+        t.style.left = `${x}px`;
+        t.style.top = `${y}px`;
+        t.hidden = !pode;
+        t.tabIndex = pode ? 0 : -1;
+      });
+      desenharNomes();
     }
 
-    // Você senta: a cadeira vira o seu prato.
-    function sentar(i) {
-      if (estado.resp || estado.ocupado) return;
-      estado.resp = "sim";
+    function desenharNomes() {
+      if (!raiz) return;
+      const caixa = $(".mr-nomes");
+      const html = DADOS.lugares.map((_, i) => {
+        const n = ocupante(i);
+        if (!n) return "";
+        const { x, y } = posNome(i);
+        const eu = i === estado.meu && estado.tela !== "naovou";
+        const selos = eu && estado.tela === "fim"
+          ? `<span class="mr-selos">${estado.leva ? `<i>${ICO[estado.leva]}</i>` : ""}${estado.amigo ? `<i>${ICO.pres}</i>` : ""}</span>`
+          : "";
+        return `<span class="mr-nome${eu ? " eu" : ""}" data-i="${i}" style="left:${x}px;top:${y}px"><b>${esc(n)}</b>${selos}</span>`;
+      }).join("");
+      caixa.innerHTML = html;
+    }
+
+    // Gira a mesa para o lugar i ficar na frente (embaixo), pelo caminho mais curto.
+    function girarPara(i) {
+      const base = (i / N) * Math.PI * 2 - Math.PI / 2;
+      let alvoGiro = Math.PI / 2 - base;
+      const volta = Math.PI * 2;
+      while (alvoGiro - estado.giro > Math.PI) alvoGiro -= volta;
+      while (alvoGiro - estado.giro < -Math.PI) alvoGiro += volta;
+      if (K.semMov()) { estado.giro = alvoGiro; desenharMesa(); return Promise.resolve(); }
+      return new Promise((ok) => {
+        gsap.to(estado, { giro: alvoGiro, duration: AJ.giro, ease: "power2.inOut", onUpdate: desenharMesa, onComplete: ok });
+      });
+    }
+
+    // Lugar livre mais perto de i (alternando os dois lados). -1 se a mesa estiver cheia.
+    function lugarVizinhoLivre(i) {
+      for (let d = 1; d < N; d++) {
+        for (const lado of [1, -1]) {
+          const j = (i + lado * d + N) % N;
+          if (!ocupante(j)) return j;
+        }
+      }
+      return -1;
+    }
+
+    /* ---------- 6. Telas ---------- */
+    function irPara(tela, { primeira = false } = {}) {
+      estado.tela = tela;
+      raiz.dataset.tela = tela;
+      const topo = $("[data-topo]");
+      const base = $("[data-base]");
+      const [htmlTopo, htmlBase] = conteudo(tela);
+      const trocar = () => {
+        topo.innerHTML = htmlTopo;
+        base.innerHTML = htmlBase;
+        desenharMesa();
+        const campo = base.querySelector("input");
+        if (campo && !primeira) campo.focus({ preventScroll: true });
+        $("[data-aviso]").textContent = topo.textContent.trim();
+      };
+      if (primeira || K.semMov()) { trocar(); return; }
+      gsap.to([topo, base], {
+        autoAlpha: 0, y: -8, duration: AJ.troca * 0.6, ease: "power2.in",
+        onComplete: () => {
+          trocar();
+          gsap.fromTo([topo, base], { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: AJ.troca, ease: "power3.out", stagger: 0.06 });
+          if (tela === "fim") ondaDeNomes();
+        },
+      });
+    }
+
+    function conteudo(tela) {
+      const semana = maiuscula(data.semana.split("-")[0]);
+      const pergunta = (t) => `<h2 class="mr-perg">${t}</h2>`;
+      const link = (acao, t) => `<button type="button" class="mr-link" data-acao="${acao}">${t}</button>`;
+      const botao = (acao, t, extra = "") => `<button type="button" class="mr-btn" data-acao="${acao}" ${extra}>${t}</button>`;
+
+      if (tela === "capa") return [
+        `<p class="mr-etq">${esc(DADOS.empresa)}</p><h1 class="mr-tit">${esc(DADOS.titulo)}</h1>`
+        + `<p class="mr-info">${semana.slice(0, 3)}, ${data.dia} ${data.mesCurto} · ${esc(DADOS.hora)} · ${esc(DADOS.local)}</p>`,
+        botao("escolher", "Escolher meu lugar") + link("naovou", "Não vou conseguir ir"),
+      ];
+      if (tela === "sentar") return [pergunta("Onde você quer sentar?"), `<p class="mr-dica">Toque num lugar livre</p>`];
+      if (tela === "nome") return [
+        pergunta("Como te chamamos?"),
+        `<label class="sr-only" for="mr-nome">Seu nome</label>
+         <input class="mr-campo" id="mr-nome" data-campo="nome" type="text" placeholder="Seu nome" autocomplete="given-name" maxlength="30" value="${esc(estado.nome)}">`
+        + botao("nome", "Sentar", estado.nome ? "" : "disabled"),
+      ];
+      if (tela === "acomp") return [
+        pergunta("Vai com alguém?"),
+        `<label class="sr-only" for="mr-acomp">Nome de quem vai com você</label>
+         <input class="mr-campo" id="mr-acomp" data-campo="acomp" type="text" placeholder="Nome de quem vai com você" maxlength="30">`
+        + `<button type="button" class="mr-btn mr-sec" data-acao="mais" disabled>+ Mais alguém</button>`
+        + botao("pronto", "Só eu"),
+      ];
+      if (tela === "amigo") return [
+        pergunta("Entra no amigo secreto?"),
+        `<p class="mr-info mr-info-base">Valor ${esc(DADOS.amigo.valor)} · sorteio ${esc(DADOS.amigo.sorteio)}</p>`
+        + botao("amigo-sim", "Quero entrar") + link("amigo-nao", "Dessa vez não"),
+      ];
+      if (tela === "leva") return [
+        pergunta("Quer levar algo?"),
+        `<div class="mr-objetos">${itensLivres().map(([id, nome]) =>
+          `<button type="button" class="mr-obj" data-acao="levar" data-item="${id}"><i>${ICO[id]}</i><span>${esc(nome)}</span></button>`).join("")}</div>`
+        + link("nada", "Não precisa"),
+      ];
+      if (tela === "fim") return [
+        `<p class="mr-etq">${esc(DADOS.titulo)}</p><h1 class="mr-tit">Até dia ${data.dia}!</h1>`,
+        `<ul class="mr-quando">
+           <li>${ICO.cal}${semana}, ${data.curta}</li>
+           <li>${ICO.rel}${esc(DADOS.hora)}</li>
+           <li>${ICO.pin}${esc(DADOS.local)}</li>
+         </ul>
+         <a class="mr-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(DADOS.mapa)}" target="_blank" rel="noopener">Como chegar</a>`,
+      ];
+      if (tela === "naovou") return [
+        `<h1 class="mr-tit">Que pena!</h1><p class="mr-info">Fica pra próxima.</p>`,
+        link("voltar", "Voltar, toquei sem querer"),
+      ];
+      return ["", ""];
+    }
+
+    const itensLivres = () => DADOS.itens.filter(([, , dono]) => !dono).slice(0, 3);
+    const proximaDepoisAmigo = () => (itensLivres().length ? "leva" : "fim");
+
+    /* ---------- 7. Respostas ---------- */
+    async function sentar(i) {
+      if (ocupante(i)) return;
+      estado.ocupado = true;
       estado.meu = i;
-      const c = cadeira(i);
-      virarPrato(c, "meu", "Você", "Seu lugar");
-      pop(c);
-      depois(AJ.pausa, () => irFase("gente"));
+      desenharMesa();
+      pousar($(`.mr-prato[data-i="${i}"]`));
+      await girarPara(i);
+      estado.ocupado = false;
+      irPara("nome");
     }
 
-    function virarPrato(c, tipo, etiqueta, rotuloAria) {
-      c.classList.remove("livre", "meu", "conv");
-      c.classList.add(tipo);
-      c.querySelector(".cm-etq").textContent = etiqueta;
-      c.setAttribute("aria-label", rotuloAria);
-      c.setAttribute("aria-pressed", "true");
+    function confirmarNome() {
+      if (!estado.nome) return;
+      irPara("acomp");
     }
 
-    function esvaziar(c) {
-      c.classList.remove("meu", "conv");
-      c.classList.add("livre");
-      c.querySelector(".cm-etq").textContent = "";
-      c.setAttribute("aria-label", "Cadeira vazia. Chamar convidado");
-      c.setAttribute("aria-pressed", "false");
+    function atualizarBotoesAcomp() {
+      const campo = $("[data-campo='acomp']");
+      const mais = $("[data-acao='mais']");
+      const pronto = $("[data-acao='pronto']");
+      if (!campo) return;
+      const cheio = estado.acomp.length >= DADOS.maxAcomp || lugarVizinhoLivre(estado.meu) < 0;
+      const texto = campo.value.trim();
+      mais.disabled = !texto || cheio;
+      mais.hidden = cheio && !texto;
+      campo.disabled = cheio;
+      if (cheio) campo.placeholder = "Mesa completa por aqui";
+      pronto.textContent = estado.acomp.length || texto ? "Pronto" : "Só eu";
     }
 
-    // Toque numa cadeira vazia chama um convidado; toque de novo tira.
-    function alternarConvidado(i) {
-      const k = estado.convidados.indexOf(i);
-      const c = cadeira(i);
-      if (k >= 0) {
-        estado.convidados.splice(k, 1);
-        delete estado.nomes[i];
-        esvaziar(c);
-      } else {
-        if (estado.convidados.length >= MAX_CONVIDADOS) { balancar(c); return; }
-        estado.convidados.push(i);
-        virarPrato(c, "conv", "", "Convidado");
-        pop(c);
-      }
-      etiquetarConvidados();
-      atualizarGente();
+    // Põe quem está no campo ao lado do seu lugar (se tiver alguém escrito).
+    function adicionarAcomp() {
+      const campo = $("[data-campo='acomp']");
+      const nome = campo ? campo.value.trim() : "";
+      if (!nome || estado.acomp.length >= DADOS.maxAcomp) return;
+      const j = lugarVizinhoLivre(estado.meu);
+      if (j < 0) return;
+      estado.acomp.push({ i: j, nome });
+      campo.value = "";
+      desenharMesa();
+      deslizar(estado.meu, j);
+      atualizarBotoesAcomp();
+      $("[data-aviso]").textContent = `${nome} vai sentar ao seu lado.`;
+      campo.focus({ preventScroll: true });
     }
 
-    // Cada convidado mostra o primeiro nome (ou +1, +2...).
-    function etiquetarConvidados() {
-      estado.convidados.forEach((i, k) => {
-        const nome = (estado.nomes[i] || "").split(" ")[0].slice(0, 9);
-        const c = cadeira(i);
-        c.querySelector(".cm-etq").textContent = nome || `+${k + 1}`;
-        c.setAttribute("aria-label", nome ? `Convidado ${nome}` : `Convidado ${k + 1}`);
+    function amigo(sim) {
+      estado.amigo = sim;
+      if (sim && !K.semMov()) gsap.fromTo($(".mr-presente"), { scale: 1 }, { scale: 1.25, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" });
+      depois(sim ? 380 : 0, () => irPara(proximaDepoisAmigo()));
+    }
+
+    async function levar(id, botao) {
+      estado.ocupado = true;
+      estado.leva = id;
+      botao.classList.add("on");
+      $$(".mr-obj").forEach((b) => { if (b !== botao) b.classList.add("apagado"); });
+      await voar(botao.querySelector("i"), posPrato(estado.meu), ICO[id]);
+      estado.ocupado = false;
+      irPara("fim");
+    }
+
+    /* ---------- 8. Efeitos ---------- */
+    function entrada() {
+      if (K.semMov()) return;
+      const pratos = $$(".mr-prato:not(.vazio)");
+      gsap.timeline()
+        .from($(".mr-topo"), { autoAlpha: 0, y: 14, duration: 0.6, ease: "power3.out" })
+        .from($(".mr-mesa"), { y: -60, autoAlpha: 0, duration: 1, ease: "power3.out" }, 0.1)
+        .from(pratos, { scale: 0, autoAlpha: 0, duration: 0.4, ease: "back.out(2)", stagger: 0.07 }, 0.55)
+        .from($(".mr-nomes"), { autoAlpha: 0, duration: 0.5 }, 0.9)
+        .from($(".mr-chama"), { scale: 0, autoAlpha: 0, duration: 0.6, ease: "back.out(2)" }, 0.8)
+        .from($(".mr-base"), { autoAlpha: 0, y: 14, duration: 0.5, ease: "power3.out" }, 1);
+    }
+
+    // O prato "pousa" no lugar: cai de leve e assenta.
+    function pousar(el) {
+      if (!el || K.semMov()) return;
+      gsap.fromTo(el, { scale: 1.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(2.2)" });
+    }
+
+    // Um prato sai do seu lugar e desliza até o lugar do acompanhante.
+    function deslizar(de, para) {
+      const el = $(`.mr-prato[data-i="${para}"]`);
+      if (!el || K.semMov()) return;
+      const a = $(`.mr-prato[data-i="${de}"]`);
+      const dx = a.offsetLeft - el.offsetLeft;
+      const dy = a.offsetTop - el.offsetTop;
+      gsap.fromTo(el, { x: dx, y: dy, autoAlpha: 0.4 }, { x: 0, y: 0, autoAlpha: 1, duration: 0.6, ease: "power3.out" });
+    }
+
+    // O ícone escolhido voa de onde está até o seu prato.
+    function voar(origemEl, destino, html) {
+      if (K.semMov()) return Promise.resolve();
+      const palco = $(".mr-palco");
+      const rp = palco.getBoundingClientRect();
+      const ro = origemEl.getBoundingClientRect();
+      const voo = document.createElement("i");
+      voo.className = "mr-voo";
+      voo.innerHTML = html;
+      palco.appendChild(voo);
+      const x0 = ro.left + ro.width / 2 - rp.left;
+      const y0 = ro.top + ro.height / 2 - rp.top;
+      gsap.set(voo, { x: x0, y: y0, xPercent: -50, yPercent: -50 });
+      return new Promise((ok) => {
+        gsap.timeline({ onComplete: () => { voo.remove(); ok(); } })
+          .to(voo, { x: destino.x, duration: 0.75, ease: "power1.inOut" }, 0)
+          .to(voo, { y: Math.min(y0, destino.y) - 40, duration: 0.35, ease: "power2.out" }, 0)
+          .to(voo, { y: destino.y, duration: 0.4, ease: "power2.in" }, 0.35)
+          .to(voo, { scale: 0.5, autoAlpha: 0, duration: 0.2 }, 0.7);
       });
     }
 
-    function atualizarGente() {
-      const n = estado.convidados.length;
-      $("[data-conta]").textContent = n === 0 ? "Por enquanto, só você." : n === 1 ? "Você e mais 1." : `Você e mais ${n}.`;
-      const abrir = $("[data-nomes-abrir]");
-      abrir.hidden = n === 0;
-      const caixa = $(".cm-nomes");
-      if (n === 0) mostrarNomes(false);
-      if (!caixa.hidden) construirNomes();
-    }
-
-    function abrirNomes() {
-      const caixa = $(".cm-nomes");
-      const abrindo = caixa.hidden || estado.fechandoNomes;
-      if (abrindo) { construirNomes(); mostrarNomes(true); const p = caixa.querySelector("input"); if (p) p.focus({ preventScroll: true }); }
-      else mostrarNomes(false);
-    }
-
-    // A caixa de nomes aparece/some com um fade curto (150–200ms), em vez de piscar.
-    function mostrarNomes(sim) {
-      const caixa = $(".cm-nomes");
-      if (K.semMov()) { caixa.hidden = !sim; return; }
-      gsap.killTweensOf(caixa);
-      estado.fechandoNomes = false;
-      if (sim) {
-        caixa.hidden = false;
-        gsap.fromTo(caixa, { autoAlpha: 0, y: -6 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: "power2.out", clearProps: "transform,opacity,visibility" });
-      } else if (!caixa.hidden) {
-        estado.fechandoNomes = true;
-        gsap.to(caixa, { autoAlpha: 0, duration: 0.15, ease: "power2.in", onComplete: () => {
-          estado.fechandoNomes = false;
-          caixa.hidden = true;
-          gsap.set(caixa, { clearProps: "opacity,visibility" });
-        } });
-      }
-    }
-
-    function construirNomes() {
-      const caixa = $(".cm-nomes");
-      caixa.replaceChildren(...estado.convidados.map((i, k) => {
-        const rotulo = document.createElement("label");
-        const campo = document.createElement("input");
-        campo.type = "text";
-        campo.autocomplete = "off";
-        campo.dataset.seat = String(i);
-        campo.value = estado.nomes[i] || "";
-        campo.placeholder = `Nome do convidado ${k + 1}`;
-        campo.setAttribute("aria-label", `Nome do convidado ${k + 1}`);
-        rotulo.append(campo);
-        return rotulo;
-      }));
-    }
-
-    function naoVou() {
-      if (estado.resp || estado.ocupado) return;
-      estado.resp = "nao";
-      irFase("fim");
-    }
-
-    /* ---------- 7. Amigo secreto, prato e Pix ---------- */
-    function amigo(escolha) {
-      if (estado.fase !== "amigo" || estado.amigo) return;
-      estado.amigo = escolha;
-      const presente = $(".cm-cabeceira");
-      if (escolha === "sim") {
-        voar(presente, cadeira(estado.meu), PRESENTE, () => selo(estado.meu, PRESENTE, "Amigo secreto"));
-        presente.classList.add("usado");
-      } else if (!K.semMov()) {
-        gsap.to(presente.firstElementChild, { autoAlpha: 0.25, y: -6, duration: 0.3, ease: "power2.out" });
-      }
-      depois(escolha === "sim" ? 1100 : 600, () => irFase("leva"));
-    }
-
-    function levar(i) {
-      if (estado.fase !== "leva" || estado.leva !== null) return;
-      if (DADOS.itens[i][1] !== null) return;   // outra pessoa já reservou
-      estado.leva = i;
-      $$(".cm-item").forEach((b) => { b.disabled = true; });
-      const botao = $(`.cm-item[data-item="${i}"]`);
-      botao.classList.remove("livre");
-      botao.classList.add("meu");
-      botao.setAttribute("aria-label", `${DADOS.itens[i][0]}: você leva`);
-      voar(botao.querySelector(".cm-icone"), cadeira(estado.meu), ICONES[DADOS.itens[i][0]], () => selo(estado.meu, ICONES[DADOS.itens[i][0]], DADOS.itens[i][0]));
-      depois(1200, () => irFase("pix"));
-    }
-
-    function nada() {
-      if (estado.fase !== "leva") return;
-      estado.leva = null;
-      irFase("pix");
-    }
-
-    async function pix(escolha) {
-      if (estado.fase !== "pix" || estado.pix) return;
-      if (escolha === "copiar") {
-        estado.pix = "copiado";
-        await K.copiar(DADOS.pix);
-        if (!raiz) return; // fechou enquanto copiava
-        moeda();
-        depois(1000, () => irFase("fim"));
-      } else {
-        estado.pix = "depois";
-        irFase("fim");
-      }
-    }
-
-    /* ---------- 8. Fim e efeitos ---------- */
-    // A mesa encolhe (o CSS cuida) e o resumo aparece com o painel.
-    function fim() {
-      const nao = estado.resp === "nao";
-      $("[data-ok-titulo]").textContent = nao ? "Obrigado por avisar." : "Sua mesa está pronta.";
-      const li = (k, v) => `<li><span>${k}</span><b>${v}</b></li>`;
-      const nomes = estado.convidados.map((i, k) => estado.nomes[i] || `+${k + 1}`).join(", ");
-      $("[data-resumo]").innerHTML = nao
-        ? li("Presença", "Aviso recebido")
-        : [
-            li("Presença", "Confirmada"),
-            li("Convidados", estado.convidados.length ? `${estado.convidados.length} (${nomes})` : "Só você"),
-            li("Amigo secreto", estado.amigo === "sim" ? "Participa" : "Não participa"),
-            li("Você leva", estado.leva !== null ? DADOS.itens[estado.leva][0] : "Nada"),
-            li("Vaquinha", estado.pix === "copiado" ? "Pix copiado" : "Paga depois"),
-            li("Traje", DADOS.traje),
-          ].join("");
-      K.contar($("[data-n-conf]"), PAINEL.confirmados, PAINEL.confirmados + (nao ? 0 : 1), { atraso: 0.6 });
-      K.contar($("[data-n-pess]"), PAINEL.pessoas, PAINEL.pessoas + (nao ? 0 : 1 + estado.convidados.length), { atraso: 0.6 });
-      if (!nao) depois(500, () => { ondaDePratos(); chuvaDourada(); });
-    }
-
-    // Um selo (presente, prato) fica pendurado no seu prato.
-    function selo(i, icone, nome) {
-      const caixa = cadeira(i).querySelector(".cm-selos");
-      const s = document.createElement("i");
-      s.className = "cm-selo";
-      s.title = nome;
-      s.innerHTML = icone;
-      caixa.append(s);
-      if (!K.semMov()) gsap.from(s, { scale: 0.6, autoAlpha: 0, duration: 0.3, ease: "power3.out" });
-    }
-
-    // Um ícone sai de um lugar e voa até outro.
-    function voar(origem, destino, html, quando) {
-      if (K.semMov() || !raiz || !origem || !destino) { quando(); return; }
-      const fx = $(".cm-fx");
-      const r = raiz.getBoundingClientRect();
-      const o = origem.getBoundingClientRect();
-      const d = destino.getBoundingClientRect();
-      const el = document.createElement("i");
-      el.className = "cm-voa";
-      el.innerHTML = html;
-      fx.append(el);
-      gsap.set(el, { x: o.left - r.left + o.width / 2, y: o.top - r.top + o.height / 2, xPercent: -50, yPercent: -50 });
-      gsap.to(el, {
-        x: d.left - r.left + d.width * 0.5, y: d.top - r.top + d.height * 0.3, scale: 0.55, duration: AJ.voo, ease: "power2.inOut",
-        onComplete: () => { el.remove(); if (raiz) quando(); },
-      });
-    }
-
-    function pop(el) {
+    // No final, os nomes aparecem em onda e a mesa respira.
+    function ondaDeNomes() {
       if (K.semMov()) return;
-      gsap.fromTo(el, { scale: 0.88 }, { scale: 1, duration: 0.25, ease: "power3.out", overwrite: "auto" });
+      gsap.from($$(".mr-nome"), { autoAlpha: 0, y: 6, duration: 0.45, ease: "power2.out", stagger: 0.06 });
+      gsap.from($(".mr-selos i"), { scale: 0, duration: 0.5, ease: "back.out(2.5)", stagger: 0.12, delay: 0.6 });
     }
 
-    // "Não dá": um tremidinho curto de lado a lado (sem mola).
-    function balancar(el) {
-      if (K.semMov()) return;
-      gsap.killTweensOf(el, "x");
-      gsap.timeline()
-        .fromTo(el, { x: 0 }, { x: -5, duration: 0.06, ease: "power2.out" })
-        .to(el, { x: 4, duration: 0.08, ease: "power2.inOut" })
-        .to(el, { x: 0, duration: 0.1, ease: "power2.out" });
-    }
-
-    // A moeda cai no cofrinho e ele pula.
-    function moeda() {
-      if (K.semMov()) return;
-      const cofre = $(".cm-cofre");
-      const m = cofre.querySelector(".cm-moeda");
-      gsap.timeline()
-        .fromTo(m, { y: -26, autoAlpha: 1, scale: 1 }, { y: 4, autoAlpha: 0, duration: 0.55, ease: "power2.in" })
-        .fromTo(cofre, { scale: 1 }, { scale: 1.12, duration: 0.2, yoyo: true, repeat: 1, ease: "power2.out" }, 0.5);
-    }
-
-    // No fim, os pratos dão uma "ola" de leve.
-    function ondaDePratos() {
-      if (K.semMov() || !raiz) return;
-      gsap.fromTo($$(".cm-lugar:not(.livre)"), { scale: 1 }, { scale: 1.1, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out", stagger: 0.07, clearProps: "transform" });
-    }
-
-    // Confete dourado caindo.
-    function chuvaDourada() {
-      if (K.semMov() || !raiz) return;
-      const fx = $(".cm-fx");
-      const w = raiz.clientWidth, h = raiz.clientHeight;
-      for (let k = 0; k < AJ.confete; k++) {
-        const p = document.createElement("i");
-        p.className = k % 3 === 0 ? "cm-papel bola" : "cm-papel";
-        p.style.background = CORES_CONFETE[k % CORES_CONFETE.length];
-        fx.append(p);
-        const atraso = gsap.utils.random(0, 0.8);
-        const dur = gsap.utils.random(1.8, 3);
-        gsap.set(p, { x: gsap.utils.random(0, w), y: -20, rotation: gsap.utils.random(0, 360) });
-        gsap.to(p, { y: h + 30, rotation: `+=${gsap.utils.random(-600, 600)}`, duration: dur, delay: atraso, ease: "none", force3D: true, onComplete: () => p.remove() });
-        gsap.to(p, { x: `+=${gsap.utils.random(-28, 28)}`, duration: gsap.utils.random(0.35, 0.7), delay: atraso, ease: "sine.inOut", yoyo: true, repeat: Math.ceil(dur / 0.5) });
-      }
-    }
+    // Começa depois de tudo definido (as funções de seta acima não existem antes desta linha).
+    iniciar();
+    return { destruir: parar };
   }
 
   window.Modelos.confra = { nome: "Confra", montar };
