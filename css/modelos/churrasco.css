@@ -14,8 +14,11 @@
   -webkit-tap-highlight-color:transparent;
 }
 .ch button,.ch input{font-family:inherit}
-.ch h1,.ch h2,.ch p,.ch ul,.ch dl{margin:0}
-.ch ul{padding:0;list-style:none}
+/* Zera margens com peso zero (:where): o espaçamento de cada peça (.ch-nomes, .ch-ajuda...) vale. */
+:where(.ch) :where(h1,h2,p,ul,dl){margin:0}
+:where(.ch) :where(ul){padding:0;list-style:none}
+/* Abertura: sem a marca no topo (só nas outras telas). */
+.ch[data-cena="abertura"] .ch-marca{visibility:hidden}
 .ch :focus-visible{outline:.8cqw solid var(--chama);outline-offset:.6cqw}
 .ch .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 

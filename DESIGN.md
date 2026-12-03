@@ -83,8 +83,11 @@ Página própria em `/churrasco/` (mesmo site e mesmo Netlify), com o modelo `js
   Não voltar a esses formatos.
 - Esta foi feita **vendo a tela** (Playwright liberado só para o churrasco, a pedido do dono): conferir 360×640,
   390×844 e computador.
-- Os dados passam por uma **fonte** (`criarFonteLocal` no começo do arquivo). Hoje é local e de mentira; o
-  Supabase entra trocando só essa fonte (contrato no código: listar, confirmar, atualizar, remover, assinar).
+- Os dados passam por uma **fonte** (contrato no código: listar, confirmar, atualizar, remover, assinar).
+  Na página `/churrasco/` é o **Supabase** (projeto "Convite Aniversário", tabelas `churrasco_confirmacoes`
+  e `churrasco_privado`, gravação só pelas funções `churrasco_*`). Com `?demo` ou no carrossel, a fonte local de mentira.
+- **Sem duplicidade:** o aparelho guarda a própria confirmação (localStorage). Quem volta vê "Você já confirmou"
+  e segue de onde parou; "Não vou mais conseguir" cancela de verdade; "Refazer" troca bebida e Pix na mesma confirmação.
 - Chegada em tempo real = evento `assinar`; a tela ignora eventos do próprio aparelho (`quem`).
 - O fogo repete sem parar de propósito (é a cena, não um indicador): só transform e opacity, pausa quando sai
   da tela, desliga no movimento reduzido e para ao fechar.

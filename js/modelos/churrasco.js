@@ -38,13 +38,13 @@
     pix: "44999071031",                       // o que é copiado (só números)
     pixLegivel: "(44) 99907-1031",            // o que aparece escrito
     pixTipo: "celular",
-    bebidas: ["Refrigerante", "Suco", "Água", "Outra"],
+    bebidas: ["Refrigerante", "Suco"],
     // Pessoas de mentira, só para a lista do final não nascer vazia no teste. Com o banco, isto some.
     exemplo: [
       { nome: "Ana", bebida: "Suco" },
       { nome: "Davi", bebida: "Refrigerante" },
       { nome: "Bia", bebida: null },
-      { nome: "Léo", bebida: "Água" },
+      { nome: "Léo", bebida: "Suco" },
     ],
     // Nomes que "chegam" no modo ?demo
     chegando: ["Caio", "Duda", "Gabi", "Nando", "Lara", "Téo", "Mari", "Rafa", "Pri", "Joel"],
@@ -95,6 +95,66 @@
         if (p) emitir("saiu", p, quem);
       },
       assinar: (fn) => { ouvintes.add(fn); return () => ouvintes.delete(fn); },
+    };
+  }
+
+  // Fonte de verdade: Supabase (projeto "Convite Aniversário", tabela churrasco_confirmacoes).
+  // A chave abaixo é a PÚBLICA (pode ficar no site). A tabela só deixa ler; gravar é pelas funções
+  // churrasco_confirmar / churrasco_atualizar / churrasco_remover, e só quem tem a "chave" da própria
+  // confirmação consegue mexer nela.
+  const SUPABASE = {
+    url: "https://jucknpepmuxieldppuwl.supabase.co",
+    chave: "sb_publishable_av1Qb8FvZXPiqGojYmtroA_JFXzYtjG",
+  };
+  function criarFonteSupabase() {
+    const sb = window.supabase.createClient(SUPABASE.url, SUPABASE.chave);
+    // id → chave das confirmações feitas neste aparelho. Fica guardado no aparelho para a pessoa
+    // conseguir mexer na própria confirmação depois de fechar e abrir o convite de novo.
+    const GUARDA_CHAVES = "churrasco:chaves";
+    const minhas = new Map(Object.entries((() => { try { return JSON.parse(localStorage.getItem(GUARDA_CHAVES)) || {}; } catch { return {}; } })()));
+    const guardar = () => { try { localStorage.setItem(GUARDA_CHAVES, JSON.stringify(Object.fromEntries(minhas))); } catch {} };
+    const pago = new Map();     // id → pago (só se sabe das minhas; a lista pública não mostra)
+    const pessoa = (r) => ({ id: r.id, nome: r.nome, bebida: r.bebida ?? null, pago: pago.get(r.id) ?? false });
+    const uma = ({ data, error }) => { if (error) throw error; return Array.isArray(data) ? data[0] : data; };
+    return {
+      real: true,
+      listar: async () => {
+        const { data, error } = await sb.from("churrasco_confirmacoes").select("id, nome, bebida").order("created_at");
+        if (error) throw error;
+        return data.map(pessoa);
+      },
+      confirmar: async ({ nome }) => {
+        const r = uma(await sb.rpc("churrasco_confirmar", { p_nome: nome }));
+        minhas.set(r.id, r.chave);
+        guardar();
+        pago.set(r.id, r.pago);
+        return pessoa(r);
+      },
+      atualizar: async (id, campos) => {
+        const r = uma(await sb.rpc("churrasco_atualizar", {
+          p_id: id, p_chave: minhas.get(id), p_bebida: campos.bebida ?? null, p_pago: campos.pago ?? null,
+        }));
+        pago.set(r.id, r.pago);
+        return pessoa(r);
+      },
+      remover: async (id) => {
+        const { error } = await sb.rpc("churrasco_remover", { p_id: id, p_chave: minhas.get(id) });
+        if (error) throw error;
+        minhas.delete(id);
+        guardar();
+      },
+      // Tempo real. Eventos das minhas confirmações saem com quem = "eu" (a tela ignora o próprio gesto).
+      assinar: (fn) => {
+        const tipos = { INSERT: "entrou", UPDATE: "mudou", DELETE: "saiu" };
+        const canal = sb.channel("churrasco")
+          .on("postgres_changes", { event: "*", schema: "public", table: "churrasco_confirmacoes" }, (m) => {
+            const r = m.eventType === "DELETE" ? m.old : m.new;
+            if (!r || !r.id) return;
+            fn({ tipo: tipos[m.eventType], pessoa: pessoa(r), quem: minhas.has(r.id) ? "eu" : "outro" });
+          })
+          .subscribe();
+        return () => sb.removeChannel(canal);
+      },
     };
   }
 
@@ -213,7 +273,7 @@
     <p class="ch-quando">${info.semana}, ${info.curta} · ${esc(DADOS.hora)}<br><span>${esc(DADOS.local)}</span></p>
     <div class="ch-grelha" data-fogo="grelha" aria-hidden="true">${desenhoChurrasqueira()}</div>
     <div class="ch-pergunta-bloco">
-      <p class="ch-pergunta">Confirma aqui se você consegue vir.</p>
+      <p class="ch-pergunta" hidden></p>
       <div class="ch-acoes">
         <button type="button" class="ch-btn" data-vou>Eu vou</button>
         <button type="button" class="ch-link" data-nao>Não vou conseguir</button>
@@ -224,7 +284,6 @@
   <section class="ch-cena" data-cena-id="nome" hidden>
     <div class="ch-espeto-grande" aria-hidden="true">${espetoGrande()}</div>
     <h2 class="ch-h2">Como você se chama?</h2>
-    <p class="ch-ajuda">Só o primeiro nome já basta.</p>
     <form class="ch-entrar" data-form>
       <label class="ch-campo"><span class="sr-only">Seu nome</span>
         <input type="text" data-nome maxlength="14" autocomplete="given-name" placeholder="Seu nome">
@@ -240,12 +299,10 @@
   </section>
 
   <section class="ch-cena" data-cena-id="pix" hidden>
-    <p class="ch-valor">${esc(DADOS.valor)}</p>
-    <h2 class="ch-h2">Pix do churrasco</h2>
+    <h2 class="ch-valor">${esc(DADOS.valor)}</h2>
     <p class="ch-ajuda">Chave Pix (${esc(DADOS.pixTipo)}): <b>${esc(DADOS.pixLegivel)}</b></p>
     <div class="ch-acoes">
       <button type="button" class="ch-btn" data-pix="copiar">Copiar chave Pix</button>
-      <button type="button" class="ch-link" data-pix="depois">Pago depois</button>
     </div>
   </section>
 
@@ -280,9 +337,20 @@
     const demo = new URLSearchParams(location.search).has("demo");
     const aviso = (t) => { const a = raiz && $("[data-aviso]"); if (a) a.textContent = t; };
 
+    // O aparelho lembra a própria confirmação (só com o banco de verdade): quem volta não confirma de novo.
+    const GUARDA = "churrasco:eu";
+    const lerEu = () => { try { return JSON.parse(localStorage.getItem(GUARDA)); } catch { return null; } };
+    const esquecerEu = () => { try { localStorage.removeItem(GUARDA); } catch {} };
+    const salvarEu = () => {
+      if (!fonte.real || !estado.meuId) return;
+      const eu = { id: estado.meuId, nome: estado.nome, bebida: estado.bebida, pix: estado.pix };
+      try { localStorage.setItem(GUARDA, JSON.stringify(eu)); } catch {}
+    };
+
     function iniciar() {
       estado = { cena: "abertura", resp: null, nome: "", meuId: null, bebida: null, pix: null, pessoas: [], ocupado: false };
-      fonte = criarFonteLocal();
+      // ?demo (ou sem a biblioteca do Supabase, como no carrossel) = dados de mentira; senão, o banco.
+      fonte = !demo && window.supabase ? criarFonteSupabase() : criarFonteLocal();
       alvo.innerHTML = marcacao(infoData());
       raiz = alvo.querySelector(".ch");
       raiz.addEventListener("click", aoClicar);
@@ -290,9 +358,10 @@
       raiz.addEventListener("submit", aoEnviar);
       if (window.gsap) limpezas.push(K.toqueMola(raiz, ".ch-btn, .ch-link, .ch-opc, .ch-ir"));
       limpezas.push(fonte.assinar(aoMudar));
-      fonte.listar().then((lista) => {
+      fonte.listar().catch(() => null).then((lista) => {
         if (!raiz) return;
-        estado.pessoas = lista;
+        estado.pessoas = lista || [];
+        if (fonte.real && lista) retomar(lista);   // sem a lista (falhou a internet) não dá para conferir: não esquece nada
         entrada();
         if (demo) agendarChegada(2400);
       });
@@ -320,7 +389,36 @@
       else if (b.matches("[data-nao]")) naoVou();
       else if (b.matches("[data-bebida]")) escolherBebida(b.dataset.bebida);
       else if (b.matches("[data-pix]")) pix(b.dataset.pix);
-      else if (b.matches("[data-reiniciar]")) { parar(); iniciar(); }
+      else if (b.matches("[data-reiniciar]")) refazer();
+    }
+
+    // Quem já confirmou neste aparelho: a abertura avisa e o "Eu vou" leva para onde a pessoa parou.
+    function retomar(lista) {
+      const eu = lerEu();
+      if (!eu || !eu.id) return;
+      const noBanco = lista.find((p) => p.id === eu.id);
+      if (!noBanco) { esquecerEu(); return; }   // foi apagada no banco: começa do zero
+      estado.voltou = true;
+      estado.meuId = eu.id;
+      estado.nome = noBanco.nome;
+      estado.bebida = noBanco.bebida || null;
+      estado.pix = eu.pix || null;
+      // A pergunta fica escondida para quem chega pela primeira vez; só aparece para avisar quem volta.
+      $(".ch-pergunta").textContent = `Você já confirmou, ${primeiroNome(noBanco.nome)}.`;
+      $(".ch-pergunta").hidden = false;
+      $("[data-vou]").textContent = "Ver minha confirmação";
+      $("[data-nao]").textContent = "Não vou mais conseguir";
+    }
+
+    // Refazer: quem confirmou troca bebida e Pix na MESMA confirmação; quem disse que não vai recomeça.
+    function refazer() {
+      if (!estado.meuId || estado.resp !== "sim") { parar(); iniciar(); return; }
+      estado.bebida = null;
+      estado.pix = null;
+      $$("[data-bebida]").forEach((x) => x.classList.remove("escolhida"));
+      $('[data-pix="copiar"]').textContent = "Copiar chave Pix";
+      salvarEu();
+      irCena("bebida");
     }
 
     function aoDigitar(e) {
@@ -395,8 +493,9 @@
 
     // Alguém (de outro aparelho, ou o modo ?demo) entrou, mudou ou saiu.
     function aoMudar({ tipo, pessoa, quem: autor }) {
-      if (!raiz || autor === quem) return;
+      if (!raiz || autor === quem || autor === "eu") return;
       if (tipo === "entrou") {
+        if (estado.pessoas.some((x) => x.id === pessoa.id)) return;   // já estava (chegou duas vezes)
         estado.pessoas.push(pessoa);
         entrouNaLista(pessoa, true);
         aviso(`${pessoa.nome} confirmou presença`);
@@ -437,13 +536,27 @@
     function vou() {
       if (estado.cena !== "abertura" || estado.resp) return;
       estado.resp = "sim";
-      irCena("nome");
+      if (estado.voltou) irCena(!estado.bebida ? "bebida" : !estado.pix ? "pix" : "fim");
+      else irCena("nome");
     }
 
     function naoVou() {
       if (estado.cena !== "abertura" || estado.resp) return;
       estado.resp = "nao";
-      irCena("fim");
+      if (!estado.voltou) { irCena("fim"); return; }
+      // Já tinha confirmado: cancela de verdade (o nome sai da lista de todo mundo).
+      fonte.remover(estado.meuId, quem).then(() => {
+        if (!raiz) return;
+        esquecerEu();
+        estado.pessoas = estado.pessoas.filter((p) => p.id !== estado.meuId);
+        estado.meuId = null;
+        estado.voltou = false;
+        irCena("fim");
+      }).catch(() => {
+        if (!raiz) return;
+        estado.resp = null;
+        aviso("Não deu para cancelar agora. Tente de novo.");
+      });
     }
 
     function entrar() {
@@ -458,7 +571,9 @@
         if (!raiz) return;
         estado.ocupado = false;
         estado.meuId = p.id;
-        estado.pessoas.push(p);
+        // O aviso em tempo real pode chegar antes desta resposta: troca em vez de repetir o nome.
+        estado.pessoas = estado.pessoas.filter((x) => x.id !== p.id).concat(p);
+        salvarEu();
         depois(AJ.pausa, () => irCena("bebida"));
       }).catch(() => {
         if (!raiz) return;
@@ -475,6 +590,7 @@
       if (eu) eu.bebida = b;
       $$("[data-bebida]").forEach((x) => x.classList.toggle("escolhida", x.dataset.bebida === b));
       fonte.atualizar(estado.meuId, { bebida: b }, quem).catch(() => {});
+      salvarEu();
       depois(AJ.pausa, () => irCena("pix"));
     }
 
@@ -486,9 +602,11 @@
         if (!raiz) return;   // fechou enquanto copiava
         $('[data-pix="copiar"]').textContent = ok ? "Chave copiada" : "Copie a chave acima";
         fonte.atualizar(estado.meuId, { pago: true }, quem).catch(() => {});
+        salvarEu();
         depois(900, () => irCena("fim"));
       } else {
         estado.pix = "depois";
+        salvarEu();
         irCena("fim");
       }
     }
@@ -523,7 +641,6 @@
       fundoVoando();
       if (K.semMov()) return;
       gsap.timeline({ delay: 0.05 })
-        .from($(".ch-marca"), { autoAlpha: 0, y: -8, duration: 0.5, clearProps: "transform,opacity,visibility" }, 0)
         .from($(".ch-falta"), { autoAlpha: 0, y: -8, duration: 0.5, clearProps: "transform,opacity,visibility" }, 0.08)
         .from($(".ch-t1"), { y: 34, autoAlpha: 0, filter: "blur(8px)", duration: 0.8, ease: "power3.out", clearProps: "transform,opacity,visibility,filter" }, 0.1)
         .from($(".ch-t2"), { y: 18, autoAlpha: 0, duration: 0.6, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 0.35)
