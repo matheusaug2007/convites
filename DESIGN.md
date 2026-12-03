@@ -89,6 +89,11 @@ Página própria em `/churrasco/` (mesmo site e mesmo Netlify), com o modelo `js
 - **Sem duplicidade:** o aparelho guarda a própria confirmação (localStorage). Quem volta vê "Você já confirmou"
   e segue de onde parou; "Não vou mais conseguir" cancela de verdade; "Refazer" troca bebida e Pix na mesma confirmação.
 - Chegada em tempo real = evento `assinar`; a tela ignora eventos do próprio aparelho (`quem`).
+- **Painel** em `/churrasco/painel/`: login por e-mail e senha do Supabase (o mesmo do aniversário; login Google
+  NÃO, porque as regras do aniversário tratam qualquer logado como admin). Só e-mails em `churrasco_admins` veem
+  pagamentos (`churrasco_privado.pago`), o histórico `churrasco_cancelamentos` (preenchido por gatilho a cada
+  saída) e editam `churrasco_config` (data, hora, local, valor, Pix, bebidas). O convite lê essa config antes de
+  desenhar; sem ela, usa `DADOS`. Pagamento é marcado só no painel: copiar a chave Pix não marca nada.
 - O fogo repete sem parar de propósito (é a cena, não um indicador): só transform e opacity, pausa quando sai
   da tela, desliga no movimento reduzido e para ao fechar.
 

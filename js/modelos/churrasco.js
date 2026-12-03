@@ -118,6 +118,13 @@
     const uma = ({ data, error }) => { if (error) throw error; return Array.isArray(data) ? data[0] : data; };
     return {
       real: true,
+      // Valor, Pix, bebidas, data, hora e local editados no painel (/churrasco/painel/).
+      config: async () => {
+        const { data, error } = await sb.from("churrasco_config")
+          .select("data, hora, local, valor, pix, pix_legivel, pix_tipo, bebidas").eq("id", 1).maybeSingle();
+        if (error) throw error;
+        return data;
+      },
       listar: async () => {
         const { data, error } = await sb.from("churrasco_confirmacoes").select("id, nome, bebida").order("created_at");
         if (error) throw error;
@@ -156,6 +163,20 @@
         return () => sb.removeChannel(canal);
       },
     };
+  }
+
+  // Troca o conteúdo fixo (DADOS) pelo que está salvo no painel. Sem config (offline, ?demo), fica o fixo.
+  function aplicarConfig(c) {
+    if (!c) return;
+    const [ano, mes, dia] = String(c.data || "").split("-").map(Number);
+    if (ano && mes && dia) DADOS.data = { ano, mes, dia };
+    if (c.hora) DADOS.hora = c.hora;
+    if (c.local) DADOS.local = c.local;
+    if (c.valor) DADOS.valor = c.valor;
+    if (c.pix) DADOS.pix = String(c.pix).trim();
+    if (c.pix_legivel) DADOS.pixLegivel = c.pix_legivel;
+    if (c.pix_tipo) DADOS.pixTipo = c.pix_tipo;
+    if (Array.isArray(c.bebidas) && c.bebidas.length) DADOS.bebidas = c.bebidas;
   }
 
   /* ---------- 3. Desenhos ---------- */
@@ -253,7 +274,7 @@
   function marcacao(info) {
     const falta = info.dias > 1 ? `faltam <b data-dias>${info.dias}</b> dias`
       : info.dias === 1 ? "é <b>amanhã</b>" : info.dias === 0 ? "é <b>hoje</b>" : "já <b>foi</b>";
-    const opcoes = DADOS.bebidas.map((b) => `<button type="button" class="ch-opc" data-bebida="${esc(b)}"><span class="ch-opc-ico">${ICONES[b] || ""}</span><span>${esc(b)}</span></button>`).join("");
+    const opcoes = DADOS.bebidas.map((b) => `<button type="button" class="ch-opc" data-bebida="${esc(b)}"><span class="ch-opc-ico">${ICONES[b] || ICONES["Outra"]}</span><span>${esc(b)}</span></button>`).join("");
     const pontos = CENAS.slice(1).map(() => "<i></i>").join("");
 
     return `
@@ -329,6 +350,7 @@
     let base = null;
     let limpezas = [];
     let timers = [];
+    let geracao = 0;
     const quem = "tela-" + Math.random().toString(36).slice(2);
     const $ = (s) => raiz.querySelector(s);
     const $$ = (s) => [...raiz.querySelectorAll(s)];
@@ -351,15 +373,19 @@
       estado = { cena: "abertura", resp: null, nome: "", meuId: null, bebida: null, pix: null, pessoas: [], ocupado: false };
       // ?demo (ou sem a biblioteca do Supabase, como no carrossel) = dados de mentira; senão, o banco.
       fonte = !demo && window.supabase ? criarFonteSupabase() : criarFonteLocal();
-      alvo.innerHTML = marcacao(infoData());
-      raiz = alvo.querySelector(".ch");
-      raiz.addEventListener("click", aoClicar);
-      raiz.addEventListener("input", aoDigitar);
-      raiz.addEventListener("submit", aoEnviar);
-      if (window.gsap) limpezas.push(K.toqueMola(raiz, ".ch-btn, .ch-link, .ch-opc, .ch-ir"));
-      limpezas.push(fonte.assinar(aoMudar));
-      fonte.listar().catch(() => null).then((lista) => {
-        if (!raiz) return;
+      // Busca a config e a lista juntas e só então desenha (as bebidas e o valor entram na marcação).
+      const vez = ++geracao;
+      const cfg = fonte.config ? fonte.config().catch(() => null) : Promise.resolve(null);
+      Promise.all([cfg, fonte.listar().catch(() => null)]).then(([c, lista]) => {
+        if (vez !== geracao) return;   // fechou (ou recomeçou) enquanto buscava
+        aplicarConfig(c);
+        alvo.innerHTML = marcacao(infoData());
+        raiz = alvo.querySelector(".ch");
+        raiz.addEventListener("click", aoClicar);
+        raiz.addEventListener("input", aoDigitar);
+        raiz.addEventListener("submit", aoEnviar);
+        if (window.gsap) limpezas.push(K.toqueMola(raiz, ".ch-btn, .ch-link, .ch-opc, .ch-ir"));
+        limpezas.push(fonte.assinar(aoMudar));
         estado.pessoas = lista || [];
         if (fonte.real && lista) retomar(lista);   // sem a lista (falhou a internet) não dá para conferir: não esquece nada
         entrada();
@@ -368,6 +394,7 @@
     }
 
     function parar() {
+      geracao++;
       timers.forEach(clearTimeout);
       timers = [];
       fogos.forEach((f) => f.parar());
@@ -601,7 +628,7 @@
         const ok = await K.copiar(DADOS.pix);
         if (!raiz) return;   // fechou enquanto copiava
         $('[data-pix="copiar"]').textContent = ok ? "Chave copiada" : "Copie a chave acima";
-        fonte.atualizar(estado.meuId, { pago: true }, quem).catch(() => {});
+        // Copiar a chave não é pagar: quem marca o pagamento é o admin, no painel.
         salvarEu();
         depois(900, () => irCena("fim"));
       } else {

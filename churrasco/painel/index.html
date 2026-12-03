@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel · Churrasco da célula</title>
+  <meta name="theme-color" content="#16100d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316100d'/%3E%3Ccircle cx='16' cy='18' r='8' fill='%23e8590c'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap">
+  <style>
+    /* Painel do churrasco: só o admin entra (login do Supabase); os dados são protegidos no banco. */
+    :root{
+      --fundo:#16100d;--card:#221813;--linha:rgba(246,234,219,.14);--creme:#f6eadb;--suave:#b3a392;
+      --brasa:#ff6a1a;--chama:#ffb02e;--ok:#7da24f;
+      --disp:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+      --corpo:"Barlow",system-ui,sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--fundo);color:var(--creme);font:16px/1.4 var(--corpo)}
+    button,input,select,textarea{font:inherit;color:inherit}
+    [hidden]{display:none!important}
+    .pagina{max-width:720px;margin:0 auto;padding:24px 18px 64px}
+    h1{margin:0;font:800 40px/1 var(--disp);text-transform:uppercase}
+    h1 span{color:var(--brasa)}
+    h2{margin:0 0 12px;font:700 26px/1 var(--disp);text-transform:uppercase;letter-spacing:.01em}
+    .topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+    .suave{color:var(--suave)}
+    .aviso{min-height:1.4em;margin:10px 0 0;color:var(--chama);font-weight:500}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:99px;
+      background:var(--brasa);color:#1a0f0a;font-weight:700;cursor:pointer}
+    .btn:disabled{opacity:.5;cursor:default}
+    .btn-sec{min-height:40px;padding:0 16px;border:1px solid var(--linha);background:transparent;color:var(--creme);font-weight:600}
+    .btn-perigo{min-height:36px;padding:0 12px;border:1px solid rgba(255,106,26,.4);background:transparent;color:var(--brasa);font-size:14px;font-weight:600}
+    :focus-visible{outline:3px solid var(--chama);outline-offset:2px}
+
+    .cartao{margin-top:16px;padding:18px;border:1px solid var(--linha);border-radius:20px;background:var(--card)}
+    label{display:block;margin:0 0 6px;font-size:14px;font-weight:600;color:var(--suave)}
+    input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{
+      width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--linha);border-radius:12px;background:var(--fundo);outline:0}
+    input:focus,select:focus,textarea:focus{border-color:var(--brasa)}
+    textarea{min-height:96px;resize:vertical}
+    .campo{margin-bottom:14px}
+    .grade{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+    @media (max-width:520px){.grade{grid-template-columns:1fr}}
+
+    .numeros{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    @media (max-width:560px){.numeros{grid-template-columns:repeat(2,1fr)}}
+    .numero{padding:14px;border:1px solid var(--linha);border-radius:16px;background:var(--card)}
+    .numero b{display:block;font:800 34px/1 var(--disp);color:var(--chama)}
+    .numero span{font-size:13px;color:var(--suave)}
+
+    .abas{display:flex;gap:8px;margin:26px 0 4px;flex-wrap:wrap}
+    .aba{min-height:40px;padding:0 16px;border:1px solid var(--linha);border-radius:99px;background:transparent;cursor:pointer;font-weight:600}
+    .aba[aria-selected=true]{border-color:var(--brasa);background:rgba(255,106,26,.18);color:var(--chama)}
+
+    .lista{list-style:none;margin:0;padding:0}
+    .pessoa{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--linha)}
+    .pessoa:first-child{border-top:0}
+    .pessoa .nome{font:700 22px/1.1 var(--disp);text-transform:uppercase;overflow-wrap:anywhere}
+    .pessoa .info{font-size:13px;color:var(--suave)}
+    .pessoa select{min-height:36px;width:auto;padding:4px 10px;font-size:14px;margin-top:4px}
+    .pago{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600}
+    .pago input{width:26px;height:26px;accent-color:var(--ok);cursor:pointer}
+    .vazio{padding:12px 0;color:var(--suave)}
+    .pessoa.saiu{grid-template-columns:1fr auto}
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<main class="pagina">
+
+  <!-- Entrar -->
+  <section id="tela-login" hidden>
+    <h1>Churrasco <span>· painel</span></h1>
+    <p class="suave">Entre com o mesmo e-mail e senha do painel do aniversário.</p>
+    <form id="form-login" class="cartao" autocomplete="on">
+      <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div>
+      <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Entrar</button>
+      <p class="aviso" id="aviso-login" role="status"></p>
+    </form>
+  </section>
+
+  <!-- Painel -->
+  <section id="tela-painel" hidden>
+    <div class="topo">
+      <h1>Churrasco <span>· painel</span></h1>
+      <button class="btn btn-sec" id="sair" type="button">Sair</button>
+    </div>
+
+    <div class="numeros">
+      <div class="numero"><b id="n-vao">0</b><span>vão</span></div>
+      <div class="numero"><b id="n-pagos">0</b><span>pagaram</span></div>
+      <div class="numero"><b id="n-total">R$ 0</b><span>recebido</span></div>
+      <div class="numero"><b id="n-nao">0</b><span>não vão</span></div>
+    </div>
+
+    <div class="abas" role="tablist">
+      <button class="aba" role="tab" aria-selected="true" data-aba="vao">Quem vai</button>
+      <button class="aba" role="tab" aria-selected="false" data-aba="nao">Não vão</button>
+      <button class="aba" role="tab" aria-selected="false" data-aba="config">Configurações</button>
+    </div>
+    <p class="aviso" id="aviso" role="status"></p>
+
+    <div class="cartao" data-painel="vao"><ul class="lista" id="lista-vao"></ul></div>
+    <div class="cartao" data-painel="nao" hidden>
+      <p class="suave" style="margin-top:0">Quem confirmou e depois cancelou (ou foi removido por você).</p>
+      <ul class="lista" id="lista-nao"></ul>
+    </div>
+
+    <form class="cartao" data-painel="config" id="form-config" hidden>
+      <div class="grade">
+        <div class="campo"><label for="c-data">Data</label><input id="c-data" type="date" required></div>
+        <div class="campo"><label for="c-hora">Hora</label><input id="c-hora" type="text" maxlength="20" required placeholder="12h00"></div>
+      </div>
+      <div class="campo"><label for="c-local">Local</label><input id="c-local" type="text" maxlength="120" required></div>
+      <div class="grade">
+        <div class="campo"><label for="c-valor">Valor por pessoa</label><input id="c-valor" type="text" maxlength="20" required placeholder="R$ 25"></div>
+        <div class="campo"><label for="c-tipo">Tipo da chave Pix</label>
+          <select id="c-tipo"><option>celular</option><option>CPF</option><option>CNPJ</option><option>e-mail</option><option>chave aleatória</option></select>
+        </div>
+      </div>
+      <div class="grade">
+        <div class="campo"><label for="c-pix">Chave Pix (o que é copiado)</label><input id="c-pix" type="text" maxlength="80" required></div>
+        <div class="campo"><label for="c-pixleg">Chave Pix (como aparece escrita)</label><input id="c-pixleg" type="text" maxlength="80" required></div>
+      </div>
+      <div class="campo"><label for="c-bebidas">Bebidas (uma por linha, até 6)</label><textarea id="c-bebidas" required></textarea></div>
+      <button class="btn" type="submit">Salvar</button>
+      <p class="suave" id="c-quando" style="font-size:13px"></p>
+    </form>
+  </section>
+
+  <!-- Sem acesso -->
+  <section id="tela-negado" hidden>
+    <h1>Sem acesso</h1>
+    <p class="suave">Este e-mail não está liberado para o painel do churrasco.</p>
+    <button class="btn btn-sec" id="sair-negado" type="button">Sair</button>
+  </section>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const sb = window.supabase.createClient(
+    "https://jucknpepmuxieldppuwl.supabase.co",
+    "sb_publishable_av1Qb8FvZXPiqGojYmtroA_JFXzYtjG"
+  );
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const quando = (d) => d ? new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+  const aviso = (t) => { $("#aviso").textContent = t || ""; };
+  const reais = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const valorNumero = (v) => Number(String(v || "").replace(/[^\d,]/g, "").replace(",", ".")) || 0;
+
+  let dados = { vao: [], pagos: new Map(), nao: [], config: null };
+  let canal = null;
+
+  function mostrar(tela) {
+    ["login", "painel", "negado"].forEach((t) => { $("#tela-" + t).hidden = t !== tela; });
+  }
+
+  // ---------- entrar / sair ----------
+  async function comecar() {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return mostrar("login");
+    const { data: admin, error } = await sb.rpc("churrasco_sou_admin");
+    if (error || !admin) return mostrar("negado");
+    mostrar("painel");
+    await carregar();
+    escutar();
+  }
+
+  $("#form-login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.submitter; btn.disabled = true;
+    $("#aviso-login").textContent = "";
+    const { error } = await sb.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#senha").value });
+    btn.disabled = false;
+    if (error) { $("#aviso-login").textContent = "E-mail ou senha não conferem."; return; }
+    $("#senha").value = "";
+    comecar();
+  });
+
+  async function sair() {
+    if (canal) { sb.removeChannel(canal); canal = null; }
+    await sb.auth.signOut();
+    mostrar("login");
+  }
+  $("#sair").addEventListener("click", sair);
+  $("#sair-negado").addEventListener("click", sair);
+
+  // ---------- dados ----------
+  async function carregar() {
+    const [c, p, n, cfg] = await Promise.all([
+      sb.from("churrasco_confirmacoes").select("id, nome, bebida, created_at").order("created_at"),
+      sb.from("churrasco_privado").select("id, pago"),
+      sb.from("churrasco_cancelamentos").select("id, nome, bebida, pago, confirmado_em, cancelado_em").order("cancelado_em", { ascending: false }),
+      sb.from("churrasco_config").select("*").eq("id", 1).maybeSingle(),
+    ]);
+    const erro = [c, p, n, cfg].find((r) => r.error);
+    if (erro) { aviso("Não consegui carregar os dados. Tente de novo."); return; }
+    dados = { vao: c.data, pagos: new Map(p.data.map((x) => [x.id, x.pago])), nao: n.data, config: cfg.data };
+    desenhar();
+  }
+
+  function escutar() {
+    if (canal) return;
+    let espera = null;
+    const recarregar = () => { clearTimeout(espera); espera = setTimeout(carregar, 300); };
+    canal = sb.channel("painel-churrasco")
+      .on("postgres_changes", { event: "*", schema: "public", table: "churrasco_confirmacoes" }, recarregar)
+      .on("postgres_changes", { event: "*", schema: "public", table: "churrasco_config" }, recarregar)
+      .subscribe();
+  }
+
+  // ---------- desenho ----------
+  function desenhar() {
+    const { vao, pagos, nao, config } = dados;
+    const nPagos = vao.filter((p) => pagos.get(p.id)).length;
+    $("#n-vao").textContent = vao.length;
+    $("#n-pagos").textContent = `${nPagos}/${vao.length}`;
+    $("#n-total").textContent = reais(nPagos * valorNumero(config && config.valor));
+    $("#n-nao").textContent = nao.length;
+
+    const bebidas = (config && config.bebidas) || [];
+    $("#lista-vao").innerHTML = vao.length ? vao.map((p) => {
+      const opcoes = ["", ...new Set([...bebidas, ...(p.bebida ? [p.bebida] : [])])]
+        .map((b) => `<option value="${esc(b)}"${b === (p.bebida || "") ? " selected" : ""}>${b ? esc(b) : "sem bebida"}</option>`).join("");
+      return `<li class="pessoa" data-id="${esc(p.id)}">
+        <label class="pago" title="Pagamento feito"><input type="checkbox" data-acao="pago"${pagos.get(p.id) ? " checked" : ""}> pago</label>
+        <div><div class="nome">${esc(p.nome)}</div>
+          <div class="info">confirmou ${esc(quando(p.created_at))}</div>
+          <select data-acao="bebida" aria-label="Bebida de ${esc(p.nome)}">${opcoes}</select></div>
+        <button class="btn btn-perigo" type="button" data-acao="remover">Remover</button>
+      </li>`;
+    }).join("") : `<li class="vazio">Ninguém confirmou ainda.</li>`;
+
+    $("#lista-nao").innerHTML = nao.length ? nao.map((p) => `<li class="pessoa saiu" data-id="${esc(p.id)}">
+        <div><div class="nome">${esc(p.nome)}</div>
+          <div class="info">saiu ${esc(quando(p.cancelado_em))}${p.confirmado_em ? ` · tinha confirmado ${esc(quando(p.confirmado_em))}` : ""}${p.bebida ? ` · ${esc(p.bebida)}` : ""}${p.pago ? " · <b>tinha pago</b>" : ""}</div></div>
+        <button class="btn btn-perigo" type="button" data-acao="apagar-saida">Apagar</button>
+      </li>`).join("") : `<li class="vazio">Ninguém cancelou.</li>`;
+
+    if (config && !$("#form-config").contains(document.activeElement)) {
+      $("#c-data").value = config.data;
+      $("#c-hora").value = config.hora;
+      $("#c-local").value = config.local;
+      $("#c-valor").value = config.valor;
+      $("#c-pix").value = config.pix;
+      $("#c-pixleg").value = config.pix_legivel;
+      if (![...$("#c-tipo").options].some((o) => o.value === config.pix_tipo)) $("#c-tipo").add(new Option(config.pix_tipo));
+      $("#c-tipo").value = config.pix_tipo;
+      $("#c-bebidas").value = config.bebidas.join("\n");
+      $("#c-quando").textContent = "Última alteração: " + quando(config.atualizado_em);
+    }
+  }
+
+  // ---------- ações ----------
+  document.querySelectorAll(".aba").forEach((aba) => aba.addEventListener("click", () => {
+    document.querySelectorAll(".aba").forEach((a) => a.setAttribute("aria-selected", a === aba));
+    document.querySelectorAll("[data-painel]").forEach((p) => { p.hidden = p.dataset.painel !== aba.dataset.aba; });
+    aviso("");
+  }));
+
+  document.addEventListener("change", async (e) => {
+    const el = e.target.closest("[data-acao]");
+    const li = el && el.closest("[data-id]");
+    if (!li) return;
+    const id = li.dataset.id;
+    if (el.dataset.acao === "pago") {
+      const { error } = await sb.from("churrasco_privado").update({ pago: el.checked }).eq("id", id);
+      if (error) { el.checked = !el.checked; aviso("Não deu para salvar o pagamento."); return; }
+      dados.pagos.set(id, el.checked);
+      desenhar();
+      aviso(el.checked ? "Pagamento marcado." : "Pagamento desmarcado.");
+    } else if (el.dataset.acao === "bebida") {
+      const { error } = await sb.from("churrasco_confirmacoes").update({ bebida: el.value || null }).eq("id", id);
+      if (error) { aviso("Não deu para trocar a bebida."); carregar(); return; }
+      aviso("Bebida atualizada.");
+    }
+  });
+
+  document.addEventListener("click", async (e) => {
+    const el = e.target.closest("button[data-acao]");
+    const li = el && el.closest("[data-id]");
+    if (!li) return;
+    const id = li.dataset.id;
+    const nome = li.querySelector(".nome").textContent;
+    if (el.dataset.acao === "remover") {
+      if (!confirm(`Remover ${nome} da lista? A pessoa vai para "Não vão".`)) return;
+      const { error } = await sb.from("churrasco_confirmacoes").delete().eq("id", id);
+      if (error) { aviso("Não deu para remover."); return; }
+      aviso(`${nome} saiu da lista.`);
+      carregar();
+    } else if (el.dataset.acao === "apagar-saida") {
+      if (!confirm(`Apagar o registro de ${nome} do histórico?`)) return;
+      const { error } = await sb.from("churrasco_cancelamentos").delete().eq("id", id);
+      if (error) { aviso("Não deu para apagar."); return; }
+      carregar();
+    }
+  });
+
+  $("#form-config").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const bebidas = [...new Set($("#c-bebidas").value.split("\n").map((b) => b.trim()).filter(Boolean))];
+    if (!bebidas.length || bebidas.length > 6) { aviso("Coloque de 1 a 6 bebidas, uma por linha."); return; }
+    if (bebidas.some((b) => b.length > 30)) { aviso("Cada bebida pode ter até 30 letras."); return; }
+    const btn = e.submitter; btn.disabled = true;
+    const { error } = await sb.from("churrasco_config").update({
+      data: $("#c-data").value,
+      hora: $("#c-hora").value.trim(),
+      local: $("#c-local").value.trim(),
+      valor: $("#c-valor").value.trim(),
+      pix: $("#c-pix").value.trim(),
+      pix_legivel: $("#c-pixleg").value.trim(),
+      pix_tipo: $("#c-tipo").value,
+      bebidas,
+      atualizado_em: new Date().toISOString(),
+    }).eq("id", 1);
+    btn.disabled = false;
+    if (error) { aviso("Não deu para salvar. Confira os campos."); return; }
+    btn.blur();
+    aviso("Salvo! Quem abrir o convite agora já vê as mudanças.");
+    carregar();
+  });
+
+  comecar();
+});
+</script>
+</body>
+</html>
