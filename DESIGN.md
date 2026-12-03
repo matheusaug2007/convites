@@ -14,7 +14,8 @@ Os valores abaixo são os que estão no código hoje: `css/style.css` (`:root`) 
 - **Primeiro slide do carrossel = Confra** (confraternização). É a vitrine do post de fim de ano.
 - **Direção da v2 (decidida em 03/dez/2026):** o site fica com **3 modelos** (confra, aniversário e chá de bebê),
   mais simples e profissionais, sem "cara de ilustração infantil" nem firula. A Confra nova é a régua dos outros dois.
-  Só a Confra v2 está pronta; Confete, Ursinho, Nuvem e Ele ou ela continuam no carrossel até os novos existirem.
+  Prontos: **Confra** (1º) e **Balões** (aniversário, 2º, no lugar do Confete). Falta o chá de bebê; Ursinho, Nuvem e Ele ou ela
+  continuam no carrossel até ele existir (o Confete saiu do carrossel; os arquivos ficam no repositório).
   Plano e desenho: `docs/superpowers/` (rascunhos aprovados em `docs/superpowers/specs/rascunhos-confra/`).
 
 ## 2. A página de vendas
@@ -41,7 +42,8 @@ desalinhada). É o único gesto ousado da abertura; o resto é calmo.
 |---|---|---|
 | Títulos da página | Instrument Serif | abertura, títulos de seção |
 | Texto e botões | Inter Tight | página de vendas, Nuvem, Ele ou ela |
-| Redonda e amigável | Fredoka | Confete, Ursinho |
+| Divertida e geométrica, sem serifa | Bricolage Grotesque (400 a 800) | Balões |
+| Redonda e amigável | Fredoka | Confete (fora do carrossel), Ursinho |
 | Pôster e placar | Anton | Ele ou ela |
 | Etiquetas de bilhete | Space Mono | Nuvem |
 | Moderna e calma, sem serifa | Outfit (títulos 600, texto 400/500/600) | Confra |
@@ -64,7 +66,8 @@ conceitos com prévia e deixar o dono escolher.
 | Modelo | Festa | Jeito | Paleta e letra |
 |---|---|---|---|
 | **Confra** (v2) | Confraternização | **Mesa redonda de madeira à luz de velas**, vista de cima e inclinada (CSS 3D), em 7 telas: capa, sentar (escolher o lugar), nome, acompanhante (senta ao lado), amigo secreto (presente no centro), quem leva (objeto redondo que voa até o seu prato) e final (mesa cheia com os nomes). Mais uma tela curta "Não vou". **Uma coisa por tela; as escolhas viram selos na mesa.** Sem Pix, **sem números e sem lista de respostas no final**, sem emojis. | fundo `#3a2a1f`→`#120c09`, madeira `#8a5a36`→`#5b371f`, prato `#f4ede2`, âmbar `#ffb347`, texto `#f6ead8`. Outfit |
-| **Confete** | Aniversário | Telas com botões "gordinhos" de sombra sólida; chave Rolar / Passo a passo. | branco, tinta `#16153a`, coral, azul `#2b3cff`, amarelo `#ffc400`, verde `#2fbf71`. Fredoka |
+| **Balões** (v2) | Aniversário | **Buquê de balões**: o convidado faz o próprio balão (cor + nome) e o SOLTA; ele sobe e se junta ao buquê de quem já vai. Acompanhante = outro balão ao lado; presente opcional (1 de 3) vira um selo pendurado no seu balão. Telas: capa, balão, acompanhante, presente, final (buquê de todos, o seu em destaque) + "Não vou". Sem Pix, sem números, sem lista de respostas, sem emojis. Balões com contorno em tinta e preenchimento deslocado (a marca do site). | creme `#fffaf0`, tinta `#16153a`, balões coral `#ff5a4d`, azul `#2b3cff`, amarelo `#ffd84a`, verde `#2fbf71`, rosa `#ff8fb1`. Bricolage Grotesque |
+| ~~Confete~~ (aposentado) | Aniversário | Telas com botões "gordinhos" de sombra sólida; chave Rolar / Passo a passo. | branco, tinta `#16153a`, coral, azul `#2b3cff`, amarelo `#ffc400`, verde `#2fbf71`. Fredoka |
 | **Ursinho** | Chá de bebê | **Livro:** páginas que viram em 3D; um ursinho fixo no topo fala e reage; chave Rolar / Passo a passo. | creme `#fbf1e0`, marrom `#7a4e2d`, azul `#7fa8d8`, rosa `#e58f8f`, sálvia `#9bb59a`. Fredoka + Instrument Serif itálico |
 | **Nuvem** | Chá de bebê | **Passagem de voo** numa peça só: deslizar o avião no canhoto confirma, o canhoto rasga, presentes viram etiquetas de mala. | fundo `#d9e7fb`, tinta `#1f2d5c`, azul `#3049c9`. Inter Tight + Instrument Serif + Space Mono |
 | **Ele ou ela** | Chá revelação | **Arena de jogo:** palco fixo com dois balões e placar de cabo de guerra; estourar o balão é o palpite; gaveta embaixo troca de fase. | azul `#4a8cf0`, rosa `#f0629a`, tinta `#1b2350`. Anton + Inter Tight |

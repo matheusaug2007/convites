@@ -22,10 +22,11 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono:wght@700&family=Anton&family=DM+Sans:wght@400;500;700&family=Outfit:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono:wght@700&family=Anton&family=DM+Sans:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/carrossel.css">
   <link rel="stylesheet" href="css/modelos/confra.css">
+  <link rel="stylesheet" href="css/modelos/baloes.css">
   <link rel="stylesheet" href="css/modelos/confete.css">
   <link rel="stylesheet" href="css/modelos/ursinho.css">
   <link rel="stylesheet" href="css/modelos/nuvem.css">
@@ -37,6 +38,7 @@
   <script defer src="js/main.js"></script>
   <script defer src="js/modelos/kit.js"></script>
   <script defer src="js/modelos/confra.js"></script>
+  <script defer src="js/modelos/baloes.js"></script>
   <script defer src="js/modelos/confete.js"></script>
   <script defer src="js/modelos/ursinho.js"></script>
   <script defer src="js/modelos/nuvem.js"></script>
@@ -126,29 +128,35 @@
             </div>
           </li>
 
-          <li class="slide" data-modelo="confete" data-nome="Confete" data-festa="Aniversário">
+          <li class="slide" data-modelo="baloes" data-nome="Balões" data-festa="Aniversário">
             <div class="slide-fone">
-              <div class="fone"><div class="tela t-confete">
-                <svg class="deco-cheia" viewBox="0 0 90 185" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-                  <rect x="10" y="14" width="6" height="2.6" rx="1" fill="#ff5a4d" transform="rotate(30 13 15)"/>
-                  <rect x="40" y="9" width="6" height="2.6" rx="1" fill="#2b3cff" transform="rotate(-40 43 10)"/>
-                  <circle cx="74" cy="20" r="2.2" fill="#2b3cff"/>
-                  <rect x="64" y="40" width="6" height="2.6" rx="1" fill="#ffc400" transform="rotate(-25 67 41)"/>
-                  <circle cx="14" cy="50" r="1.8" fill="#ffc400"/>
-                  <rect x="78" y="72" width="6" height="2.6" rx="1" fill="#ff5a4d" transform="rotate(60 81 73)"/>
-                  <circle cx="7" cy="98" r="2.2" fill="#2b3cff"/>
-                  <rect x="74" y="124" width="6" height="2.6" rx="1" fill="#2fbf71" transform="rotate(15 77 125)"/>
-                  <circle cx="16" cy="134" r="1.8" fill="#ff5a4d"/>
-                  <circle cx="84" cy="150" r="1.8" fill="#ffc400"/>
+              <div class="fone"><div class="tela t-baloes">
+                <div class="pv-topo"><span class="pv-faz">Ana faz</span><b>30</b><span class="pv-info">Dom, 20 dez · 19h</span></div>
+                <svg class="pv-cacho" viewBox="0 0 100 70" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                  <defs>
+                    <g id="pbl">
+                      <path d="M0 -12C7 -12 10 -6 10 0C10 7 4 11.5 1 12.5L2 14.5L-2 14.5L-1 12.5C-4 11.5 -10 7 -10 0C-10 -6 -7 -12 0 -12Z" fill="currentColor" transform="translate(1.3 1.1)"/>
+                      <path d="M0 -12C7 -12 10 -6 10 0C10 7 4 11.5 1 12.5L2 14.5L-2 14.5L-1 12.5C-4 11.5 -10 7 -10 0C-10 -6 -7 -12 0 -12Z" fill="none" stroke="#16153a" stroke-width=".6" stroke-linejoin="round"/>
+                      <path d="M-6.2 -5.5C-6.2 -8 -4.2 -9.7 -2.4 -10.2" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".65"/>
+                    </g>
+                  </defs>
+                  <g fill="none" stroke="#16153a" stroke-width=".3" opacity=".6" stroke-linecap="round">
+                    <path d="M33 28.5Q40 44 50 58"/><path d="M50 26.5Q50 42 50 58"/><path d="M67 28.5Q60 44 50 58"/>
+                    <path d="M20 44.5Q32 52 50 58"/><path d="M40 43.5Q44 50 50 58"/><path d="M60 43.5Q56 50 50 58"/><path d="M80 44.5Q68 52 50 58"/>
+                    <path d="M50 59.5L50 58"/>
+                  </g>
+                  <use href="#pbl" x="33" y="14" style="color:#2b3cff"/>
+                  <use href="#pbl" x="50" y="12" style="color:#ffd84a"/>
+                  <use href="#pbl" x="67" y="14" style="color:#ff5a4d"/>
+                  <use href="#pbl" x="20" y="30" style="color:#ff8fb1"/>
+                  <use href="#pbl" x="40" y="29" style="color:#2fbf71"/>
+                  <use href="#pbl" x="60" y="29" style="color:#ff5a4d"/>
+                  <use href="#pbl" x="80" y="30" style="color:#2b3cff"/>
+                  <circle cx="50" cy="58" r="1.1" fill="#16153a"/>
+                  <path d="M50 58q-4.4 -2.6 -5.4 .4q1.4 2.6 5.4 -.4zM50 58q4.4 -2.6 5.4 .4q-1.4 2.6 -5.4 -.4z" fill="#16153a"/>
                 </svg>
-                <div class="c-centro">
-                  <p class="c-pre">Festa da</p>
-                  <p class="c-nome">Bia</p>
-                  <p class="c-sub">8 anos</p>
-                </div>
                 <div class="c-rodape">
-                  <p class="c-data">3 de outubro, 16h</p>
-                  <span class="c-btn">Abrir convite</span>
+                  <span class="c-btn">Confirmar presença</span>
                 </div>
               </div></div>
             </div>

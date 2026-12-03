@@ -1,0 +1,101 @@
+/* =====================================================================
+   MODELO BALÕES (aniversário): o buquê de balões
+   Dia claro e alegre: fundo creme, tinta azul-noite e balões vivos (coral, azul, amarelo, verde, rosa).
+   Letra Bricolage Grotesque. Os balões têm contorno em tinta e o preenchimento levemente deslocado
+   (a marca do site). cqw = % da largura do convite; o palco é um SVG que escala junto.
+   ===================================================================== */
+.bl{
+  --papel:#fffaf0;--tinta:#16153a;--suave:#5d5c78;--coral:#ff5a4d;--amarelo:#ffd84a;--azul:#2b3cff;
+  --letra:"Bricolage Grotesque","Inter Tight",system-ui,sans-serif;
+  position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;
+  background:radial-gradient(120% 60% at 50% 0%,#fff1cf,var(--papel) 62%);
+  color:var(--tinta);font-family:var(--letra);text-align:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.bl button,.bl input{font-family:inherit}
+:where(.bl) :where(h1,h2,p,ul){margin:0}
+:where(.bl) :where(ul){padding:0;list-style:none}
+.bl :focus-visible{outline:.7cqw solid var(--azul);outline-offset:.7cqw;border-radius:2cqw}
+.bl .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bl svg{display:block}
+
+/* ---------- topo ---------- */
+.bl-topo{position:relative;z-index:2;flex:none;width:100%;padding:12cqw 8cqw 0;box-sizing:border-box}
+.bl-faz{font-size:6.2cqw;font-weight:600;letter-spacing:-.01em}
+.bl-idade{margin-top:.5cqw;font-size:34cqw;font-weight:800;line-height:.9;letter-spacing:-.045em;text-shadow:1.3cqw 1.1cqw 0 var(--amarelo)}
+.bl-idade.longa{font-size:25cqw}
+.bl-info{margin-top:3.4cqw;font-size:4cqw;color:var(--suave)}
+.bl-perg{font-size:8.8cqw;font-weight:700;line-height:1.1;letter-spacing:-.02em;padding:0 2cqw}
+.bl-tit{font-size:13.5cqw;font-weight:800;line-height:1.02;letter-spacing:-.035em;text-shadow:.9cqw .8cqw 0 var(--amarelo)}
+.bl[data-tela="balao"] .bl-topo,.bl[data-tela="acomp"] .bl-topo,.bl[data-tela="presente"] .bl-topo{padding-top:11cqw}
+
+/* ---------- palco: o buquê ---------- */
+.bl-palco{position:relative;z-index:1;flex:1 1 auto;min-height:0;width:100%}
+.bl-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bl-cacho,.bl-grande{transition:opacity .35s}
+.bl[data-tela="balao"] .bl-cacho{opacity:0}
+.bl:not([data-tela="balao"]) .bl-grande{opacity:0;pointer-events:none}
+
+.bl-cor{fill:var(--c);transition:fill .25s}
+.bl-traco{fill:none;stroke:var(--tinta);stroke-width:.55;stroke-linejoin:round;stroke-linecap:round}
+.bl-brilho{fill:none;stroke:#fff;stroke-width:.9;stroke-linecap:round;opacity:.65}
+.bl-fio{fill:none;stroke:var(--tinta);stroke-width:.3;opacity:.6;stroke-linecap:round}
+.bl-nome{font-family:var(--letra);font-size:3.5px;font-weight:700;fill:var(--t);text-anchor:middle;dominant-baseline:central;transition:fill .25s}
+.bl-halo{fill:rgba(255,216,74,.55)}
+.bl-balao.meu .bl-traco{stroke-width:.95}
+.bl-no path{fill:var(--tinta)}
+.bl-no .fita{fill:none;stroke:var(--tinta);stroke-width:.5;stroke-linecap:round}
+.bl-no circle{fill:var(--tinta)}
+.bl-selo circle{fill:var(--amarelo);stroke:var(--tinta);stroke-width:.4}
+
+/* ---------- base ---------- */
+.bl-base{position:relative;z-index:2;flex:none;width:100%;box-sizing:border-box;padding:2cqw 8cqw 9cqw;
+  display:flex;flex-direction:column;align-items:stretch;gap:2.6cqw}
+.bl-btn{
+  min-height:max(50px,13cqw);padding:0 5cqw;border:0;border-radius:99px;cursor:pointer;
+  background:var(--tinta);color:#fff;font-size:max(16px,4.5cqw);font-weight:600;transition:opacity .2s;
+}
+.bl-btn:disabled{opacity:.3;cursor:default}
+.bl-btn[hidden]{display:none}
+.bl-sec{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 .45cqw rgba(22,21,58,.28)}
+.bl-link{
+  align-self:center;min-height:44px;padding:0 2cqw;border:0;background:none;cursor:pointer;
+  color:var(--suave);font-size:max(14px,3.9cqw);font-weight:500;
+  text-decoration:underline;text-underline-offset:1.2cqw;display:inline-flex;align-items:center;
+}
+.bl-campo{
+  box-sizing:border-box;width:100%;height:max(50px,13cqw);padding:0 4.5cqw;border:0;border-radius:3.5cqw;outline:0;
+  background:#fff;box-shadow:inset 0 0 0 .45cqw rgba(22,21,58,.2);
+  color:var(--tinta);font-size:max(16px,4.4cqw);transition:box-shadow .2s;
+}
+.bl-campo:focus{box-shadow:inset 0 0 0 .55cqw var(--tinta)}
+.bl-campo:focus-visible{outline:0}
+.bl-campo::placeholder{color:rgba(22,21,58,.4)}
+.bl-campo:disabled{opacity:.5}
+
+/* as cores do balão */
+.bl-cores{display:flex;justify-content:center;gap:3.2cqw;margin-bottom:1cqw}
+.bl-cor-op{
+  width:max(44px,11cqw);height:max(44px,11cqw);padding:0;border:0;border-radius:50%;cursor:pointer;
+  background:var(--c);box-shadow:inset 0 0 0 .5cqw var(--tinta);transition:box-shadow .2s;
+}
+.bl-cor-op.on{box-shadow:inset 0 0 0 .5cqw var(--tinta),0 0 0 1cqw var(--papel),0 0 0 1.6cqw var(--tinta)}
+
+/* os presentes */
+.bl-objetos{display:flex;justify-content:center;gap:6cqw;margin-bottom:1cqw}
+.bl-obj{display:flex;flex-direction:column;align-items:center;gap:2cqw;padding:0;border:0;background:none;color:var(--tinta);cursor:pointer;
+  font-size:3.5cqw;font-weight:600;transition:opacity .3s}
+.bl-obj i{display:grid;place-items:center;width:max(48px,14cqw);height:max(48px,14cqw);border-radius:50%;
+  background:#fff;box-shadow:inset 0 0 0 .5cqw var(--tinta);transition:background-color .25s,color .25s}
+.bl-obj svg{width:48%;height:48%}
+.bl-obj.on i{background:var(--amarelo);box-shadow:inset 0 0 0 .5cqw var(--tinta),.8cqw .7cqw 0 var(--tinta)}
+.bl-obj.apagado{opacity:.3}
+
+/* final: dia, hora e local soltos, um por linha */
+.bl-quando{display:flex;flex-direction:column;align-items:center;gap:3cqw;margin-bottom:1cqw;font-size:4.2cqw}
+.bl-quando li{display:flex;align-items:center;gap:2.4cqw}
+.bl-quando svg{width:4.8cqw;height:4.8cqw;color:var(--coral)}
+
+@media (prefers-reduced-motion:reduce){
+  .bl-cacho,.bl-grande,.bl-cor,.bl-nome,.bl-btn,.bl-campo,.bl-cor-op,.bl-obj,.bl-obj i{transition:none}
+}

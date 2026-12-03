@@ -135,6 +135,19 @@ button{font:inherit;color:inherit}
 .t-confra .c-rodape{flex:none;padding:0 8cqw}
 .t-confra .c-btn{background:#ffb347;color:#1f140d}
 
+/* Balões: o buquê de balões, dia claro e alegre (Bricolage Grotesque) */
+.t-baloes{
+  padding:0 0 9cqw;text-align:center;color:#16153a;font-family:"Bricolage Grotesque",var(--sans);
+  background:radial-gradient(120% 60% at 50% 0%,#fff1cf,#fffaf0 62%);
+}
+.t-baloes .pv-topo{flex:none;padding:12cqw 8cqw 0}
+.t-baloes .pv-faz{display:block;font-size:6.2cqw;font-weight:600}
+.t-baloes .pv-topo b{display:block;margin-top:.5cqw;font:800 34cqw/.9 "Bricolage Grotesque",var(--sans);letter-spacing:-.045em;text-shadow:1.3cqw 1.1cqw 0 #ffd84a}
+.t-baloes .pv-info{display:block;margin-top:3.4cqw;font-size:4cqw;color:#5d5c78}
+.t-baloes .pv-cacho{flex:1;min-height:0;width:100%}
+.t-baloes .c-rodape{flex:none;padding:0 8cqw}
+.t-baloes .c-btn{background:#16153a;color:#fff;font-family:"Bricolage Grotesque",var(--sans)}
+
 /* Confete */
 .t-confete{background:#fff;color:var(--tinta);font-family:var(--redonda)}
 .t-confete .c-nome{font-weight:600;color:var(--coral);font-size:34cqw}

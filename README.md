@@ -36,7 +36,8 @@ Os convites são **demonstrações**, com nomes fictícios.
 | Modelo | Festa | Situação |
 |---|---|---|
 | Confra | Confraternização | **Primeiro do carrossel.** Abre e funciona (`js/modelos/confra.js`): o convite é uma **mesa redonda de madeira à luz de velas**: você senta num lugar (confirma), escreve o nome, chama quem vai junto (senta ao lado), entra no amigo secreto e escolhe o que leva (o objeto voa até o seu prato e vira selo). No final, a mesa cheia com os nomes, sem números e sem Pix. Uma coisa por tela, letra Outfit. Não usa a chave Rolar/Passo a passo |
-| Confete | Aniversário | Abre e funciona (`js/modelos/confete.js`) |
+| Balões | Aniversário | **2º do carrossel.** Abre e funciona (`js/modelos/baloes.js`): o convidado faz o próprio balão (cor e nome) e o solta; ele sobe e se junta ao buquê de quem já vai. Acompanhante vira outro balão; presente opcional vira um selo no seu balão. No final, o buquê de todos, sem números e sem Pix. Dia claro e alegre, letra Bricolage Grotesque. Não usa a chave Rolar/Passo a passo |
+| Confete | Aniversário | **Fora do carrossel** (substituído pelos Balões). Os arquivos (`js/modelos/confete.js`) continuam no repositório |
 | Nuvem | Chá de bebê | Abre e funciona (`js/modelos/nuvem.js`): o convite é uma passagem de voo; confirma deslizando o avião, e os presentes viram a bagagem. Não usa a chave Rolar/Passo a passo |
 | Ursinho | Chá de bebê | Abre e funciona (`js/modelos/ursinho.js`): livro com páginas que viram e ursinho que reage |
 | Ele ou ela | Chá revelação | Abre e funciona (`js/modelos/ele-ou-ela.js`): arena de jogo; estoura o balão do palpite e o placar de cabo de guerra reage. Não usa a chave Rolar/Passo a passo |
