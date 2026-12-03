@@ -48,26 +48,21 @@
 
 <header class="topo" data-anim>
   <a class="logo" href="#inicio">Matheus<span>.code</span></a>
-  <a class="btn btn-pequeno" data-wa href="#">Pedir convite</a>
 </header>
 
 <main id="inicio">
 
   <!-- ============ ABERTURA ============ -->
   <section class="abertura">
+    <!-- Só o título: os convites logo abaixo já são o assunto. -->
     <div class="abertura-texto">
       <h1 data-anim>
-        <span class="linha"><span>Convites digitais</span></span>
-        <span class="linha"><span>para a sua festa.</span></span>
+        <span class="linha"><span>Seu convite</span></span>
+        <span class="linha"><span><em>ganha vida.</em></span></span>
       </h1>
-      <p class="sub" data-anim>Confirmação de presença, lista de presentes e Pix em um link só.</p>
-      <div class="acoes" data-anim>
-        <a class="btn" href="#modelos">Ver modelos</a>
-        <a class="btn btn-contorno" data-wa href="#">Pedir pelo WhatsApp</a>
-      </div>
     </div>
 
-    <!-- Espaço da imagem/vídeo de divulgação. Enquanto não existe, ficam os balões. -->
+    <!-- Espaço da imagem//vídeo de divulgação. Enquanto não existe, ficam os balões. -->
     <div class="abertura-arte" data-anim aria-hidden="true">
       <svg viewBox="0 0 420 520" focusable="false">
         <g class="balao"><g class="balao-flutua">
@@ -104,10 +99,7 @@
        Cada slide: data-modelo = nome do arquivo em js/modelos/ (sem .js).
        Se o modelo ainda não tem arquivo, o slide aparece só como imagem, com "Quero este". -->
   <section class="modelos" id="modelos" aria-labelledby="titulo-modelos">
-    <div class="modelos-cabeca">
-      <h2 id="titulo-modelos">Modelos</h2>
-      <p class="modelos-sub">Deslize e toque para abrir.</p>
-    </div>
+    <h2 class="sr-only" id="titulo-modelos">Modelos</h2>
 
     <div class="carrossel" id="carrossel" role="region" aria-roledescription="carrossel" aria-label="Modelos de convite">
       <div class="carrossel-janela">
@@ -236,8 +228,8 @@
       <p class="info-festa" id="info-festa">Confraternização</p>
       <h3 class="info-nome" id="info-nome">Confra</h3>
       <div class="info-acoes">
-        <button type="button" class="btn" id="abrir-modelo">Abrir convite</button>
-        <a class="btn btn-contorno" id="quero-modelo" data-wa href="#">Quero este</a>
+        <button type="button" class="btn" id="abrir-modelo">Abrir</button>
+        <a class="btn" id="quero-modelo" data-wa href="#">Quero este</a>
       </div>
     </div>
     <p class="sr-only" aria-live="polite" id="aviso-carrossel"></p>
@@ -273,7 +265,6 @@
       <!-- Preço escondido de propósito: o valor se combina na conversa.
            Para mostrar de novo, use: <p class="valor-titulo">A partir de <span class="preco-num">149</span></p> -->
       <p class="valor-titulo">Cada convite é sob medida.</p>
-      <p class="valor-sub">Me conta a sua festa e eu passo o valor.</p>
       <a class="btn" data-wa data-msg="Olá, Matheus! Quero saber o valor de um convite digital." href="#">Perguntar o valor</a>
     </div>
   </section>

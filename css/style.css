@@ -41,18 +41,17 @@ button{font:inherit;color:inherit}
 .anim-pendente [data-anim]{visibility:hidden}
 
 /* ---------- botões ---------- */
+/* Botões são texto com seta: leves, sem caixa. O único botão cheio do site é o verde do WhatsApp. */
 .btn{
-  display:inline-flex;align-items:center;justify-content:center;
-  background:var(--tinta);color:#fff;border:2px solid var(--tinta);
-  font:600 16px/1 var(--sans);padding:17px 26px;border-radius:999px;text-decoration:none;cursor:pointer;
-  transition:background-color .2s,border-color .2s,color .2s;
+  display:inline-block;padding:12px 0;   /* inline-block: o sublinhado fica só na palavra, não na seta */
+  background:none;border:0;color:var(--tinta);cursor:pointer;
+  font:600 17px/1.2 var(--sans);
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;
+  transition:color .2s;
 }
-.btn:hover{background:var(--azul);border-color:var(--azul)}
-.btn-contorno{background:transparent;color:var(--tinta)}
-.btn-contorno:hover{color:#fff}
-.btn-pequeno{padding:11px 18px;font-size:15px}
-.btn-claro{background:#fff;color:var(--tinta);border-color:#fff}
-.btn-claro:hover{background:var(--amarelo);border-color:var(--amarelo);color:var(--tinta)}
+.btn::after{content:"→";display:inline-block;margin-left:10px;transition:transform .2s}
+.btn:hover{color:var(--azul)}
+.btn:hover::after{transform:translateX(4px)}
 
 /* ---------- topo ---------- */
 .topo{
@@ -66,14 +65,14 @@ button{font:inherit;color:inherit}
 /* ---------- abertura ---------- */
 .abertura{
   max-width:var(--max);margin:0 auto;padding:24px var(--margem) 88px;
-  min-height:min(80vh,720px);min-height:min(80svh,720px);
+  min-height:min(62vh,560px);min-height:min(62svh,560px);
   display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;
 }
-.abertura h1{font:400 clamp(3rem,7.2vw,6.2rem)/.95 var(--serif);letter-spacing:-.025em}
+.abertura-texto{position:relative;z-index:1}
+.abertura h1{font:400 clamp(3.4rem,7.6vw,6.4rem)/.95 var(--serif);letter-spacing:-.025em}
+.abertura h1 em{font-style:italic;color:var(--coral)}
 .linha{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
 .linha > span{display:block}
-.sub{margin-top:22px;font-size:clamp(1.05rem,1.6vw,1.25rem);color:var(--suave);max-width:24em}
-.acoes{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px}
 
 .abertura-arte svg{display:block;width:100%;max-width:400px;height:auto;margin-left:auto;overflow:visible}
 .b-amarelo{fill:var(--amarelo)}
@@ -110,7 +109,7 @@ button{font:inherit;color:inherit}
 .c-nome{font-size:26cqw;line-height:.95}
 .c-sub{font-size:8cqw;line-height:1.1;margin-top:2cqw}
 .c-data{font-size:5.8cqw;font-weight:500}
-.c-btn{display:block;width:100%;font:600 5.6cqw/1 var(--sans);padding:5.2cqw 0;border-radius:99px}
+.c-btn{display:block;width:100%;text-align:center;font:600 5.6cqw/1 var(--sans);padding:5.2cqw 0;border-radius:99px}
 
 /* Confra: mini mesa posta, creme claro */
 .t-confra{padding:0 0 9cqw;background:#faf6ee;color:#1c3a30;text-align:left;font-family:"DM Sans",var(--sans)}
@@ -183,7 +182,7 @@ button{font:inherit;color:inherit}
 .valor h2{font:600 15px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
 .valor-titulo{margin:28px 0 0;max-width:12em;font:400 clamp(2.8rem,8vw,5.6rem)/1.02 var(--serif);letter-spacing:-.025em;color:var(--tinta)}
 .valor-sub{margin:20px 0 0;font-size:18px;color:var(--suave)}
-.valor .btn{margin-top:34px}
+.valor .btn{margin-top:28px}
 
 /* ---------- painel do organizador ---------- */
 .painel{padding:96px var(--margem)}
@@ -266,8 +265,9 @@ button{font:inherit;color:inherit}
 
 /* ---------- telas menores ---------- */
 @media (max-width:860px){
-  .abertura{grid-template-columns:1fr;min-height:0;padding-bottom:56px;gap:28px}
-  .abertura-arte svg{max-width:230px;margin:0 auto}
+  /* No celular a abertura é só o título; os convites aparecem logo abaixo, na mesma tela. */
+  .abertura{grid-template-columns:1fr;min-height:0;padding-top:12px;padding-bottom:8px;gap:0}
+  .abertura-arte{display:none}
   .painel{padding-block:64px}
   .painel-dentro{grid-template-columns:1fr;gap:28px}
   .fechamento-dentro{grid-template-columns:1fr;gap:32px}
@@ -275,11 +275,10 @@ button{font:inherit;color:inherit}
 }
 @media (max-width:640px){
   body{font-size:16px}
-  .acoes{gap:10px}
-  .acoes .btn{padding:15px 20px;font-size:15px}
+  .abertura h1{font-size:clamp(2.6rem,12.5vw,3.4rem)}
 }
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .btn,.btn-whats{transition:none}
+  .btn,.btn::after,.btn-whats{transition:none}
 }

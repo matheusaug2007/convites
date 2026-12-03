@@ -4,9 +4,6 @@
 
 /* ---------- seção ---------- */
 .modelos{padding:80px 0 96px;overflow-x:clip}
-.modelos-cabeca{max-width:var(--max);margin:0 auto;padding:0 var(--margem);text-align:center}
-.modelos h2{font:400 clamp(2.6rem,6vw,4.4rem)/1 var(--serif);letter-spacing:-.02em}
-.modelos-sub{margin-top:10px;color:var(--suave)}
 
 /* ---------- carrossel ---------- */
 .carrossel{
@@ -45,7 +42,7 @@
 .carrossel-info{margin-top:6px;padding:0 var(--margem);text-align:center}
 .info-festa{font-size:15px;font-weight:600;color:var(--suave)}
 .info-nome{margin-top:4px;font:400 clamp(2.2rem,5vw,3.2rem)/1 var(--serif);letter-spacing:-.01em}
-.info-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.info-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 32px;margin-top:12px}
 .info-acoes [hidden]{display:none}
 
 /* ---------- convite aberto ----------
@@ -105,6 +102,18 @@
 /* ---------- telas menores ---------- */
 @media (max-width:700px){
   .carrossel-seta{display:none}   /* no celular: deslizar e bolinhas */
+
+  /* No celular a primeira tela mostra o título E o convite inteiro, com nome e botões.
+     O tamanho do celular sai da ALTURA da tela (ele tem ~2x a largura de altura);
+     ~345px são o topo, o título, as bolinhas, o nome e os botões. */
+  .modelos{padding:0 0 40px}
+  .carrossel{--slide:min(62vw,calc((100vh - 345px) * .5));--slide:min(62vw,calc((100svh - 345px) * .5));--gap:14px}
+  .carrossel-janela{padding:8px 0 22px}
+  .ponto{height:26px}
+  .carrossel-info{margin-top:0}
+  .info-festa{font-size:14px}
+  .info-nome{margin-top:0;font-size:1.9rem}
+  .info-acoes{flex-wrap:nowrap;margin-top:4px}
 }
 @media (prefers-reduced-motion:reduce){
   .ponto i,.carrossel-seta,.modo-opc{transition:none}

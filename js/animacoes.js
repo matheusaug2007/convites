@@ -38,7 +38,6 @@
       .from(".topo", { autoAlpha: 0, y: -16, duration: 0.6 }, 0)
       // título sobe por dentro da linha
       .from(".abertura h1 .linha > span", { yPercent: 110, duration: 1.1, ease: AJ.curvaForte, stagger: 0.12 }, 0.1)
-      .from(".sub, .acoes", { autoAlpha: 0, y: 18, stagger: AJ.intervalo }, 0.55)
       // balões sobem
       .from(".balao", { y: 340, duration: 2, ease: "power2.out", stagger: 0.18 }, 0.3)
       .from(".balao", { autoAlpha: 0, duration: 0.6, ease: "none", stagger: 0.18 }, 0.3)
@@ -130,15 +129,15 @@
     gsap.set([enviada, resposta, botao], { autoAlpha: 0, y: 14 });
 
     const entrada = gsap.timeline({
-      scrollTrigger: { trigger: ".fechamento", start: "top 70%", once: true },
+      scrollTrigger: { trigger: ".chat", start: "top 85%", once: true },
       onComplete: () => { onda.play(); toque.play(0); },
     })
-      .to(enviada, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out" })
-      .to(resposta, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" }, "+=0.5")
+      .to(enviada, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" })
+      .to(resposta, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power3.out" }, "+=0.2")
       .add(() => resposta.classList.add("digitando"))
-      .to(pontos, { y: -4, duration: 0.2, stagger: 0.1, repeat: 5, yoyo: true, ease: "sine.inOut" })
+      .to(pontos, { y: -4, duration: 0.18, stagger: 0.08, repeat: 3, yoyo: true, ease: "sine.inOut" })
       .add(() => resposta.classList.remove("digitando"))
-      .to(botao, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out" }, "+=0.1");
+      .to(botao, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" }, "+=0.05");
 
     // Depois da entrada, pausa tudo que repete quando a seção sai da tela.
     ScrollTrigger.create({
