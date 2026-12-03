@@ -76,10 +76,13 @@ Regras comuns de conteúdo dos convites:
 Página própria em `/churrasco/` (mesmo site e mesmo Netlify), com o modelo `js/modelos/churrasco.js`.
 | Jeito | Paleta | Letra |
 |---|---|---|
-| **Cartaz da brasa:** única página ESCURA e de rolagem. Topo com o nome gigante e fogo aceso (chamas, brasas e faíscas); embaixo a lista "Quem vai" cresce com um espeto por pessoa; o nome se escreve na própria linha de entrada; depois bebida, Pix e um final com a churrasqueira acesa. Sem limite de vagas e **sem acompanhantes**. | carvão `#16100d`, creme `#f6eadb`, brasa `#ff6a1a`, chama `#ffb02e` | Barlow Condensed + Barlow |
+| **Churrasqueira acesa:** o único convite ESCURO, em telas grandes, uma coisa por vez. Abertura "Churrasco da célula do Mat" com uma churrasqueira animada (chamas, espetos que giram, fumaça) e a pergunta "Confirma aqui se você consegue vir"; depois nome, bebida, Pix e um final com os NOMES de quem vai. A faixa de fogo "desce" para o rodapé depois da abertura. **Sem acompanhantes e sem nunca mostrar quantas pessoas vão** (nem no final). | carvão `#16100d`, creme `#f6eadb`, brasa `#ff6a1a`, chama `#ffb02e` | Barlow Condensed + Barlow |
 
-- A primeira versão (churrasqueira vista de cima, palco em cima e painel embaixo) foi **recusada**: ficou pequena e
-  parecida demais com a Confra. Não voltar a esse formato.
+- Duas versões anteriores foram **recusadas**: (1) churrasqueira vista de cima, palco em cima e painel embaixo
+  (pequena e parecida com a Confra); (2) cartaz escuro de rolagem com tudo junto na primeira tela, sem graça.
+  Não voltar a esses formatos.
+- Esta foi feita **vendo a tela** (Playwright liberado só para o churrasco, a pedido do dono): conferir 360×640,
+  390×844 e computador.
 - Os dados passam por uma **fonte** (`criarFonteLocal` no começo do arquivo). Hoje é local e de mentira; o
   Supabase entra trocando só essa fonte (contrato no código: listar, confirmar, atualizar, remover, assinar).
 - Chegada em tempo real = evento `assinar`; a tela ignora eventos do próprio aparelho (`quem`).
