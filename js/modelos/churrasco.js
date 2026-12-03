@@ -1,25 +1,24 @@
 /* =====================================================================
-   MODELO CHURRASCO  (convite real da célula): A CHURRASQUEIRA
-   Jeito próprio: uma churrasqueira vista de cima, com brasa viva e fumaça subindo.
-   Cada pessoa que confirma ganha um ESPETO na grelha, com o nome embaixo. Quem já confirmou
-   fica à vista de todo mundo, e quem chega depois aparece sozinho (hoje simulado; depois, do banco).
-   Passos (uma frase por vez, embaixo): nome → espeto → bebida → Pix → pronto.
-   Sem acompanhantes (cada pessoa, um espeto).
+   MODELO CHURRASCO  (convite real da célula): O CARTAZ DA BRASA
+   Jeito próprio, diferente de todos os outros: uma página ESCURA que se rola, como um cartaz de
+   churrascaria. No topo, o nome em letras enormes e fogo aceso. Embaixo, "Quem vai": uma lista de
+   espetos que CRESCE a cada confirmação (sem limite de vagas). A pessoa escreve o nome na própria
+   linha de entrada, o espeto dela desliza para a lista e a página segue sozinha: bebida, Pix, pronto.
+   Quem chega depois aparece na lista na hora (hoje simulado; depois, do banco de dados).
+   Sem acompanhantes: cada pessoa, um espeto.
 
-   Onde ficam os dados de verdade:  FONTE (seção 2). Hoje é uma fonte local de mentira;
-   depois ela é trocada por uma que fala com o Supabase, sem mexer no resto do arquivo.
    Para ver o "pessoal chegando" sem banco, abra a página com ?demo no final do endereço.
 
    Mapa do arquivo
-   0. CONTEÚDO .......... data, hora, local, valor, Pix, vagas (troque aqui)
+   0. CONTEÚDO .......... data, hora, local, valor, Pix (troque aqui)
    1. AJUSTES ........... tempos do movimento
    2. FONTE DE DADOS .... quem confirmou (local agora; Supabase depois)
-   3. Desenhos .......... espeto, ícones de bebida
+   3. Desenhos .......... espeto, ícones de bebida, chamas
    4. Marcação .......... o HTML do convite
    5. Montar/desmontar .. o que a página chama (destruir)
-   6. Etapas e grelha ... trocar a frase, pintar espetos, ouvir quem chega
-   7. Respostas ......... nome, espeto, bebida, Pix
-   8. Efeitos ........... brasa, fumaça, faíscas, festa final
+   6. Etapas e lista .... trocar de bloco, desenhar linhas, ouvir quem chega
+   7. Respostas ......... nome, bebida, Pix
+   8. Fogo e efeitos .... chamas, brasas, faíscas
    ===================================================================== */
 (() => {
   const K = window.Kit;
@@ -27,53 +26,53 @@
 
   /* ---------- 0. CONTEÚDO (troque aqui) ---------- */
   const DADOS = {
-    titulo: "Churrasco da célula",
+    titulo: "Churrasco",
+    subtitulo: "da célula",
     data: { ano: 2026, mes: 12, dia: 5 },     // 5 de dezembro de 2026
     hora: "12h00",
-    local: "Local a definir",                 // quando decidir: "Chácara do João · Rua das Flores, 120"
+    local: "A definir",                       // quando decidir: "Chácara do João · Rua das Flores, 120"
     valor: "R$ 25",
-    pix: "pix@exemplo.com",                   // TROQUE pela chave Pix de verdade
-    vagas: 14,                                // quantos espetos cabem na grelha (número par)
+    pix: "44999071031",                       // o que é copiado (só números)
+    pixLegivel: "(44) 99907-1031",            // o que aparece escrito
+    pixTipo: "celular",
     bebidas: ["Refrigerante", "Suco", "Água", "Outra"],
-    // Pessoas de mentira, só para a grelha não nascer vazia no teste. Com o banco, isto some.
+    // Pessoas de mentira, só para a lista não nascer vazia no teste. Com o banco, isto some.
     exemplo: [
-      { lugar: 1, nome: "Ana", bebida: "Suco" },
-      { lugar: 4, nome: "Davi", bebida: "Refrigerante" },
-      { lugar: 7, nome: "Bia", bebida: null },
-      { lugar: 10, nome: "Léo", bebida: "Água" },
+      { nome: "Ana", bebida: "Suco" },
+      { nome: "Davi", bebida: "Refrigerante" },
+      { nome: "Bia", bebida: null },
+      { nome: "Léo", bebida: "Água" },
     ],
     // Nomes que "chegam" no modo ?demo
     chegando: ["Caio", "Duda", "Gabi", "Nando", "Lara", "Téo", "Mari", "Rafa", "Pri", "Joel"],
   };
-  const ETAPAS = ["nome", "lugar", "bebida", "pix", "fim"];
-  const CARNES = ["#b5472f", "#d99a5b", "#8f3a28", "#7da24f"];   // cores dos pedaços (gira por espeto)
+  const CARNES = ["#c0462d", "#e0a35f", "#8f3a28", "#7da24f"];   // cores dos pedaços (gira por espeto)
 
   /* ---------- 1. AJUSTES ---------- */
   const AJ = {
-    pausa: 650,                // ms entre uma resposta e a próxima etapa
+    pausa: 600,                // ms entre uma resposta e o próximo bloco
     demoCada: 3200,            // ms entre uma pessoa e outra no modo ?demo
-    pouso: 0.38,               // quanto demora o espeto para pousar na grelha (s)
+    faiscaCada: [380, 900],    // ms entre uma faísca e outra no fogo
   };
 
   /* ---------- 2. FONTE DE DADOS ---------- */
   // Contrato (é o que o Supabase vai cumprir depois):
-  //   listar()                      → Promise<[pessoa]>
-  //   confirmar({nome, lugar}, quem)→ Promise<pessoa>   (rejeita "lugar-tomado" se já tem alguém)
-  //   atualizar(id, campos, quem)   → Promise<pessoa>   (bebida, pago)
-  //   remover(id, quem)             → Promise
-  //   assinar(fn)                   → função que cancela; fn({tipo: "entrou"|"mudou"|"saiu", pessoa})
+  //   listar()                       → Promise<[pessoa]>        (na ordem em que confirmaram)
+  //   confirmar({nome}, quem)        → Promise<pessoa>
+  //   atualizar(id, campos, quem)    → Promise<pessoa>          (bebida, pago)
+  //   remover(id, quem)              → Promise
+  //   assinar(fn)                    → função que cancela; fn({tipo: "entrou"|"mudou"|"saiu", pessoa, quem})
   // "quem" identifica quem fez a mudança, para a tela não reagir ao próprio gesto como se fosse de outro.
-  // pessoa = { id, nome, lugar, bebida, pago }
+  // pessoa = { id, nome, bebida, pago }
   function criarFonteLocal() {
     let n = 0;
-    let pessoas = DADOS.exemplo.map((p) => ({ id: "ex" + (++n), nome: p.nome, lugar: p.lugar, bebida: p.bebida, pago: false }));
+    let pessoas = DADOS.exemplo.map((p) => ({ id: "ex" + (++n), nome: p.nome, bebida: p.bebida, pago: false }));
     const ouvintes = new Set();
     const emitir = (tipo, pessoa, quem) => ouvintes.forEach((f) => f({ tipo, pessoa: { ...pessoa }, quem }));
     return {
       listar: async () => pessoas.map((p) => ({ ...p })),
-      confirmar: async ({ nome, lugar }, quem) => {
-        if (pessoas.some((p) => p.lugar === lugar)) throw new Error("lugar-tomado");
-        const p = { id: "p" + (++n), nome, lugar, bebida: null, pago: false };
+      confirmar: async ({ nome }, quem) => {
+        const p = { id: "p" + (++n), nome, bebida: null, pago: false };
         pessoas.push(p);
         emitir("entrou", p, quem);
         return { ...p };
@@ -98,32 +97,45 @@
   // Um espeto deitado: cabo, palito e quatro pedaços.
   function desenhoEspeto(i) {
     const c = [0, 1, 2, 3].map((k) => CARNES[(i + k) % CARNES.length]);
-    const pedacos = [22, 40, 58, 76].map((x, k) => `<rect x="${x}" y="5" width="15" height="14" rx="5" fill="${c[k]}"/>`).join("");
-    return `<svg class="ch-espeto" viewBox="0 0 100 24" aria-hidden="true" focusable="false">
-      <rect x="6" y="10.9" width="90" height="2.3" rx="1.2" fill="#dcc196"/>
-      <rect x="1" y="9.4" width="14" height="5.2" rx="2.6" fill="#a97b4a"/>${pedacos}</svg>`;
+    const pedacos = [24, 42, 60, 78].map((x, k) => `<rect x="${x}" y="4.5" width="15" height="15" rx="5.5" fill="${c[k]}"/>`).join("");
+    return `<svg viewBox="0 0 100 24" aria-hidden="true" focusable="false">
+      <rect x="6" y="10.9" width="92" height="2.3" rx="1.2" fill="#e3c99d"/>
+      <rect x="1" y="9.4" width="15" height="5.2" rx="2.6" fill="#a97b4a"/>${pedacos}</svg>`;
   }
-  const VAZIO = '<svg class="ch-vazio" viewBox="0 0 100 24" aria-hidden="true" focusable="false"><rect x="3" y="3.5" width="94" height="17" rx="8.5" fill="none" stroke="#f2e4d0" stroke-width="1.3" stroke-dasharray="3 3"/><path d="M50 8.2v7.6M46.2 12h7.6" stroke="#f2e4d0" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const ICONES = {
     "Refrigerante": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8.5" y="9" width="7" height="13" rx="2.2"/><rect x="10.3" y="2.5" width="3.4" height="7" rx="1.2"/></svg>',
     "Suco": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8h12l-1.6 13H7.6z"/><path d="M14.5 8l2-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     "Água": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5c3.2 4.2 6 7.4 6 11a6 6 0 0 1-12 0c0-3.6 2.8-6.8 6-11z"/></svg>',
     "Outra": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4L12 19.5l-2.4-6.1L3.5 11l6.1-2.4z"/></svg>',
   };
-  // O espeto mostra só o primeiro nome (cabe na grelha); o nome inteiro fica guardado.
-  const primeiroNome = (nome) => String(nome).trim().split(" ")[0].slice(0, 10);
+  const SETA = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // O espeto mostra só o primeiro nome (cabe na lista); o nome inteiro fica guardado.
+  const primeiroNome = (nome) => String(nome).trim().split(" ")[0].slice(0, 14);
+
+  // Fogo: chamas em três camadas (vermelho, laranja, amarelo) sobre uma cama de brasas.
+  // Cada chama é desenhada com a base em (0,0) e cresce para cima; o grupo de fora só posiciona.
+  const CHAMAS = [[20, 0.74], [66, 1.04], [116, 0.84], [172, 1.3], [228, 1.0], [284, 1.2], [338, 0.8], [382, 0.64]];
+  const BRASAS_PT = [12, 40, 66, 95, 122, 150, 178, 205, 232, 260, 288, 315, 342, 370, 392];
+  const COR_BRASA = ["#5a2310", "#ff6a1a", "#c2410c", "#ffb02e", "#8a3314"];
+  function desenhoFogo(id) {
+    const chamas = CHAMAS.map(([x, s]) => `
+      <g transform="translate(${x} 190) scale(${s})"><g class="ch-chama">
+        <path fill="url(#${id}-g)" d="M0 -140C6 -112 38 -88 38 -48C38 -18 22 0 0 0C-22 0 -38 -18 -38 -50C-38 -74 -24 -88 -18 -108C-14 -96 -8 -90 -4 -92C-2 -110 -6 -126 0 -140Z"/>
+        <path fill="#ff8a1f" d="M0 -92C4 -74 26 -60 26 -34C26 -14 15 0 0 0C-15 0 -26 -14 -26 -34C-26 -50 -17 -58 -12 -72C-9 -64 -5 -60 -2 -62C-1 -74 -4 -84 0 -92Z"/>
+        <path fill="#ffd36b" d="M0 -52C3 -42 15 -34 15 -19C15 -8 8 0 0 0C-8 0 -15 -8 -15 -19C-15 -28 -10 -33 -7 -41C-5 -37 -3 -35 -1 -36C0 -43 -2 -47 0 -52Z"/>
+      </g></g>`).join("");
+    const brasas = BRASAS_PT.map((x, k) => `<circle class="ch-brasa-pt" cx="${x}" cy="${192 + (k % 3)}" r="${5 + (k * 7) % 5}" fill="${COR_BRASA[k % COR_BRASA.length]}"/>`).join("");
+    return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="${id}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset="1" stop-color="#e23b2e"/></linearGradient>
+        <linearGradient id="${id}-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a1a"/><stop offset="1" stop-color="#3a160a"/></linearGradient>
+      </defs>
+      <rect x="0" y="186" width="400" height="14" fill="url(#${id}-b)"/>
+      ${chamas}${brasas}</svg><div class="ch-faiscas"></div>`;
+  }
 
   /* ---------- 4. Marcação ---------- */
-  // Posição de cada espeto, em % da grelha: duas colunas, de cima para baixo.
-  function posicao(i) {
-    const linhas = DADOS.vagas / 2;
-    const passo = linhas > 1 ? 81 / (linhas - 1) : 0;
-    return { x: i % 2 === 0 ? 26 : 74, y: 9.5 + Math.floor(i / 2) * passo };
-  }
-  const BRASAS = [[22, 10], [72, 8], [42, 26], [82, 30], [18, 46], [60, 50], [32, 70], [78, 74], [50, 90]];
-  const FUMACAS = [[28, 0], [50, 1.4], [70, 2.8]];
-
   function infoData() {
     const { ano, mes, dia } = DADOS.data;
     const d = new Date(ano, mes - 1, dia, 12);
@@ -137,94 +149,70 @@
   }
 
   function marcacao(info) {
-    const slots = Array.from({ length: DADOS.vagas }, (_, i) => {
-      const p = posicao(i);
-      return `
-      <div class="ch-pos" style="--x:${p.x};--y:${p.y}">
-        <button type="button" class="ch-lugar livre" data-seat="${i}" aria-label="Espeto vazio. Escolher este">
-          ${VAZIO}${desenhoEspeto(i)}
-          <span class="ch-etq" aria-hidden="true"></span>
-          <span class="ch-selo" aria-hidden="true"></span>
-        </button>
-      </div>`;
-    }).join("");
-    const brasas = BRASAS.map(([x, y]) => `<i class="ch-brasa" style="--x:${x};--y:${y}"></i>`).join("");
-    const fumacas = FUMACAS.map(([x]) => `<i style="--x:${x}"></i>`).join("");
-    const progresso = ETAPAS.map(() => "<i></i>").join("");
     const falta = info.dias > 1 ? `faltam <b data-dias>${info.dias}</b> dias`
       : info.dias === 1 ? "é <b>amanhã</b>" : info.dias === 0 ? "é <b>hoje</b>" : "já <b>foi</b>";
     const opcoes = DADOS.bebidas.map((b) => `<button type="button" class="ch-opc" data-bebida="${esc(b)}"><span class="ch-opc-ico">${ICONES[b] || ""}</span>${esc(b)}</button>`).join("");
 
     return `
 <div class="ch" data-fase="nome">
-  <header class="ch-topo">
-    <div class="ch-linha1">
-      <h2 class="ch-evento">${esc(DADOS.titulo)}</h2>
+  <header class="ch-hero">
+    <div class="ch-hero-topo">
+      <p class="ch-tag">Convite</p>
       <p class="ch-falta">${falta}</p>
     </div>
-    <p class="ch-quando">${info.semana}, ${info.curta} · ${esc(DADOS.hora)}</p>
-    <p class="ch-onde">${esc(DADOS.local)}</p>
-    <div class="ch-progresso" aria-hidden="true">${progresso}</div>
+    <h1 class="ch-titulo"><span class="ch-t1">${esc(DADOS.titulo)}</span><span class="ch-t2">${esc(DADOS.subtitulo)}</span></h1>
+    <dl class="ch-spec">
+      <div><dt>Quando</dt><dd>${info.semana}, ${info.curta} · ${esc(DADOS.hora)}</dd></div>
+      <div><dt>Onde</dt><dd>${esc(DADOS.local)}</dd></div>
+      <div><dt>Cada um leva</dt><dd>${esc(DADOS.valor)} + uma bebida</dd></div>
+    </dl>
+    <div class="ch-fogo" data-fogo="hero" aria-hidden="true">${desenhoFogo("fh")}</div>
   </header>
 
-  <div class="ch-palco">
-    <p class="ch-conta"><b data-n>0</b> <span data-n-rot>confirmados</span></p>
-    <div class="ch-grelha" role="group" aria-label="Churrasqueira com os espetos de quem vai">
-      <div class="ch-fumaca" aria-hidden="true">${fumacas}</div>
-      <div class="ch-corpo" aria-hidden="true">
-        <div class="ch-brasas">${brasas}</div>
-        <div class="ch-barras"></div>
-        <div class="ch-halo"></div>
-      </div>
-      ${slots}
-      <div class="ch-fx" aria-hidden="true"></div>
+  <section class="ch-lista" aria-label="Quem vai">
+    <div class="ch-lista-topo">
+      <h2 class="ch-h2">Quem vai</h2>
+      <p class="ch-conta"><b data-n>0</b> no churrasco</p>
     </div>
-  </div>
+    <ul class="ch-espetos" data-lista></ul>
 
-  <section class="ch-painel" aria-label="Seu convite">
-
-    <div class="ch-passo" data-passo="nome">
-      <h3 class="ch-q">Como você se chama?</h3>
-      <p class="ch-ajuda">Só o primeiro nome já basta.</p>
-      <label class="ch-campo"><span class="sr-only">Seu nome</span>
-        <input type="text" data-nome maxlength="14" autocomplete="given-name" placeholder="Seu nome">
-      </label>
-      <div class="ch-acoes">
-        <button type="button" class="ch-btn" data-continuar disabled>Quero ir</button>
-        <button type="button" class="ch-link" data-nao>Não posso ir</button>
-      </div>
+    <div class="ch-entrar-bloco" data-passo="nome">
+      <form class="ch-entrar" data-form>
+        <span class="ch-mais" aria-hidden="true">+</span>
+        <label class="ch-campo"><span class="sr-only">Seu nome</span>
+          <input type="text" data-nome maxlength="14" autocomplete="given-name" placeholder="Seu nome">
+        </label>
+        <button type="submit" class="ch-ir" data-continuar disabled aria-label="Entrar na lista">${SETA}</button>
+      </form>
+      <button type="button" class="ch-link" data-nao>Não vou conseguir ir</button>
     </div>
+  </section>
 
-    <div class="ch-passo" data-passo="lugar" hidden>
-      <h3 class="ch-q">Escolha o seu espeto na grelha.</h3>
-      <p class="ch-ajuda">Toque num espeto vazio.</p>
+  <section class="ch-bloco" data-passo="bebida" hidden>
+    <h2 class="ch-h2">O que você leva pra beber?</h2>
+    <p class="ch-ajuda" data-ja-tem>Cada um leva uma bebida.</p>
+    <div class="ch-opcoes">${opcoes}</div>
+  </section>
+
+  <section class="ch-bloco" data-passo="pix" hidden>
+    <p class="ch-valor">${esc(DADOS.valor)}</p>
+    <h2 class="ch-h2">Pix do churrasco</h2>
+    <p class="ch-ajuda">Chave Pix (${esc(DADOS.pixTipo)}): <b>${esc(DADOS.pixLegivel)}</b></p>
+    <div class="ch-acoes">
+      <button type="button" class="ch-btn" data-pix="copiar">Copiar chave Pix</button>
+      <button type="button" class="ch-link" data-pix="depois">Pago depois</button>
     </div>
+  </section>
 
-    <div class="ch-passo" data-passo="bebida" hidden>
-      <h3 class="ch-q">O que você leva para beber?</h3>
-      <p class="ch-ajuda" data-ja-tem>Cada um leva uma bebida.</p>
-      <div class="ch-opcoes">${opcoes}</div>
+  <section class="ch-bloco ch-fim" data-passo="fim" hidden>
+    <h2 class="ch-h2 ch-h2-grande" data-ok-titulo>Tudo certo.</h2>
+    <ul class="ch-resumo" data-resumo></ul>
+    <div class="ch-contagem">
+      <div><b data-n-conf>0</b><span>confirmados</span></div>
+      <div><b data-n-beb>0</b><span>bebidas garantidas</span></div>
     </div>
-
-    <div class="ch-passo" data-passo="pix" hidden>
-      <h3 class="ch-q">${esc(DADOS.valor)} do churrasco.</h3>
-      <p class="ch-ajuda">Chave Pix: <b>${esc(DADOS.pix)}</b></p>
-      <div class="ch-acoes">
-        <button type="button" class="ch-btn" data-pix="copiar">Copiar Pix</button>
-        <button type="button" class="ch-link" data-pix="depois">Pago depois</button>
-      </div>
-    </div>
-
-    <div class="ch-passo ch-fim" data-passo="fim" hidden>
-      <h3 class="ch-q" data-ok-titulo>Tudo certo.</h3>
-      <ul class="ch-resumo" data-resumo></ul>
-      <div class="ch-contagem">
-        <div><b data-n-conf>0</b><span>confirmados</span></div>
-        <div><b data-n-beb>0</b><span>bebidas garantidas</span></div>
-      </div>
-      <button type="button" class="ch-link" data-reiniciar>Refazer</button>
-    </div>
-
+    <div class="ch-fogo ch-fogo-fim" data-fogo="fim" aria-hidden="true">${desenhoFogo("ff")}</div>
+    <button type="button" class="ch-link ch-refazer" data-reiniciar>Refazer</button>
   </section>
 
   <p class="sr-only" aria-live="polite" data-aviso></p>
@@ -236,39 +224,42 @@
     let raiz = null;
     let estado = null;
     let fonte = null;
+    let fogos = [];
     let limpezas = [];
     let timers = [];
     const quem = "tela-" + Math.random().toString(36).slice(2);
     const $ = (s) => raiz.querySelector(s);
     const $$ = (s) => [...raiz.querySelectorAll(s)];
     const depois = (ms, fn) => { timers.push(setTimeout(() => { if (raiz) fn(); }, K.semMov() ? 0 : ms)); };
-    const lugar = (i) => $(`.ch-lugar[data-seat="${i}"]`);
+    const linha = (id) => $(`.ch-linha[data-id="${id}"]`);
     const demo = new URLSearchParams(location.search).has("demo");
+    const aviso = (t) => { const a = raiz && $("[data-aviso]"); if (a) a.textContent = t; };
 
     function iniciar() {
-      estado = { fase: "nome", resp: null, nome: "", meuId: null, meuLugar: null, bebida: null, pix: null, pessoas: [], ocupado: false };
+      estado = { fase: "nome", resp: null, nome: "", meuId: null, bebida: null, pix: null, pessoas: [], ocupado: false, contador: 0 };
       fonte = criarFonteLocal();
       alvo.innerHTML = marcacao(infoData());
       raiz = alvo.querySelector(".ch");
       raiz.addEventListener("click", aoClicar);
       raiz.addEventListener("input", aoDigitar);
-      raiz.addEventListener("keydown", aoTecla);
-      if (window.gsap) limpezas.push(K.toqueMola(raiz, ".ch-btn, .ch-link, .ch-opc"));
+      raiz.addEventListener("submit", aoEnviar);
+      if (window.gsap) limpezas.push(K.toqueMola(raiz, ".ch-btn, .ch-link, .ch-opc, .ch-ir"));
       limpezas.push(fonte.assinar(aoMudar));
-      atualizarProgresso();
       fonte.listar().then((lista) => {
         if (!raiz) return;
         estado.pessoas = lista;
-        lista.forEach((p) => pintar(p, false));
+        lista.forEach((p) => adicionar(p, false));
         atualizarContagem(false);
         entrada();
-        if (demo) agendarChegada(2200);
+        if (demo) agendarChegada(2400);
       });
     }
 
     function parar() {
       timers.forEach(clearTimeout);
       timers = [];
+      fogos.forEach((f) => f.parar());
+      fogos = [];
       limpezas.forEach((f) => f());
       limpezas = [];
       if (window.gsap && raiz) gsap.killTweensOf(raiz.querySelectorAll("*"));
@@ -282,9 +273,7 @@
     function aoClicar(e) {
       const b = e.target.closest("button, a");
       if (!b || !raiz.contains(b)) return;
-      if (b.matches(".ch-lugar")) clicouEspeto(Number(b.dataset.seat));
-      else if (b.matches("[data-continuar]")) continuarNome();
-      else if (b.matches("[data-nao]")) naoVou();
+      if (b.matches("[data-nao]")) naoVou();
       else if (b.matches("[data-bebida]")) escolherBebida(b.dataset.bebida);
       else if (b.matches("[data-pix]")) pix(b.dataset.pix);
       else if (b.matches("[data-reiniciar]")) { parar(); iniciar(); }
@@ -295,75 +284,74 @@
       $("[data-continuar]").disabled = e.target.value.trim().length === 0;
     }
 
-    function aoTecla(e) {
-      if (e.key === "Enter" && e.target.matches("[data-nome]")) { e.preventDefault(); continuarNome(); }
+    function aoEnviar(e) {
+      e.preventDefault();
+      entrar();
     }
 
-    /* ---------- 6. Etapas e grelha ---------- */
-    function atualizarProgresso() {
-      const n = ETAPAS.indexOf(estado.fase);
-      $$(".ch-progresso i").forEach((t, k) => t.classList.toggle("feito", k <= n));
-    }
-
-    // Troca a frase de baixo. A grelha só encolhe no final (por transform, sem animar o layout).
+    /* ---------- 6. Etapas e lista ---------- */
+    // Troca de bloco: o anterior some, o novo aparece e a página rola até ele.
     function irFase(nome) {
       if (estado.fase === nome) return;
       const atual = $(`[data-passo="${estado.fase}"]`);
       const prox = $(`[data-passo="${nome}"]`);
-      const antes = nome === "fim" && !K.semMov() ? $(".ch-grelha").getBoundingClientRect() : null;
       estado.fase = nome;
       raiz.dataset.fase = nome;
-      atualizarProgresso();
       prox.hidden = false;
-      $(".ch-painel").scrollTop = 0;
       if (nome === "bebida") atualizarJaTem();
-      if (antes) encolherGrelha(antes);
       if (K.semMov()) atual.hidden = true;
       else {
-        gsap.timeline({ onComplete: () => { atual.hidden = true; gsap.set([atual, prox], { clearProps: "transform,opacity,visibility" }); } })
-          .to(atual, { y: -8, autoAlpha: 0, duration: 0.2, ease: "power2.in" })
-          .fromTo(prox, { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, ease: "power3.out" }, 0.15);
+        gsap.to(atual, { autoAlpha: 0, y: -6, duration: 0.2, ease: "power2.in", onComplete: () => { atual.hidden = true; gsap.set(atual, { clearProps: "transform,opacity,visibility" }); } });
+        gsap.fromTo(prox, { y: 18, autoAlpha: 0, filter: "blur(4px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)", duration: 0.45, delay: 0.15, ease: "power3.out", clearProps: "transform,opacity,visibility,filter" });
       }
-      $("[data-aviso]").textContent = prox.querySelector(".ch-q").textContent;
+      const t = prox.querySelector("h2");
+      if (t) aviso(t.textContent);
+      depois(120, () => { if (prox.scrollIntoView) prox.scrollIntoView({ behavior: K.semMov() ? "auto" : "smooth", block: "center" }); });
       if (nome === "fim") fim();
     }
 
-    function encolherGrelha(antes) {
-      const g = $(".ch-grelha");
-      const agora = g.getBoundingClientRect();
-      if (!antes.width || !agora.width) return;
-      gsap.fromTo(g,
-        { x: antes.left + antes.width / 2 - (agora.left + agora.width / 2), y: antes.top + antes.height / 2 - (agora.top + agora.height / 2), scale: antes.width / agora.width },
-        { x: 0, y: 0, scale: 1, duration: 0.6, ease: "power3.inOut", clearProps: "transform" });
+    // Desenha uma pessoa na lista (e anima se acabou de chegar).
+    function adicionar(p, animar) {
+      const lista = $("[data-lista]");
+      const bloco = $('.ch-entrar-bloco[data-passo="nome"]');
+      const mover = animar && !K.semMov() && !bloco.hidden;
+      const antes = mover ? bloco.getBoundingClientRect().top : 0;
+
+      const li = document.createElement("li");
+      li.className = "ch-linha" + (p.id === estado.meuId ? " meu" : "");
+      li.dataset.id = p.id;
+      const sk = document.createElement("span");
+      sk.className = "ch-sk";
+      sk.innerHTML = desenhoEspeto(estado.contador++);
+      const nome = document.createElement("span");
+      nome.className = "ch-nome";
+      nome.textContent = primeiroNome(p.nome);
+      const beb = document.createElement("span");
+      beb.className = "ch-beb";
+      beb.setAttribute("aria-hidden", "true");
+      const fx = document.createElement("span");
+      fx.className = "ch-fx";
+      fx.setAttribute("aria-hidden", "true");
+      li.append(sk, nome, beb, fx);
+      lista.append(li);
+      pintarBebida(li, p.bebida);
+
+      if (!animar || K.semMov()) return;
+      gsap.fromTo(li, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "power2.out", clearProps: "opacity,visibility" });
+      gsap.fromTo(sk, { xPercent: -40 }, { xPercent: 0, duration: 0.5, ease: "power3.out", clearProps: "transform" });
+      gsap.from(nome, { x: -10, autoAlpha: 0, duration: 0.35, delay: 0.15, ease: "power3.out", clearProps: "transform,opacity,visibility" });
+      faiscasLinha(li, 6);
+      if (mover) {
+        const agora = bloco.getBoundingClientRect().top;
+        if (antes !== agora) gsap.fromTo(bloco, { y: antes - agora }, { y: 0, duration: 0.4, ease: "power3.out", clearProps: "transform" });
+      }
     }
 
-    // Mostra uma pessoa na grelha (idempotente: pintar de novo a mesma pessoa só atualiza).
-    function pintar(p, animar) {
-      const b = lugar(p.lugar);
-      if (!b) return;
-      const novo = b.classList.contains("livre");
-      b.classList.remove("livre");
-      b.classList.add(p.id === estado.meuId ? "meu" : "outro");
-      b.disabled = true;
-      b.dataset.id = p.id;
-      b.setAttribute("aria-label", `Espeto de ${p.nome}${p.bebida ? `, leva ${p.bebida}` : ""}`);
-      b.querySelector(".ch-etq").textContent = primeiroNome(p.nome);
-      b.querySelector(".ch-selo").innerHTML = p.bebida ? (ICONES[p.bebida] || "") : "";
-      b.querySelector(".ch-selo").classList.toggle("tem", !!p.bebida);
-      if (novo && animar) pousar(p.lugar);
-    }
-
-    function limpar(i) {
-      const b = lugar(i);
-      if (!b) return;
-      b.classList.remove("meu", "outro");
-      b.classList.add("livre");
-      b.disabled = false;
-      delete b.dataset.id;
-      b.setAttribute("aria-label", "Espeto vazio. Escolher este");
-      b.querySelector(".ch-etq").textContent = "";
-      b.querySelector(".ch-selo").innerHTML = "";
-      b.querySelector(".ch-selo").classList.remove("tem");
+    function pintarBebida(li, bebida) {
+      const beb = li.querySelector(".ch-beb");
+      beb.innerHTML = bebida ? (ICONES[bebida] || "") : "";
+      beb.title = bebida || "";
+      beb.classList.toggle("tem", !!bebida);
     }
 
     // Alguém (de outro aparelho, ou o modo ?demo) entrou, mudou ou saiu.
@@ -371,15 +359,17 @@
       if (!raiz || autor === quem) return;
       if (tipo === "entrou") {
         estado.pessoas.push(pessoa);
-        pintar(pessoa, true);
-        $("[data-aviso]").textContent = `${pessoa.nome} confirmou presença`;
+        adicionar(pessoa, true);
+        aviso(`${pessoa.nome} confirmou presença`);
       } else if (tipo === "mudou") {
         const k = estado.pessoas.findIndex((x) => x.id === pessoa.id);
         if (k >= 0) estado.pessoas[k] = pessoa;
-        pintar(pessoa, false);
+        const li = linha(pessoa.id);
+        if (li) { pintarBebida(li, pessoa.bebida); if (pessoa.bebida) pop(li.querySelector(".ch-beb")); }
       } else if (tipo === "saiu") {
         estado.pessoas = estado.pessoas.filter((x) => x.id !== pessoa.id);
-        limpar(pessoa.lugar);
+        const li = linha(pessoa.id);
+        if (li) li.remove();
       }
       atualizarContagem(true);
       if (estado.fase === "bebida") atualizarJaTem();
@@ -388,14 +378,13 @@
     function atualizarContagem(animar) {
       const n = estado.pessoas.length;
       const el = $("[data-n]");
-      $("[data-n-rot]").textContent = n === 1 ? "confirmado" : "confirmados";
       if (animar && !K.semMov()) {
         const o = { v: Number(el.textContent) || 0 };
         gsap.to(o, { v: n, duration: 0.4, ease: "power2.out", snap: { v: 1 }, overwrite: "auto", onUpdate: () => (el.textContent = o.v) });
       } else el.textContent = n;
     }
 
-    // "Já tem: Refrigerante ×2, Suco ×1." (ajuda a não ter só refri).
+    // "Já vão: Refrigerante ×2, Suco ×1." (ajuda a não ter só refri).
     function atualizarJaTem() {
       const cont = {};
       estado.pessoas.forEach((p) => { if (p.bebida) cont[p.bebida] = (cont[p.bebida] || 0) + 1; });
@@ -403,14 +392,12 @@
       $("[data-ja-tem]").textContent = lista ? `Já vão: ${lista}.` : "Ninguém escolheu ainda. Cada um leva uma bebida.";
     }
 
-    // Modo ?demo: o pessoal vai chegando, um de cada vez, até a grelha encher.
+    // Modo ?demo: o pessoal vai chegando, um de cada vez.
     function chegando() {
-      const livres = $$(".ch-lugar.livre").map((b) => Number(b.dataset.seat)).filter((i) => i !== estado.meuLugar);
       const usados = new Set(estado.pessoas.map((p) => p.nome));
       const nome = DADOS.chegando.find((n) => !usados.has(n));
-      if (!livres.length || !nome) return;
-      const i = livres[Math.floor(Math.random() * livres.length)];
-      fonte.confirmar({ nome, lugar: i }, "demo")
+      if (!nome) return;
+      fonte.confirmar({ nome }, "demo")
         .then((p) => fonte.atualizar(p.id, { bebida: DADOS.bebidas[Math.floor(Math.random() * DADOS.bebidas.length)] }, "demo"))
         .catch(() => {});
       agendarChegada(AJ.demoCada);
@@ -422,43 +409,35 @@
     }
 
     /* ---------- 7. Respostas ---------- */
-    function continuarNome() {
-      if (estado.fase !== "nome" || estado.resp) return;
-      const nome = $("[data-nome]").value.trim().replace(/\s+/g, " ");
+    function entrar() {
+      if (estado.fase !== "nome" || estado.ocupado || estado.meuId) return;
+      const campo = $("[data-nome]");
+      const nome = campo.value.trim().replace(/\s+/g, " ").slice(0, 14);
       if (!nome) return;
-      estado.nome = nome;
-      estado.resp = "sim";
-      irFase("lugar");
-    }
-
-    function naoVou() {
-      if (estado.fase !== "nome" || estado.resp) return;
-      estado.resp = "nao";
-      irFase("fim");
-    }
-
-    // Toque num espeto vazio: ele é seu.
-    function clicouEspeto(i) {
-      if (estado.fase !== "lugar" || estado.ocupado || estado.meuLugar !== null) return;
-      const b = lugar(i);
-      if (!b || !b.classList.contains("livre")) return;
       estado.ocupado = true;
-      fonte.confirmar({ nome: estado.nome, lugar: i }, quem).then((p) => {
+      estado.nome = nome;
+      campo.disabled = true;
+      fonte.confirmar({ nome }, quem).then((p) => {
         if (!raiz) return;
         estado.ocupado = false;
         estado.meuId = p.id;
-        estado.meuLugar = i;
+        estado.resp = "sim";
         estado.pessoas.push(p);
-        pintar(p, true);
+        adicionar(p, true);
         atualizarContagem(true);
         depois(AJ.pausa, () => irFase("bebida"));
       }).catch(() => {
         if (!raiz) return;
         estado.ocupado = false;
-        // Alguém pegou esse espeto no mesmo instante: balança e deixa escolher outro.
-        balancar(b);
-        $("[data-aviso]").textContent = "Esse espeto acabou de ser escolhido. Escolha outro.";
+        campo.disabled = false;
+        aviso("Não deu para confirmar agora. Tente de novo.");
       });
+    }
+
+    function naoVou() {
+      if (estado.fase !== "nome" || estado.ocupado || estado.meuId) return;
+      estado.resp = "nao";
+      irFase("fim");
     }
 
     function escolherBebida(b) {
@@ -466,8 +445,8 @@
       estado.bebida = b;
       const eu = estado.pessoas.find((p) => p.id === estado.meuId);
       if (eu) eu.bebida = b;
-      pintar(eu || { id: estado.meuId, nome: estado.nome, lugar: estado.meuLugar, bebida: b }, false);
-      pop(lugar(estado.meuLugar).querySelector(".ch-selo"));
+      const li = linha(estado.meuId);
+      if (li) { pintarBebida(li, b); pop(li.querySelector(".ch-beb")); }
       fonte.atualizar(estado.meuId, { bebida: b }, quem).catch(() => {});
       depois(AJ.pausa, () => irFase("pix"));
     }
@@ -478,8 +457,7 @@
         estado.pix = "copiado";
         const ok = await K.copiar(DADOS.pix);
         if (!raiz) return;   // fechou enquanto copiava
-        const bt = $('[data-pix="copiar"]');
-        bt.textContent = ok ? "Pix copiado" : "Copie a chave acima";
+        $('[data-pix="copiar"]').textContent = ok ? "Chave copiada" : "Copie a chave acima";
         fonte.atualizar(estado.meuId, { pago: true }, quem).catch(() => {});
         depois(900, () => irFase("fim"));
       } else {
@@ -488,10 +466,10 @@
       }
     }
 
-    /* ---------- 8. Fim e efeitos ---------- */
+    /* ---------- 8. Fogo e efeitos ---------- */
     function fim() {
       const nao = estado.resp === "nao";
-      $("[data-ok-titulo]").textContent = nao ? "Obrigado por avisar." : `Tudo certo, ${primeiroNome(estado.nome)}.`;
+      $("[data-ok-titulo]").textContent = nao ? "Obrigado por avisar." : `Te vejo lá, ${primeiroNome(estado.nome)}.`;
       const li = (k, v) => `<li><span>${k}</span><b>${v}</b></li>`;
       const info = infoData();
       $("[data-resumo]").innerHTML = nao
@@ -505,94 +483,131 @@
       const total = estado.pessoas.length;
       K.contar($("[data-n-conf]"), Math.max(0, total - (nao ? 0 : 1)), total, { atraso: 0.5 });
       K.contar($("[data-n-beb]"), 0, estado.pessoas.filter((p) => p.bebida).length, { atraso: 0.5 });
-      if (!nao) depois(450, festaNaGrelha);
-    }
-
-    // Um espeto pousa na grelha: cai um pouquinho, assenta e solta faíscas.
-    function pousar(i) {
-      if (K.semMov()) return;
-      const b = lugar(i);
-      gsap.fromTo(b.querySelector(".ch-espeto"), { y: -14, rotation: -5, autoAlpha: 0, scale: 0.92 }, { y: 0, rotation: 0, autoAlpha: 1, scale: 1, duration: AJ.pouso, ease: "power3.out", clearProps: "transform,opacity,visibility" });
-      gsap.from(b.querySelector(".ch-etq"), { autoAlpha: 0, y: 4, duration: 0.25, delay: 0.15, ease: "power2.out", clearProps: "transform,opacity,visibility" });
-      const p = posicao(i);
-      faiscas(p.x, p.y, 5);
+      // A churrasqueira do final só acende para quem vai.
+      const fogoFim = $('[data-fogo="fim"]');
+      fogoFim.hidden = nao;
+      if (!nao) {
+        const f = criarFogo(fogoFim);
+        fogos.push(f);
+        depois(250, () => { f.acender(); depois(500, () => f.rajada(10)); });
+      }
     }
 
     function pop(el) {
       if (K.semMov() || !el) return;
-      gsap.fromTo(el, { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.3, ease: "power3.out", overwrite: "auto", clearProps: "opacity,visibility" });
-    }
-
-    // "Não dá": um tremidinho curto de lado a lado (sem mola).
-    function balancar(el) {
-      if (K.semMov()) return;
-      gsap.killTweensOf(el, "x");
-      gsap.timeline()
-        .fromTo(el, { x: 0 }, { x: -5, duration: 0.06, ease: "power2.out" })
-        .to(el, { x: 4, duration: 0.08, ease: "power2.inOut" })
-        .to(el, { x: 0, duration: 0.1, ease: "power2.out" });
+      gsap.fromTo(el, { scale: 0.7, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.3, ease: "power3.out", overwrite: "auto", clearProps: "opacity,visibility" });
     }
 
     function entrada() {
       const falta = $("[data-dias]");
       if (falta) K.contar(falta, 0, Number(falta.textContent), { duracao: 1, atraso: 0.6 });
+      const hero = criarFogo($('[data-fogo="hero"]'));
+      fogos.push(hero);
       if (K.semMov()) return;
-      const ocupados = $$(".ch-lugar:not(.livre) .ch-espeto");
-      gsap.timeline({ delay: 0.1 })
-        .from($$(".ch-topo > *"), { y: -10, autoAlpha: 0, duration: 0.5, stagger: 0.08, clearProps: "transform,opacity,visibility" }, 0)
-        .from($(".ch-corpo"), { scale: 0.94, autoAlpha: 0, duration: 0.8, ease: "power3.out" }, 0.1)
-        .from($$(".ch-vazio"), { autoAlpha: 0, duration: 0.4, stagger: { each: 0.03, from: "center" }, clearProps: "opacity,visibility" }, 0.45)
-        .from(ocupados, { y: 8, autoAlpha: 0, duration: 0.4, ease: "power3.out", stagger: 0.06, clearProps: "transform,opacity,visibility" }, 0.6)
-        .from($(".ch-conta"), { autoAlpha: 0, duration: 0.4, clearProps: "opacity,visibility" }, 0.7)
-        .from($$(".ch-passo[data-passo='nome'] > *"), { y: 14, autoAlpha: 0, duration: 0.5, stagger: 0.08, clearProps: "transform,opacity,visibility" }, 0.8)
-        .add(ambiente, 0.5);
+      gsap.timeline({ delay: 0.05 })
+        .from($$(".ch-hero-topo > *"), { autoAlpha: 0, y: -8, duration: 0.5, stagger: 0.08, clearProps: "transform,opacity,visibility" }, 0)
+        .from($(".ch-t1"), { y: 34, autoAlpha: 0, filter: "blur(8px)", duration: 0.8, ease: "power3.out", clearProps: "transform,opacity,visibility,filter" }, 0.1)
+        .from($(".ch-t2"), { y: 18, autoAlpha: 0, duration: 0.6, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 0.35)
+        .from($$(".ch-spec > div"), { y: 12, autoAlpha: 0, duration: 0.5, stagger: 0.09, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 0.55)
+        .add(() => hero.acender(), 0.4)
+        .from($$(".ch-lista-topo > *, .ch-linha, .ch-entrar-bloco"), { y: 10, autoAlpha: 0, duration: 0.45, stagger: 0.05, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 0.9);
     }
 
-    // Brasa viva e fumaça: cena de fundo, só transform e opacity. Para sozinha ao fechar o convite.
-    function ambiente() {
-      if (!raiz || K.semMov()) return;
-      $$(".ch-brasa").forEach((b) => {
-        gsap.fromTo(b, { opacity: 0.55, scale: 0.9 }, { opacity: 1, scale: 1.12, duration: gsap.utils.random(0.9, 1.8), delay: gsap.utils.random(0, 1), ease: "sine.inOut", yoyo: true, repeat: -1 });
-      });
-      $$(".ch-fumaca i").forEach((f, k) => {
-        gsap.timeline({ repeat: -1, delay: k * 1.4 })
-          .fromTo(f, { yPercent: 0, scale: 0.6 }, { yPercent: -170, scale: 1.5, duration: 4.4, ease: "none" }, 0)
-          .fromTo(f, { autoAlpha: 0 }, { autoAlpha: 0.5, duration: 1, ease: "power1.out" }, 0)
-          .to(f, { autoAlpha: 0, duration: 1.8, ease: "power1.in" }, 2.6);
-      });
-      fagulhaAmbiente();
-    }
-
-    function fagulhaAmbiente() {
-      if (!raiz || K.semMov()) return;
-      const b = BRASAS[Math.floor(Math.random() * BRASAS.length)];
-      faiscas(b[0], b[1], 1);
-      timers.push(setTimeout(fagulhaAmbiente, gsap.utils.random(1800, 3200)));
-    }
-
-    // Faíscas subindo de um ponto da grelha (x e y em % da grelha).
-    function faiscas(x, y, n) {
+    // Faíscas que saem de uma linha da lista quando alguém entra.
+    function faiscasLinha(li, n) {
       if (K.semMov() || !raiz) return;
-      const fx = $(".ch-fx");
-      const u = fx.clientWidth / 100;
+      const fx = li.querySelector(".ch-fx");
+      const u = li.clientWidth / 100;
       for (let k = 0; k < n; k++) {
         const f = document.createElement("i");
         f.className = "ch-faisca";
-        f.style.left = x + "%";
-        f.style.top = y + "%";
+        f.style.left = gsap.utils.random(4, 46) + "%";
         fx.append(f);
         gsap.fromTo(f,
-          { x: gsap.utils.random(-3, 3) * u, y: 0, scale: 1, autoAlpha: 1 },
-          { x: `+=${gsap.utils.random(-6, 6) * u}`, y: -gsap.utils.random(8, 22) * u, scale: 0.2, autoAlpha: 0, duration: gsap.utils.random(0.7, 1.3), ease: "power2.out", onComplete: () => f.remove() });
+          { x: 0, y: 0, scale: 1, autoAlpha: 1 },
+          { x: gsap.utils.random(-5, 5) * u, y: -gsap.utils.random(6, 16) * u, scale: 0.2, autoAlpha: 0, duration: gsap.utils.random(0.6, 1.1), ease: "power2.out", onComplete: () => f.remove() });
       }
     }
 
-    // No fim: a brasa dá uma avivada, os espetos fazem uma "ola" e saem faíscas.
-    function festaNaGrelha() {
-      if (K.semMov() || !raiz) return;
-      gsap.fromTo($(".ch-halo"), { autoAlpha: 0 }, { autoAlpha: 0.55, duration: 0.35, yoyo: true, repeat: 1, ease: "power2.out" });
-      gsap.fromTo($$(".ch-lugar:not(.livre) .ch-espeto"), { y: 0 }, { y: -3, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out", stagger: 0.06, clearProps: "transform" });
-      for (let k = 0; k < 6; k++) faiscas(gsap.utils.random(15, 85), gsap.utils.random(15, 85), 3);
+    // Controla um fogo (as chamas, as brasas e as faíscas de uma caixa .ch-fogo).
+    // Só transform e opacity. Pausa sozinho quando sai da tela e para ao fechar o convite.
+    function criarFogo(caixa) {
+      const chamas = [...caixa.querySelectorAll(".ch-chama")];
+      const brasas = [...caixa.querySelectorAll(".ch-brasa-pt")];
+      const camada = caixa.querySelector(".ch-faiscas");
+      let tweens = [];
+      let visivel = true;
+      let ativo = false;
+      let timer = null;
+      let obs = null;
+
+      if (!K.semMov()) {
+        gsap.set(chamas, { transformBox: "fill-box", transformOrigin: "50% 100%", scaleY: 0.12, autoAlpha: 0 });
+        if ("IntersectionObserver" in window) {
+          obs = new IntersectionObserver((es) => {
+            visivel = es[es.length - 1].isIntersecting;
+            tweens.forEach((t) => t.paused(!visivel));
+            if (visivel && ativo) proximaFaisca();
+          });
+          obs.observe(caixa);
+        }
+      }
+
+      function acender() {
+        if (K.semMov()) return;
+        ativo = true;
+        gsap.to(chamas, { scaleY: 1, autoAlpha: 1, duration: 0.9, ease: "power3.out", stagger: { each: 0.07, from: "center" }, onComplete: tremer });
+        brasas.forEach((b) => {
+          tweens.push(gsap.fromTo(b, { opacity: 0.55 }, { opacity: 1, duration: gsap.utils.random(0.7, 1.6), delay: gsap.utils.random(0, 1), ease: "sine.inOut", yoyo: true, repeat: -1 }));
+        });
+        proximaFaisca();
+      }
+
+      // As chamas balançam, cada uma no seu ritmo.
+      function tremer() {
+        chamas.forEach((c) => {
+          tweens.push(gsap.to(c, {
+            scaleY: gsap.utils.random(0.86, 1.1), scaleX: gsap.utils.random(0.94, 1.06), skewX: gsap.utils.random(-4, 4),
+            duration: gsap.utils.random(0.45, 0.95), ease: "sine.inOut", yoyo: true, repeat: -1,
+          }));
+        });
+      }
+
+      function proximaFaisca() {
+        clearTimeout(timer);
+        if (!ativo || !visivel) return;
+        faisca();
+        timer = setTimeout(proximaFaisca, gsap.utils.random(AJ.faiscaCada[0], AJ.faiscaCada[1]));
+        timers.push(timer);
+      }
+
+      function faisca() {
+        if (!camada || K.semMov()) return;
+        const h = caixa.clientHeight;
+        const f = document.createElement("i");
+        f.className = "ch-faisca";
+        f.style.left = gsap.utils.random(8, 92) + "%";
+        f.style.bottom = "10%";
+        camada.append(f);
+        gsap.fromTo(f,
+          { x: 0, y: 0, scale: 1, autoAlpha: 1 },
+          { x: gsap.utils.random(-30, 30), y: -h * gsap.utils.random(0.55, 1.1), scale: 0.2, autoAlpha: 0, duration: gsap.utils.random(1.2, 2.2), ease: "power1.out", onComplete: () => f.remove() });
+      }
+
+      // Uma chuva de faíscas de uma vez (comemoração).
+      function rajada(n) {
+        for (let k = 0; k < n; k++) faisca();
+      }
+
+      function parar() {
+        ativo = false;
+        clearTimeout(timer);
+        if (obs) obs.disconnect();
+        tweens.forEach((t) => t.kill());
+        tweens = [];
+      }
+
+      return { acender, rajada, parar };
     }
   }
 

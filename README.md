@@ -25,7 +25,7 @@ Leia antes de criar ou mudar um modelo.
 
 ## O que editar
 - **Preço:** a página de vendas não mostra preço ("sob medida"). O preço antigo ficou comentado no `index.html`, na seção `VALOR`.
-- **Churrasco (convite real):** bloco `CONTEÚDO` no topo de `js/modelos/churrasco.js` (data, hora, local, valor, chave Pix, vagas). Para ver o pessoal chegando sem banco, abra `/churrasco/?demo`.
+- **Churrasco (convite real):** bloco `CONTEÚDO` no topo de `js/modelos/churrasco.js` (data, hora, local, valor, chave Pix). Para ver o pessoal chegando sem banco, abra `/churrasco/?demo`.
 - **WhatsApp:** no topo de `js/main.js` (`WHATSAPP`).
 - **Textos de um convite:** bloco `CONTEÚDO` no topo de `js/modelos/<modelo>.js`.
 - **Velocidade das animações:** bloco `AJUSTES` no topo de cada arquivo JS.

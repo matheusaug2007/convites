@@ -76,13 +76,15 @@ Regras comuns de conteúdo dos convites:
 Página própria em `/churrasco/` (mesmo site e mesmo Netlify), com o modelo `js/modelos/churrasco.js`.
 | Jeito | Paleta | Letra |
 |---|---|---|
-| **Churrasqueira vista de cima:** cada pessoa que confirma ganha um espeto na grelha, com o primeiro nome embaixo; brasa viva, fumaça e faíscas ao fundo. Passos: nome, espeto, bebida, Pix, pronto. **Sem acompanhantes.** | creme `#fbf5ea`, carvão `#2a211c`, brasa `#e8590c` | DM Sans |
+| **Cartaz da brasa:** única página ESCURA e de rolagem. Topo com o nome gigante e fogo aceso (chamas, brasas e faíscas); embaixo a lista "Quem vai" cresce com um espeto por pessoa; o nome se escreve na própria linha de entrada; depois bebida, Pix e um final com a churrasqueira acesa. Sem limite de vagas e **sem acompanhantes**. | carvão `#16100d`, creme `#f6eadb`, brasa `#ff6a1a`, chama `#ffb02e` | Barlow Condensed + Barlow |
 
+- A primeira versão (churrasqueira vista de cima, palco em cima e painel embaixo) foi **recusada**: ficou pequena e
+  parecida demais com a Confra. Não voltar a esse formato.
 - Os dados passam por uma **fonte** (`criarFonteLocal` no começo do arquivo). Hoje é local e de mentira; o
-  Supabase entra trocando só essa fonte (contrato descrito no código: listar, confirmar, atualizar, remover, assinar).
+  Supabase entra trocando só essa fonte (contrato no código: listar, confirmar, atualizar, remover, assinar).
 - Chegada em tempo real = evento `assinar`; a tela ignora eventos do próprio aparelho (`quem`).
-- A brasa e a fumaça repetem sem parar de propósito (é a cena, não um indicador); só transform e opacity,
-  desligam no movimento reduzido e param ao fechar.
+- O fogo repete sem parar de propósito (é a cena, não um indicador): só transform e opacity, pausa quando sai
+  da tela, desliga no movimento reduzido e para ao fechar.
 
 ## 5. Respiro (o que o dono pediu de novo)
 
