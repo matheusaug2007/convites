@@ -357,6 +357,7 @@
       desenharMesa();
       pousar($(`.mr-prato[data-i="${i}"]`));
       await girarPara(i);
+      if (!raiz) return;   // o convite foi fechado enquanto a mesa girava
       estado.ocupado = false;
       irPara("nome");
     }
@@ -408,6 +409,7 @@
       botao.classList.add("on");
       $$(".mr-obj").forEach((b) => { if (b !== botao) b.classList.add("apagado"); });
       await voar(botao.querySelector("i"), posPrato(estado.meu), ICO[id]);
+      if (!raiz) return;   // o convite foi fechado durante o voo
       estado.ocupado = false;
       irPara("fim");
     }
@@ -419,16 +421,16 @@
       gsap.timeline()
         .from($(".mr-topo"), { autoAlpha: 0, y: 14, duration: 0.6, ease: "power3.out" })
         .from($(".mr-mesa"), { y: -60, autoAlpha: 0, duration: 1, ease: "power3.out" }, 0.1)
-        .from(pratos, { scale: 0, autoAlpha: 0, duration: 0.4, ease: "back.out(2)", stagger: 0.07 }, 0.55)
+        .from(pratos, { scale: 0.85, autoAlpha: 0, duration: 0.45, ease: "power3.out", stagger: 0.07 }, 0.55)
         .from($(".mr-nomes"), { autoAlpha: 0, duration: 0.5 }, 0.9)
-        .from($(".mr-chama"), { scale: 0, autoAlpha: 0, duration: 0.6, ease: "back.out(2)" }, 0.8)
+        .from($(".mr-chama"), { scale: 0.6, autoAlpha: 0, duration: 0.6, ease: "power3.out" }, 0.8)
         .from($(".mr-base"), { autoAlpha: 0, y: 14, duration: 0.5, ease: "power3.out" }, 1);
     }
 
     // O prato "pousa" no lugar: cai de leve e assenta.
     function pousar(el) {
       if (!el || K.semMov()) return;
-      gsap.fromTo(el, { scale: 1.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(2.2)" });
+      gsap.fromTo(el, { scale: 1.5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: "back.out(1.4)" });
     }
 
     // Um prato sai do seu lugar e desliza até o lugar do acompanhante.
@@ -467,7 +469,7 @@
     function ondaDeNomes() {
       if (K.semMov()) return;
       gsap.from($$(".mr-nome"), { autoAlpha: 0, y: 6, duration: 0.45, ease: "power2.out", stagger: 0.06 });
-      gsap.from($(".mr-selos i"), { scale: 0, duration: 0.5, ease: "back.out(2.5)", stagger: 0.12, delay: 0.6 });
+      gsap.from($$(".mr-selos i"), { scale: 0.6, autoAlpha: 0, duration: 0.45, ease: "power3.out", stagger: 0.12, delay: 0.6 });
     }
 
     // Começa depois de tudo definido (as funções de seta acima não existem antes desta linha).

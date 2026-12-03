@@ -61,7 +61,7 @@
 }
 .mr-prato.vazio,.mr-prato.brilha{background:transparent;box-shadow:inset 0 0 0 .45cqw rgba(246,234,216,.32)}
 .mr-prato.vazio::before,.mr-prato.vazio::after,.mr-prato.brilha::before,.mr-prato.brilha::after{display:none}
-.mr-prato.brilha{box-shadow:inset 0 0 0 .7cqw var(--ambar),0 0 4cqw rgba(255,179,71,.6);animation:mr-pulso 1.4s ease-in-out infinite}
+.mr-prato.brilha{box-shadow:inset 0 0 0 .7cqw var(--ambar),0 0 4cqw rgba(255,179,71,.6);animation:mr-pulso 1.4s ease-in-out 3}   /* pulsa só 3 vezes: o contorno âmbar já diz "toque aqui" */
 .mr-prato.meu{box-shadow:0 0 0 .9cqw var(--ambar),0 0 5cqw rgba(255,179,71,.7)}
 .mr-prato.acomp{box-shadow:0 0 0 .6cqw rgba(255,179,71,.5),0 1.2cqw 1.8cqw rgba(0,0,0,.5)}
 @keyframes mr-pulso{50%{box-shadow:inset 0 0 0 .7cqw var(--ambar),0 0 7cqw rgba(255,179,71,.95)}}
@@ -74,7 +74,7 @@
 @keyframes mr-chama{25%{transform:scale(.94,1.06) rotate(-2deg)}50%{transform:scale(1.04,.96)}75%{transform:scale(.97,1.04) rotate(2deg)}}
 .mr-presente{position:absolute;left:50%;top:50%;width:12cqw;height:12cqw;margin:-8cqw 0 0 -6cqw;padding:2.2cqw;box-sizing:border-box;
   border-radius:3cqw;background:var(--ambar);color:var(--escuro);box-shadow:0 0 7cqw rgba(255,179,71,.6);
-  opacity:0;transform:scale(.4);transition:opacity .4s,transform .5s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+  opacity:0;transform:scale(.8);transition:opacity .4s,transform .5s cubic-bezier(.22,1,.36,1);pointer-events:none}
 .mr-presente svg{width:100%;height:100%}
 .mr[data-tela="amigo"] .mr-presente{opacity:1;transform:none}
 .mr[data-tela="amigo"] .mr-chama{opacity:0}

@@ -111,20 +111,29 @@ button{font:inherit;color:inherit}
 .c-data{font-size:5.8cqw;font-weight:500}
 .c-btn{display:block;width:100%;text-align:center;font:600 5.6cqw/1 var(--sans);padding:5.2cqw 0;border-radius:99px}
 
-/* Confra: mini mesa posta, creme claro */
-.t-confra{padding:0 0 9cqw;background:#faf6ee;color:#1c3a30;text-align:left;font-family:"DM Sans",var(--sans)}
-.t-confra .pv-topo{flex:none;padding:9cqw 8cqw 0}
-.t-confra .pv-topo b{display:block;font:700 7.4cqw/1.1 "DM Sans",var(--sans);letter-spacing:-.02em}
-.t-confra .pv-topo span{display:block;margin-top:1.4cqw;font-size:4cqw;color:#5b6e65}
-.t-confra .pv-mesa{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;align-content:space-between;margin:5cqw 17cqw 4cqw;padding:5cqw 3cqw;border-radius:8cqw;background:#f3ecdc;border:.6cqw solid #e4d9c0;box-shadow:0 3cqw 6cqw -4cqw rgba(28,58,48,.28)}
-.t-confra .pv-mesa i{display:block;box-sizing:border-box;width:12cqw;height:12cqw;border-radius:50%}
-.t-confra .pv-mesa i:nth-child(even){justify-self:end}
-.t-confra .pv-mesa .o{background:#fff;border:.6cqw solid #ddd2b8}
-.t-confra .pv-mesa .l{border:.6cqw dashed #c3b898}
-.t-confra .pv-mesa .m{background:#fff;border:.6cqw solid #c9a13b;box-shadow:0 0 0 1cqw rgba(201,161,59,.35)}
-.t-confra .pv-frase{flex:none;margin:0 8cqw 5cqw;font:700 6.6cqw/1.1 "DM Sans",var(--sans);letter-spacing:-.025em}
+/* Confra: mini mesa redonda de madeira à luz de velas (clima escuro, âmbar, Outfit) */
+.t-confra{
+  padding:0 0 9cqw;text-align:center;color:#f6ead8;font-family:"Outfit",var(--sans);
+  background:radial-gradient(95% 62% at 50% 48%,#3a2a1f,#120c09 78%);
+}
+.t-confra .pv-topo{flex:none;padding:13cqw 8cqw 0}
+.t-confra .pv-etq{display:block;font-size:3cqw;font-weight:500;letter-spacing:.28em;text-transform:uppercase;opacity:.6}
+.t-confra .pv-topo b{display:block;margin-top:2cqw;font:600 13cqw/1.02 "Outfit",var(--sans);letter-spacing:-.015em}
+.t-confra .pv-topo span:last-child{display:block;margin-top:2.6cqw;font-size:4cqw;opacity:.75}
+.t-confra .pv-mesa{
+  position:relative;flex:1;min-height:0;width:100%;
+}
+.t-confra .pv-mesa::before{ /* a mesa: elipse de madeira com brilho de vela no meio */
+  content:"";position:absolute;left:50%;top:50%;width:66cqw;height:40cqw;margin:-20cqw 0 0 -33cqw;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,rgba(255,210,122,.5),rgba(255,190,90,0) 34%),radial-gradient(ellipse at 42% 38%,#8a5a36,#5b371f 72%);
+  box-shadow:0 5cqw 8cqw -2cqw rgba(0,0,0,.7),0 0 16cqw rgba(255,170,80,.16);
+}
+.t-confra .pv-mesa i{position:absolute;display:block;box-sizing:border-box;width:10cqw;height:6.2cqw;margin:-3.1cqw 0 0 -5cqw;border-radius:50%}
+.t-confra .pv-mesa .o{background:#f4ede2;box-shadow:0 1cqw 1.4cqw rgba(0,0,0,.5)}
+.t-confra .pv-mesa .l{border:.5cqw solid rgba(246,234,216,.34)}
+.t-confra .pv-mesa .m{border:.7cqw solid #ffb347;box-shadow:0 0 4cqw rgba(255,179,71,.6)}
 .t-confra .c-rodape{flex:none;padding:0 8cqw}
-.t-confra .c-btn{background:#1c3a30;color:#faf6ee}
+.t-confra .c-btn{background:#ffb347;color:#1f140d}
 
 /* Confete */
 .t-confete{background:#fff;color:var(--tinta);font-family:var(--redonda)}

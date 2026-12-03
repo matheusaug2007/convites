@@ -12,6 +12,10 @@ Os valores abaixo são os que estão no código hoje: `css/style.css` (`:root`) 
 - **O convite aberto é o produto.** A pessoa precisa conseguir usar um modelo como se fosse convidada
   (confirmar, escolher presente, copiar Pix) e ver que isso é bonito e fácil.
 - **Primeiro slide do carrossel = Confra** (confraternização). É a vitrine do post de fim de ano.
+- **Direção da v2 (decidida em 03/dez/2026):** o site fica com **3 modelos** (confra, aniversário e chá de bebê),
+  mais simples e profissionais, sem "cara de ilustração infantil" nem firula. A Confra nova é a régua dos outros dois.
+  Só a Confra v2 está pronta; Confete, Ursinho, Nuvem e Ele ou ela continuam no carrossel até os novos existirem.
+  Plano e desenho: `docs/superpowers/` (rascunhos aprovados em `docs/superpowers/specs/rascunhos-confra/`).
 
 ## 2. A página de vendas
 
@@ -40,7 +44,7 @@ desalinhada). É o único gesto ousado da abertura; o resto é calmo.
 | Redonda e amigável | Fredoka | Confete, Ursinho |
 | Pôster e placar | Anton | Ele ou ela |
 | Etiquetas de bilhete | Space Mono | Nuvem |
-| Limpa e leve | DM Sans | Confra |
+| Moderna e calma, sem serifa | Outfit (títulos 600, texto 400/500/600) | Confra |
 | Manuscrita | Dancing Script | só o logo e detalhes da página |
 
 - **Cada modelo tem a sua identidade de letra.** Não misturar as dos outros.
@@ -59,7 +63,7 @@ conceitos com prévia e deixar o dono escolher.
 
 | Modelo | Festa | Jeito | Paleta e letra |
 |---|---|---|---|
-| **Confra** | Confraternização | **Mesa posta** vista de cima: sentar na cadeira = confirmar; convidados = mais pratos; amigo secreto = presente que vira selo; "quem leva o quê" = pratos que voam até o seu lugar; Pix = cofrinho. **Só um elemento novo por etapa.** | creme `#faf6ee`, verde-escuro `#1c3a30`, ouro `#c9a13b` (só em detalhes). DM Sans |
+| **Confra** (v2) | Confraternização | **Mesa redonda de madeira à luz de velas**, vista de cima e inclinada (CSS 3D), em 7 telas: capa, sentar (escolher o lugar), nome, acompanhante (senta ao lado), amigo secreto (presente no centro), quem leva (objeto redondo que voa até o seu prato) e final (mesa cheia com os nomes). Mais uma tela curta "Não vou". **Uma coisa por tela; as escolhas viram selos na mesa.** Sem Pix, **sem números e sem lista de respostas no final**, sem emojis. | fundo `#3a2a1f`→`#120c09`, madeira `#8a5a36`→`#5b371f`, prato `#f4ede2`, âmbar `#ffb347`, texto `#f6ead8`. Outfit |
 | **Confete** | Aniversário | Telas com botões "gordinhos" de sombra sólida; chave Rolar / Passo a passo. | branco, tinta `#16153a`, coral, azul `#2b3cff`, amarelo `#ffc400`, verde `#2fbf71`. Fredoka |
 | **Ursinho** | Chá de bebê | **Livro:** páginas que viram em 3D; um ursinho fixo no topo fala e reage; chave Rolar / Passo a passo. | creme `#fbf1e0`, marrom `#7a4e2d`, azul `#7fa8d8`, rosa `#e58f8f`, sálvia `#9bb59a`. Fredoka + Instrument Serif itálico |
 | **Nuvem** | Chá de bebê | **Passagem de voo** numa peça só: deslizar o avião no canhoto confirma, o canhoto rasga, presentes viram etiquetas de mala. | fundo `#d9e7fb`, tinta `#1f2d5c`, azul `#3049c9`. Inter Tight + Instrument Serif + Space Mono |

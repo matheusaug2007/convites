@@ -35,7 +35,7 @@ Os convites são **demonstrações**, com nomes fictícios.
 
 | Modelo | Festa | Situação |
 |---|---|---|
-| Confra | Confraternização | **Primeiro do carrossel.** Abre e funciona (`js/modelos/confra.js`): o convite é uma mesa posta vista de cima: você senta numa cadeira (confirma), chama convidados, entra no amigo secreto, escolhe o prato que leva e copia o Pix; só um elemento novo aparece por etapa. Visual claro e arejado, letras DM Sans. Não usa a chave Rolar/Passo a passo |
+| Confra | Confraternização | **Primeiro do carrossel.** Abre e funciona (`js/modelos/confra.js`): o convite é uma **mesa redonda de madeira à luz de velas**: você senta num lugar (confirma), escreve o nome, chama quem vai junto (senta ao lado), entra no amigo secreto e escolhe o que leva (o objeto voa até o seu prato e vira selo). No final, a mesa cheia com os nomes, sem números e sem Pix. Uma coisa por tela, letra Outfit. Não usa a chave Rolar/Passo a passo |
 | Confete | Aniversário | Abre e funciona (`js/modelos/confete.js`) |
 | Nuvem | Chá de bebê | Abre e funciona (`js/modelos/nuvem.js`): o convite é uma passagem de voo; confirma deslizando o avião, e os presentes viram a bagagem. Não usa a chave Rolar/Passo a passo |
 | Ursinho | Chá de bebê | Abre e funciona (`js/modelos/ursinho.js`): livro com páginas que viram e ursinho que reage |
@@ -51,7 +51,7 @@ A chave é do site (`index.html` + `js/carrossel.js`); cada modelo implementa os
 
 ### Criar um modelo novo
 **Cada modelo deve ter um jeito próprio de funcionar** (estrutura e interação), não só outro visual:
-a Confra é uma mesa posta, o Confete são telas com botões, o Ursinho é um livro, o Nuvem é uma passagem de uma peça só e o
+a Confra é uma mesa redonda à luz de velas, o Confete são telas com botões, o Ursinho é um livro, o Nuvem é uma passagem de uma peça só e o
 Ele ou ela é uma arena com palco fixo, placar ao vivo e uma gaveta que troca de conteúdo.
 
 Para um modelo em telas (rolar / passo a passo), use o **Ursinho** como base: ele usa `Kit.navegacao` (em `js/modelos/kit.js`), que já resolve rolar, passo a passo,
