@@ -179,6 +179,18 @@
     if (Array.isArray(c.bebidas) && c.bebidas.length) DADOS.bebidas = c.bebidas;
   }
 
+  // Links "como chegar" a partir do local (somem enquanto o local estiver "a definir").
+  function linksMapa(extra = "") {
+    const local = String(DADOS.local || "").trim();
+    if (!local || /a definir/i.test(local)) return "";
+    // O que estiver entre parênteses é referência para gente ("rua do colégio"), não entra na busca do mapa.
+    const q = encodeURIComponent(local.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim());
+    return `<span class="ch-mapas ${extra}">`
+      + `<a href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">Waze</a>`
+      + `<a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a>`
+      + `</span>`;
+  }
+
   /* ---------- 3. Desenhos ---------- */
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const primeiroNome = (nome) => String(nome).trim().split(" ")[0].slice(0, 14);
@@ -292,6 +304,7 @@
     <p class="ch-falta">${falta}</p>
     <h1 class="ch-titulo"><span class="ch-t1">${esc(DADOS.titulo)}</span><span class="ch-t2">${esc(DADOS.subtitulo)}</span></h1>
     <p class="ch-quando">${info.semana}, ${info.curta} · ${esc(DADOS.hora)}<br><span>${esc(DADOS.local)}</span></p>
+    ${linksMapa()}
     <div class="ch-grelha" data-fogo="grelha" aria-hidden="true">${desenhoChurrasqueira()}</div>
     <div class="ch-pergunta-bloco">
       <p class="ch-pergunta" hidden></p>
@@ -648,7 +661,7 @@
         ? li("Presença", "Aviso recebido")
         : [
             li("Quando", `${esc(info.semana)}, ${esc(info.curta)} · ${esc(DADOS.hora)}`),
-            li("Onde", esc(DADOS.local)),
+            li("Onde", esc(DADOS.local) + linksMapa("ch-mapas-resumo")),
             li("Você leva", esc(estado.bebida || "—")),
             li("Churrasco", estado.pix === "copiado" ? `${esc(DADOS.valor)} · Pix copiado` : `${esc(DADOS.valor)} · paga depois`),
           ].join("");
@@ -671,7 +684,7 @@
         .from($(".ch-falta"), { autoAlpha: 0, y: -8, duration: 0.5, clearProps: "transform,opacity,visibility" }, 0.08)
         .from($(".ch-t1"), { y: 34, autoAlpha: 0, filter: "blur(8px)", duration: 0.8, ease: "power3.out", clearProps: "transform,opacity,visibility,filter" }, 0.1)
         .from($(".ch-t2"), { y: 18, autoAlpha: 0, duration: 0.6, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 0.35)
-        .from($(".ch-quando"), { y: 12, autoAlpha: 0, duration: 0.5, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 0.5)
+        .from($$(".ch-abertura .ch-quando, .ch-abertura .ch-mapas"), { y: 12, autoAlpha: 0, duration: 0.5, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 0.5)
         .from($(".ch-grelha"), { y: 30, autoAlpha: 0, duration: 0.8, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 0.45)
         .add(() => grelha.acender(), 0.9)
         .from($$(".ch-pergunta-bloco > *, .ch-acoes > *"), { y: 14, autoAlpha: 0, duration: 0.5, stagger: 0.08, ease: "power3.out", clearProps: "transform,opacity,visibility" }, 1.2);

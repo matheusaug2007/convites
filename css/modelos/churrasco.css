@@ -63,6 +63,14 @@
 .ch-quando{margin-top:5cqw;font-size:4.7cqw;font-weight:500;line-height:1.35}
 .ch-quando::first-letter{text-transform:uppercase}
 .ch-quando span{color:var(--suave);font-weight:400}
+.ch-mapas{display:flex;flex-wrap:wrap;gap:2cqw;margin-top:3cqw}
+.ch-mapas a{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 4cqw;border:1px solid var(--linha);border-radius:99px;
+  background:var(--card);color:var(--creme);font-size:3.9cqw;font-weight:600;text-decoration:none;
+}
+.ch-mapas a:hover{border-color:var(--brasa)}
+.ch-mapas-resumo{justify-content:flex-end;margin-top:2cqw}
+.ch-mapas-resumo a{min-height:40px;font-size:3.6cqw}
 .ch-grelha{position:relative;flex:1;min-height:56cqw;display:grid;place-items:center;margin:2cqw -3cqw}
 .ch-grelha svg{display:block;width:90cqw;max-width:100%;height:auto}
 .ch-faiscas{position:absolute;inset:0;pointer-events:none}
