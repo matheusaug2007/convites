@@ -1,0 +1,104 @@
+/* =====================================================================
+   MODELO MANTA (chá de bebê): a manta de retalhos
+   Calmo e delicado: creme, sálvia, areia e um verde-escuro de tinta. Letra Quicksand (arredondada e leve).
+   Cada convidado costura um retalho (tecido + nome numa etiqueta bordada). cqw = % da largura do convite;
+   a manta é um SVG de 100 x 76 que escala junto.
+   ===================================================================== */
+.mt{
+  --papel:#faf6ec;--tinta:#2f3e34;--suave:#6c7a70;--salvia:#7f9c84;--verde:#3f5a48;--areia:#ecdcc0;--linho:#fffdf8;
+  --letra:"Quicksand","Nunito",system-ui,sans-serif;
+  position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;
+  background:radial-gradient(120% 60% at 50% 0%,#f1ead6,var(--papel) 62%);
+  color:var(--tinta);font-family:var(--letra);text-align:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.mt button,.mt input{font-family:inherit}
+:where(.mt) :where(h1,h2,p,ul){margin:0}
+:where(.mt) :where(ul){padding:0;list-style:none}
+.mt :focus-visible{outline:.7cqw solid var(--verde);outline-offset:.7cqw;border-radius:2cqw}
+.mt .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mt svg{display:block}
+
+/* ---------- topo ---------- */
+.mt-topo{position:relative;z-index:2;flex:none;width:100%;padding:12cqw 8cqw 0;box-sizing:border-box}
+.mt-etq{font-size:4.2cqw;font-weight:600;color:var(--salvia)}
+.mt-tit{margin-top:1cqw;font-size:15cqw;font-weight:700;line-height:1.02;letter-spacing:-.02em}
+.mt-tit-fim{font-size:13cqw}
+.mt-info{margin-top:3.2cqw;font-size:4cqw;font-weight:500;color:var(--suave)}
+.mt-perg{font-size:8.6cqw;font-weight:700;line-height:1.12;letter-spacing:-.015em;padding:0 2cqw}
+.mt[data-tela="retalho"] .mt-topo,.mt[data-tela="acomp"] .mt-topo,.mt[data-tela="fralda"] .mt-topo{padding-top:11cqw}
+
+/* ---------- palco: a manta ---------- */
+.mt-palco{position:relative;z-index:1;flex:1 1 auto;min-height:0;width:100%}
+.mt-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mt-manta,.mt-grande{transition:opacity .35s}
+.mt[data-tela="retalho"]:not(.mostra) .mt-manta{opacity:0}
+.mt:not([data-tela="retalho"]) .mt-grande{opacity:0;pointer-events:none}
+
+.mt-sombra{fill:rgba(63,90,72,.13)}
+.mt-bainha{fill:#f1e8d3;stroke:var(--tinta);stroke-width:.3}
+.mt-bainha-ponto{fill:none;stroke:rgba(47,62,52,.4);stroke-width:.3;stroke-dasharray:1.1 1.1}
+.mt-vazio rect{fill:rgba(255,253,248,.45);stroke:rgba(47,62,52,.32);stroke-width:.35;stroke-dasharray:1.2 1.2}
+.mt-vazio path{fill:none;stroke:rgba(47,62,52,.35);stroke-width:.5;stroke-linecap:round}
+.mt-borda{fill:none;stroke:var(--tinta);stroke-width:.35}
+.mt-ponto{fill:none;stroke:rgba(255,253,248,.95);stroke-width:.4;stroke-dasharray:1.5 1.5;stroke-linecap:round}
+.mt-etiqueta rect{fill:var(--linho);stroke:rgba(47,62,52,.45);stroke-width:.22;stroke-dasharray:.9 .7}
+.mt-etiqueta text{font-family:var(--letra);font-size:3.5px;font-weight:700;fill:var(--tinta);text-anchor:middle;dominant-baseline:central}
+.sem-nome .mt-etiqueta text{fill:rgba(47,62,52,.4)}
+.mt-retalho.meu .mt-borda{stroke-width:.85}
+.mt-retalho.meu .mt-tecido{filter:drop-shadow(0 .5px .7px rgba(47,62,52,.4))}
+.mt-selo circle{fill:var(--linho);stroke:var(--tinta);stroke-width:.35}
+.mt-selo text{font-family:var(--letra);font-size:3.7px;font-weight:700;fill:var(--tinta);text-anchor:middle;dominant-baseline:central}
+
+/* ---------- base ---------- */
+.mt-base{position:relative;z-index:2;flex:none;width:100%;box-sizing:border-box;padding:2cqw 8cqw 9cqw;
+  display:flex;flex-direction:column;align-items:stretch;gap:2.6cqw}
+.mt-btn{
+  min-height:max(50px,13cqw);padding:0 5cqw;border:0;border-radius:99px;cursor:pointer;
+  background:var(--verde);color:#fffdf8;font-size:max(16px,4.5cqw);font-weight:700;transition:opacity .2s;
+}
+.mt-btn:disabled{opacity:.3;cursor:default}
+.mt-btn[hidden]{display:none}
+.mt-sec{background:transparent;color:var(--verde);box-shadow:inset 0 0 0 .45cqw rgba(63,90,72,.35)}
+.mt-link{
+  align-self:center;min-height:44px;padding:0 2cqw;border:0;background:none;cursor:pointer;
+  color:var(--suave);font-size:max(14px,3.9cqw);font-weight:600;
+  text-decoration:underline;text-underline-offset:1.2cqw;display:inline-flex;align-items:center;
+}
+.mt-campo{
+  box-sizing:border-box;width:100%;height:max(50px,13cqw);padding:0 4.5cqw;border:0;border-radius:3.5cqw;outline:0;
+  background:var(--linho);box-shadow:inset 0 0 0 .45cqw rgba(47,62,52,.2);
+  color:var(--tinta);font-size:max(16px,4.4cqw);font-weight:500;transition:box-shadow .2s;
+}
+.mt-campo:focus{box-shadow:inset 0 0 0 .55cqw var(--verde)}
+.mt-campo:focus-visible{outline:0}
+.mt-campo::placeholder{color:rgba(47,62,52,.4)}
+.mt-campo:disabled{opacity:.5}
+
+/* os tecidos para escolher */
+.mt-tecidos{display:flex;justify-content:center;gap:2.6cqw;margin-bottom:1cqw}
+.mt-tec{
+  width:max(44px,11.6cqw);height:max(44px,11.6cqw);padding:0;border:0;border-radius:2cqw;cursor:pointer;background:none;
+  box-shadow:inset 0 0 0 .4cqw rgba(47,62,52,.5);transition:box-shadow .2s;overflow:hidden;
+}
+.mt-tec svg{width:100%;height:100%}
+.mt-tec.on{box-shadow:inset 0 0 0 .4cqw var(--tinta),0 0 0 .9cqw var(--papel),0 0 0 1.5cqw var(--verde)}
+
+/* a fralda */
+.mt-objetos{display:flex;justify-content:center;gap:4.4cqw;margin-bottom:1cqw}
+.mt-obj{display:flex;flex-direction:column;align-items:center;gap:2cqw;padding:0;border:0;background:none;color:var(--tinta);cursor:pointer;
+  font-size:3.4cqw;font-weight:600;transition:opacity .3s}
+.mt-obj i{display:grid;place-items:center;width:max(48px,14cqw);height:max(48px,14cqw);border-radius:50%;
+  background:var(--linho);box-shadow:inset 0 0 0 .45cqw rgba(47,62,52,.45);font-style:normal;font-size:6cqw;font-weight:700;transition:background-color .25s,color .25s}
+.mt-obj svg{width:48%;height:48%}
+.mt-obj.on i{background:var(--salvia);color:#fffdf8;box-shadow:inset 0 0 0 .45cqw var(--tinta)}
+.mt-obj.apagado{opacity:.3}
+
+/* final: dia, hora e local soltos, um por linha */
+.mt-quando{display:flex;flex-direction:column;align-items:center;gap:3cqw;margin-bottom:1cqw;font-size:4.2cqw;font-weight:500}
+.mt-quando li{display:flex;align-items:center;gap:2.4cqw}
+.mt-quando svg{width:4.8cqw;height:4.8cqw;color:var(--salvia)}
+
+@media (prefers-reduced-motion:reduce){
+  .mt-manta,.mt-grande,.mt-btn,.mt-campo,.mt-tec,.mt-obj,.mt-obj i{transition:none}
+}

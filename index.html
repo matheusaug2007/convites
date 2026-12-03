@@ -22,11 +22,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono:wght@700&family=Anton&family=DM+Sans:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono:wght@700&family=Anton&family=DM+Sans:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Bricolage+Grotesque:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/carrossel.css">
   <link rel="stylesheet" href="css/modelos/confra.css">
   <link rel="stylesheet" href="css/modelos/baloes.css">
+  <link rel="stylesheet" href="css/modelos/manta.css">
   <link rel="stylesheet" href="css/modelos/confete.css">
   <link rel="stylesheet" href="css/modelos/ursinho.css">
   <link rel="stylesheet" href="css/modelos/nuvem.css">
@@ -39,6 +40,7 @@
   <script defer src="js/modelos/kit.js"></script>
   <script defer src="js/modelos/confra.js"></script>
   <script defer src="js/modelos/baloes.js"></script>
+  <script defer src="js/modelos/manta.js"></script>
   <script defer src="js/modelos/confete.js"></script>
   <script defer src="js/modelos/ursinho.js"></script>
   <script defer src="js/modelos/nuvem.js"></script>
@@ -162,64 +164,33 @@
             </div>
           </li>
 
-          <li class="slide" data-modelo="nuvem" data-nome="Nuvem" data-festa="Chá de bebê">
+          <li class="slide" data-modelo="manta" data-nome="Manta" data-festa="Chá de bebê">
             <div class="slide-fone">
-              <div class="fone"><div class="tela t-nuvem">
-                <div class="c-centro">
-                  <div class="mb">
-                    <p class="mb-faixa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>Chá da Alice</p>
-                    <div class="mb-rota"><span><small>De</small><b>Hoje</b></span><i></i><span><small>Para</small><b>Junho</b></span></div>
-                    <div class="mb-linha"><span><small>Data</small>12 abr</span><span><small>Hora</small>15h</span></div>
-                    <div class="mb-trilho"><i></i></div>
-                  </div>
-                </div>
+              <div class="fone"><div class="tela t-manta">
+                <div class="pv-topo"><span class="pv-etq">Chá de bebê</span><b>da Maya</b><span class="pv-info">Dom, 20 dez · 15h</span></div>
+                <svg class="pv-manta" viewBox="0 0 100 76" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+                  <defs>
+                    <pattern id="pv-p0" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#a8bf9f"/><circle cx="2.5" cy="2.5" r=".85" fill="#7f9c84"/></pattern>
+                    <pattern id="pv-p1" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#ecdcc0"/><rect width="4" height="1.5" fill="#d3bf9b"/></pattern>
+                    <pattern id="pv-p2" width="8" height="5" patternUnits="userSpaceOnUse"><rect width="8" height="5" fill="#dcb8a0"/><path d="M0 2.5Q2 .5 4 2.5T8 2.5" fill="none" stroke="#c3957b" stroke-width=".7"/></pattern>
+                    <pattern id="pv-p3" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#b7c8d6"/><path d="M3 1L3.7 2.3 5 3 3.7 3.7 3 5 2.3 3.7 1 3 2.3 2.3Z" fill="#8ea6ba"/></pattern>
+                    <pattern id="pv-p4" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#e8cdc6"/><path d="M0 .25H5M.25 0V5" fill="none" stroke="#d3aaa1" stroke-width=".5"/></pattern>
+                    <pattern id="pv-p5" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#f2e7c1"/><path d="M2.5 1.6V3.4M1.6 2.5H3.4" fill="none" stroke="#d6c283" stroke-width=".6" stroke-linecap="round"/></pattern>
+                  </defs>
+                  <rect x="5" y="3.4" width="92.4" height="69.6" rx="2.6" fill="rgba(63,90,72,.13)"/>
+                  <rect x="3.8" y="2.2" width="92.4" height="69.6" rx="2.6" fill="#f1e8d3" stroke="#2f3e34" stroke-width=".3"/>
+                  <rect x="7.6" y="6.0" width="20" height="20" rx="1.2" fill="url(#pv-p0)" stroke="#2f3e34" stroke-width=".35"/><rect x="11.8" y="13.4" width="11.6" height="5.2" rx="1.1" fill="#fffdf8" stroke="rgba(47,62,52,.45)" stroke-width=".2"/><rect x="29.2" y="6.0" width="20" height="20" rx="1.2" fill="rgba(255,253,248,.45)" stroke="rgba(47,62,52,.32)" stroke-width=".35" stroke-dasharray="1.2 1.2"/><rect x="50.8" y="6.0" width="20" height="20" rx="1.2" fill="url(#pv-p1)" stroke="#2f3e34" stroke-width=".35"/><rect x="55.0" y="13.4" width="11.6" height="5.2" rx="1.1" fill="#fffdf8" stroke="rgba(47,62,52,.45)" stroke-width=".2"/><rect x="72.4" y="6.0" width="20" height="20" rx="1.2" fill="url(#pv-p2)" stroke="#2f3e34" stroke-width=".35"/><rect x="76.6" y="13.4" width="11.6" height="5.2" rx="1.1" fill="#fffdf8" stroke="rgba(47,62,52,.45)" stroke-width=".2"/><rect x="7.6" y="27.6" width="20" height="20" rx="1.2" fill="rgba(255,253,248,.45)" stroke="rgba(47,62,52,.32)" stroke-width=".35" stroke-dasharray="1.2 1.2"/><rect x="29.2" y="27.6" width="20" height="20" rx="1.2" fill="url(#pv-p3)" stroke="#2f3e34" stroke-width=".35"/><rect x="33.4" y="35.0" width="11.6" height="5.2" rx="1.1" fill="#fffdf8" stroke="rgba(47,62,52,.45)" stroke-width=".2"/><rect x="50.8" y="27.6" width="20" height="20" rx="1.2" fill="url(#pv-p4)" stroke="#2f3e34" stroke-width=".35"/><rect x="55.0" y="35.0" width="11.6" height="5.2" rx="1.1" fill="#fffdf8" stroke="rgba(47,62,52,.45)" stroke-width=".2"/><rect x="72.4" y="27.6" width="20" height="20" rx="1.2" fill="rgba(255,253,248,.45)" stroke="rgba(47,62,52,.32)" stroke-width=".35" stroke-dasharray="1.2 1.2"/><rect x="7.6" y="49.2" width="20" height="20" rx="1.2" fill="url(#pv-p5)" stroke="#2f3e34" stroke-width=".35"/><rect x="11.8" y="56.6" width="11.6" height="5.2" rx="1.1" fill="#fffdf8" stroke="rgba(47,62,52,.45)" stroke-width=".2"/><rect x="29.2" y="49.2" width="20" height="20" rx="1.2" fill="rgba(255,253,248,.45)" stroke="rgba(47,62,52,.32)" stroke-width=".35" stroke-dasharray="1.2 1.2"/><rect x="50.8" y="49.2" width="20" height="20" rx="1.2" fill="url(#pv-p0)" stroke="#2f3e34" stroke-width=".35"/><rect x="55.0" y="56.6" width="11.6" height="5.2" rx="1.1" fill="#fffdf8" stroke="rgba(47,62,52,.45)" stroke-width=".2"/><rect x="72.4" y="49.2" width="20" height="20" rx="1.2" fill="rgba(255,253,248,.45)" stroke="rgba(47,62,52,.32)" stroke-width=".35" stroke-dasharray="1.2 1.2"/>
+                </svg>
                 <div class="c-rodape">
-                  <span class="c-btn">Abrir convite</span>
+                  <span class="c-btn">Costurar meu retalho</span>
                 </div>
               </div></div>
             </div>
           </li>
 
-          <li class="slide" data-modelo="ursinho" data-nome="Ursinho" data-festa="Chá de bebê">
-            <div class="slide-fone">
-              <div class="fone"><div class="tela t-ursinho">
-                <div class="c-centro">
-                  <svg class="urso" viewBox="0 0 60 50" aria-hidden="true" focusable="false">
-                    <circle cx="14" cy="12" r="9" fill="#a8754a"/><circle cx="46" cy="12" r="9" fill="#a8754a"/>
-                    <circle cx="14" cy="12" r="4.5" fill="#e8c9a3"/><circle cx="46" cy="12" r="4.5" fill="#e8c9a3"/>
-                    <circle cx="30" cy="28" r="20" fill="#a8754a"/>
-                    <ellipse cx="30" cy="35" rx="9" ry="7" fill="#e8c9a3"/>
-                    <circle cx="23" cy="25" r="2" fill="#3b2414"/><circle cx="37" cy="25" r="2" fill="#3b2414"/>
-                    <ellipse cx="30" cy="32" rx="3" ry="2.2" fill="#3b2414"/>
-                  </svg>
-                  <p class="c-pre">Chá do</p>
-                  <p class="c-nome">Bento</p>
-                </div>
-                <div class="c-rodape">
-                  <p class="c-data">7 de setembro, 14h</p>
-                  <span class="c-btn">Ver lista de presentes</span>
-                </div>
-              </div></div>
-            </div>
-          </li>
 
-          <li class="slide" data-modelo="ele-ou-ela" data-nome="Ele ou ela" data-festa="Chá revelação">
-            <div class="slide-fone">
-              <div class="fone"><div class="tela t-ele-ou-ela">
-                <div class="c-centro">
-                  <p class="eo-titulo"><span>Ele</span><i>ou</i><span>ela?</span></p>
-                  <div class="eo-baloes" aria-hidden="true">
-                    <svg viewBox="0 0 60 96" focusable="false"><path d="M30 3C14 3 4 16 4 32c0 17 12 30 26 33 14-3 26-16 26-33C56 16 46 3 30 3z" fill="#4a8cf0"/><path d="M30 65l-4.5 7h9z" fill="#4a8cf0"/><path d="M30 72c-4 10 4 14 0 24" fill="none" stroke="#fff" stroke-width="1.6"/><ellipse cx="19" cy="21" rx="5.4" ry="9" fill="#fff" opacity=".35" transform="rotate(20 19 21)"/></svg>
-                    <svg viewBox="0 0 60 96" focusable="false"><path d="M30 3C14 3 4 16 4 32c0 17 12 30 26 33 14-3 26-16 26-33C56 16 46 3 30 3z" fill="#f0629a"/><path d="M30 65l-4.5 7h9z" fill="#f0629a"/><path d="M30 72c-4 10 4 14 0 24" fill="none" stroke="#fff" stroke-width="1.6"/><ellipse cx="19" cy="21" rx="5.4" ry="9" fill="#fff" opacity=".35" transform="rotate(20 19 21)"/></svg>
-                  </div>
-                  <div class="eo-placar"><span><b>11</b>Ele</span><i><u></u></i><span><b>9</b>Ela</span></div>
-                </div>
-                <div class="c-rodape">
-                  <span class="c-btn">Dar meu palpite</span>
-                </div>
-              </div></div>
-            </div>
-          </li>
+
+
 
         </ul>
       </div>

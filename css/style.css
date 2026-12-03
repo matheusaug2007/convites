@@ -148,6 +148,19 @@ button{font:inherit;color:inherit}
 .t-baloes .c-rodape{flex:none;padding:0 8cqw}
 .t-baloes .c-btn{background:#16153a;color:#fff;font-family:"Bricolage Grotesque",var(--sans)}
 
+/* Manta: a manta de retalhos, calmo e delicado (Quicksand) */
+.t-manta{
+  padding:0 0 9cqw;text-align:center;color:#2f3e34;font-family:"Quicksand",var(--sans);
+  background:radial-gradient(120% 60% at 50% 0%,#f1ead6,#faf6ec 62%);
+}
+.t-manta .pv-topo{flex:none;padding:12cqw 8cqw 0}
+.t-manta .pv-etq{display:block;font-size:4.2cqw;font-weight:600;color:#7f9c84}
+.t-manta .pv-topo b{display:block;margin-top:1cqw;font:700 15cqw/1.02 "Quicksand",var(--sans);letter-spacing:-.02em}
+.t-manta .pv-info{display:block;margin-top:3.2cqw;font-size:4cqw;font-weight:500;color:#6c7a70}
+.t-manta .pv-manta{flex:1;min-height:0;width:100%}
+.t-manta .c-rodape{flex:none;padding:0 8cqw}
+.t-manta .c-btn{background:#3f5a48;color:#fffdf8;font-family:"Quicksand",var(--sans);font-weight:700}
+
 /* Confete */
 .t-confete{background:#fff;color:var(--tinta);font-family:var(--redonda)}
 .t-confete .c-nome{font-weight:600;color:var(--coral);font-size:34cqw}
