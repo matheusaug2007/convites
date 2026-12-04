@@ -6,8 +6,8 @@
 
    Mapa do arquivo
    0. AJUSTES ........... tempos e curvas (mexa aqui primeiro)
-   1. Abertura .......... topo, título, botões, balões subindo
-   2. Balões flutuando .. balanço lento; pausa fora da tela
+   1. Abertura .......... título, traço coral, o cartão do convite pousando, o fio aparecendo
+   2. (os balões da abertura saíram: agora é o cartão do convite)
    3. Carrossel ......... celulares sobem ao chegar na seção (uma vez só)
    4. Painel ............ cartão sobe, números contam e a lista entra (uma vez só)
    5. Preço ............. o valor conta de 0 até o preço (uma vez só)
@@ -35,33 +35,15 @@
   /* ---------- 1. Abertura ---------- */
   function abertura() {
     gsap.timeline({ defaults: { ease: AJ.curva, duration: AJ.duracao } })
-      .from(".topo", { autoAlpha: 0, y: -16, duration: 0.6 }, 0)
       // título sobe por dentro da linha
       .from(".abertura h1 .linha > span", { yPercent: 110, duration: 1.1, ease: AJ.curvaForte, stagger: 0.12 }, 0.1)
-      // balões sobem
-      .from(".balao", { y: 340, duration: 2, ease: "power2.out", stagger: 0.18 }, 0.3)
-      .from(".balao", { autoAlpha: 0, duration: 0.6, ease: "none", stagger: 0.18 }, 0.3)
-      .from(".abertura-arte .confete path", {
-        scale: 0.6, autoAlpha: 0, transformOrigin: "50% 50%", ease: "power3.out", duration: 0.5, stagger: 0.06,
-      }, 1.4);
+      .from(".abertura-traco", { scaleX: 0, transformOrigin: "0 50%", duration: 0.7 }, 0.6)
+      // o convite chega reto e pousa inclinado
+      .from(".cartao", { y: 60, rotation: 4, autoAlpha: 0, duration: 1.1, ease: AJ.curvaForte }, 0.35)
+      // o fio coral se desenha por trás
+      .from(".abertura-fio", { autoAlpha: 0, duration: 1.4, ease: "power1.out" }, 0.6);
   }
 
-  /* ---------- 2. Balões flutuando ---------- */
-  function baloesFlutuando() {
-    const balancos = gsap.utils.toArray(".balao-flutua").map((balao, i) =>
-      gsap.to(balao, {
-        y: gsap.utils.random(-16, -9),
-        rotation: i % 2 ? 2.5 : -2.5,
-        transformOrigin: "50% 100%",      // gira pela ponta do barbante
-        duration: gsap.utils.random(2.6, 3.6),
-        ease: "sine.inOut", yoyo: true, repeat: -1, delay: i * 0.3,
-      })
-    );
-    ScrollTrigger.create({
-      trigger: ".abertura", start: "top bottom", end: "bottom top",
-      onToggle: (st) => balancos.forEach((t) => (st.isActive ? t.resume() : t.pause())),
-    });
-  }
 
   /* ---------- 3. Carrossel ---------- */
   // Anima .slide-fone (dentro do slide) para não brigar com o carrossel, que move o .slide.
@@ -79,7 +61,7 @@
   /* ---------- 4. Painel ---------- */
   function painel() {
     const gatilho = { trigger: ".painel", start: "top 70%", once: true };
-    gsap.from(".painel-card", { y: 50, autoAlpha: 0, duration: 0.9, ease: AJ.curva, scrollTrigger: gatilho });
+    gsap.from(".painel-fone", { y: 50, autoAlpha: 0, duration: 0.9, ease: AJ.curva, scrollTrigger: gatilho });
     gsap.from(".painel-lista li", {
       x: -16, autoAlpha: 0, duration: 0.5, ease: AJ.curva, stagger: 0.12, delay: 0.3,
       scrollTrigger: gatilho,
@@ -99,7 +81,41 @@
       });
     }
     if (barra) gsap.from(barra, { scaleX: 0, duration: 1.2, ease: "power3.out", delay: 0.3, scrollTrigger: gatilho });
-    return () => { if (el) el.textContent = final; };
+
+    // Depois de entrar, chegam 3 respostas novas: o aviso desce no topo do celular (como a notificação
+    // do ntfy) e a resposta entra no topo da lista. Para em 3, para não parecer um contador sem fim.
+    const aviso = document.querySelector(".pf-aviso");
+    const textoAviso = aviso && aviso.querySelector("[data-aviso]");
+    const lista = document.querySelector(".painel-lista");
+    const CHEGAM = [["Caio", "vai com mais 1", "#f2a900"], ["Lia", "confirmou", "#8a5cf6"], ["Bruno", "confirmou", "#2b3cff"]];
+    let total = final;
+    let chegadas = null;
+    function chegar([nome, oque, cor]) {
+      textoAviso.textContent = `${nome} ${oque === "confirmou" ? "confirmou presença" : oque}`;
+      gsap.timeline()
+        .fromTo(aviso, { yPercent: -150, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.55, ease: AJ.curva })
+        .to(aviso, { yPercent: -150, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, 2.4);
+      lista.querySelectorAll(".pf-h.nova").forEach((h) => { h.classList.remove("nova"); h.textContent = "há 1 min"; });
+      lista.insertAdjacentHTML("afterbegin",
+        `<li><i class="pf-av" style="--c:${cor}">${nome[0]}</i><p class="pf-q"><b>${nome}</b><span>${oque}</span></p><span class="pf-h nova">agora</span></li>`);
+      gsap.from(lista.firstElementChild, { y: -12, autoAlpha: 0, duration: 0.5, ease: AJ.curva, delay: 0.25 });
+      while (lista.children.length > 3) lista.lastElementChild.remove();
+      total += 1;
+      if (el) el.textContent = total;
+      if (barra) barra.style.width = `${(total / 24) * 100}%`;
+    }
+    if (aviso && textoAviso && lista) {
+      gsap.set(aviso, { yPercent: -150, autoAlpha: 0 });
+      chegadas = gsap.timeline({ paused: true });
+      CHEGAM.forEach((c, i) => chegadas.call(chegar, [c], 2.6 + i * 3.8));
+      ScrollTrigger.create({ ...gatilho, onEnter: () => chegadas.play() });
+    }
+
+    return () => {
+      if (chegadas) chegadas.kill();
+      if (aviso) gsap.set(aviso, { clearProps: "all" });
+      if (el) el.textContent = total;
+    };
   }
 
   /* ---------- 6. Contato ---------- */
@@ -162,7 +178,6 @@
     // Conexão lenta: se o GSAP chegou depois da página já estar à mostra (3 s),
     // pula a entrada para nada sumir e reaparecer.
     if (raiz.classList.contains("anim-pendente")) abertura();
-    baloesFlutuando();
     carrossel();
     const desfazerPainel = painel();
     const desfazerContato = contato();

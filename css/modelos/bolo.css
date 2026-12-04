@@ -1,0 +1,76 @@
+/* =====================================================================
+   MODELO BOLO: acenda a sua vela
+   Dia claro e alegre, no traço da marca (contorno em tinta, preenchimento deslocado). Letra Outfit.
+   cqw = % da largura do convite.
+   ===================================================================== */
+.bo{
+  --papel:#fffaf0;--brilho:#fff1cf;--tinta:#16153a;--coral:#ff5a4d;--amarelo:#ffd84a;--suave:#5d5c78;
+  --letra:"Outfit","Poppins",system-ui,sans-serif;
+  position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;
+  background:radial-gradient(120% 60% at 50% 0%,var(--brilho),var(--papel) 62%);
+  color:var(--tinta);font-family:var(--letra);text-align:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.bo button,.bo input{font-family:inherit}
+:where(.bo) :where(h1,h2,p){margin:0}
+.bo :focus-visible{outline:.7cqw solid var(--coral);outline-offset:.7cqw;border-radius:2cqw}
+.bo .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- topo ---------- */
+.bo-topo{position:relative;z-index:2;flex:none;width:100%;padding:13cqw 8cqw 0;box-sizing:border-box}
+.bo-faz{font-size:6cqw;font-weight:700}
+.bo-idade{font-size:32cqw;font-weight:800;line-height:.9;letter-spacing:-.045em;text-shadow:1.6cqw 1.2cqw 0 var(--amarelo)}
+.bo-idade.longa{font-size:25cqw}
+.bo-info{margin-top:3cqw;font-size:4cqw;font-weight:500;color:var(--suave)}
+.bo-perg{margin-top:6cqw;font-size:9cqw;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+.bo-tit{margin-top:4cqw;font-size:13cqw;font-weight:800;line-height:1;letter-spacing:-.025em}
+.bo-sub{margin-top:3cqw;font-size:4.4cqw;font-weight:500;color:var(--suave)}
+
+/* ---------- palco: o bolo ---------- */
+.bo-palco{position:relative;z-index:1;flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:2cqw 0}
+.bo-svg{display:block;width:92cqw;max-width:100%;height:100%;overflow:visible}
+
+.bo-fogo{fill:var(--amarelo);stroke:var(--tinta);stroke-width:1.4;stroke-linejoin:round;
+  transform-box:fill-box;transform-origin:50% 100%;animation:bo-chama 1.8s ease-in-out infinite}
+.bo-vela:nth-child(3n) .bo-fogo{animation-duration:2.3s;animation-delay:-.6s}
+.bo-vela:nth-child(3n+1) .bo-fogo{animation-duration:2s;animation-delay:-1.1s}
+@keyframes bo-chama{25%{transform:scale(.92,1.06) rotate(-3deg)}50%{transform:scale(1.04,.95)}75%{transform:scale(.96,1.05) rotate(3deg)}}
+
+/* a vela do convidado: espera (anel pontilhado), acesa (chama + luz) ou fumaça */
+.bo-espera{fill:none;stroke:var(--coral);stroke-width:1.8;stroke-dasharray:2 3;
+  transform-box:fill-box;transform-origin:50% 50%;animation:bo-espera 2.4s ease-in-out infinite}
+@keyframes bo-espera{50%{transform:scale(1.14);opacity:.6}}
+
+.bo-fumaca circle{fill:#b9b6c8}
+.bo:not([data-vela="espera"]) .bo-espera{display:none}
+.bo:not([data-vela="acesa"]) .minha .bo-chama,.bo:not([data-vela="acesa"]) .bo-luz{visibility:hidden}
+.bo:not([data-vela="fumaca"]) .bo-fumaca{display:none}
+.bo[data-vela="fumaca"] .bo-fumaca circle{opacity:.4}
+
+/* ---------- base ---------- */
+.bo-base{position:relative;z-index:2;flex:none;width:100%;box-sizing:border-box;padding:2cqw 8cqw 9cqw;
+  display:flex;flex-direction:column;align-items:stretch;gap:2.6cqw}
+.bo-btn{
+  min-height:max(50px,13cqw);padding:0 5cqw;border:0;border-radius:99px;cursor:pointer;
+  background:var(--tinta);color:#fff;font-size:max(16px,4.6cqw);font-weight:700;
+  box-shadow:1.2cqw 1.2cqw 0 var(--amarelo);transition:opacity .2s;
+}
+.bo-btn:disabled{opacity:.35;cursor:default}
+.bo-link{
+  align-self:center;min-height:44px;padding:0 2cqw;border:0;background:none;cursor:pointer;
+  color:var(--tinta);opacity:.7;font-size:max(14px,3.9cqw);font-weight:500;
+  text-decoration:underline;text-underline-offset:1.2cqw;display:inline-flex;align-items:center;gap:1.6cqw;
+}
+.bo-link svg{width:4.6cqw;height:4.6cqw;color:var(--coral)}
+.bo-campo{
+  box-sizing:border-box;width:100%;height:max(50px,13cqw);padding:0 4.5cqw;border:0;border-radius:3.5cqw;outline:0;
+  background:#fff;box-shadow:inset 0 0 0 .5cqw var(--tinta);
+  color:var(--tinta);font-size:max(16px,4.4cqw);transition:box-shadow .2s;
+}
+.bo-campo:focus{box-shadow:inset 0 0 0 .6cqw var(--tinta),0 0 0 1.2cqw rgba(255,216,74,.55)}
+.bo-campo::placeholder{color:rgba(22,21,58,.45)}
+.bo-info-base{margin:0}
+
+@media (prefers-reduced-motion:reduce){
+  .bo-fogo,.bo-espera{animation:none}
+}

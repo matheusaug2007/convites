@@ -63,22 +63,44 @@ button{font:inherit;color:inherit}
 .logo span{color:var(--azul)}
 
 /* ---------- abertura ---------- */
+/* A tela de início ocupa a primeira tela inteira; os convites vêm depois, como num site normal. */
 .abertura{
-  max-width:var(--max);margin:0 auto;padding:24px var(--margem) 88px;
-  min-height:min(62vh,560px);min-height:min(62svh,560px);
-  display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;
+  position:relative;
+  max-width:var(--max);margin:0 auto;padding:24px var(--margem) 64px;
+  min-height:100vh;min-height:100svh;box-sizing:border-box;
+  display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;
 }
 .abertura-texto{position:relative;z-index:1}
 .abertura h1{font:400 clamp(3.4rem,7.6vw,6.4rem)/.95 var(--serif);letter-spacing:-.025em}
 .abertura h1 em{font-style:italic;color:var(--coral)}
 .linha{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
 .linha > span{display:block}
+.abertura-traco{display:block;width:72px;height:6px;margin-top:28px;border-radius:99px;background:var(--coral)}
 
-.abertura-arte svg{display:block;width:100%;max-width:400px;height:auto;margin-left:auto;overflow:visible}
-.b-amarelo{fill:var(--amarelo)}
-.b-azul{fill:var(--azul)}
-.b-coral{fill:var(--coral)}
-.b-linha{fill:none;stroke:var(--tinta);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* o fio coral, desenhado à mão, atravessa a tela por trás do cartão */
+.abertura-fio{position:absolute;z-index:0;left:calc(50% - 50vw);width:100vw;bottom:6%;height:64%;overflow:visible;pointer-events:none}
+.abertura-fio path{fill:none;stroke:var(--coral);stroke-width:2.2;stroke-linecap:round;vector-effect:non-scaling-stroke}
+
+/* o convite fechado: contorno em tinta e a sombra amarela deslocada (o traço da marca) */
+.abertura-arte{position:relative;z-index:1;display:flex;justify-content:center}
+.cartao{
+  position:relative;width:min(100%,330px);aspect-ratio:4/5;box-sizing:border-box;padding:12% 10%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  border:2.5px solid var(--tinta);border-radius:26px;background:var(--papel);
+  box-shadow:10px 10px 0 var(--amarelo);transform:rotate(-6deg);
+}
+.canto{position:absolute;width:26px;height:26px;border:0 solid var(--tinta)}
+.canto.c1{top:18px;left:18px;border-top-width:2px;border-left-width:2px;border-top-left-radius:6px}
+.canto.c2{top:18px;right:18px;border-top-width:2px;border-right-width:2px;border-top-right-radius:6px}
+.canto.c3{bottom:18px;left:18px;border-bottom-width:2px;border-left-width:2px;border-bottom-left-radius:6px}
+.canto.c4{bottom:18px;right:18px;border-bottom-width:2px;border-right-width:2px;border-bottom-right-radius:6px}
+.cartao-bolo{width:76px;height:auto;overflow:visible}
+.cb-linha{fill:none;stroke:var(--tinta);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cb-sombra{fill:var(--amarelo)}
+.cb-chama{fill:var(--coral)}
+.cartao-tit{margin:18px 0 0;font:400 clamp(2.1rem,5.4vw,2.6rem)/1 var(--serif);letter-spacing:-.015em}
+.cartao-btn{margin-top:22px;color:var(--coral)}
+.cartao-btn:hover{color:var(--tinta)}
 
 /* ---------- celular (prévia no carrossel) ---------- */
 .fone{
@@ -135,18 +157,18 @@ button{font:inherit;color:inherit}
 .t-confra .c-rodape{flex:none;padding:0 8cqw}
 .t-confra .c-btn{background:#ffb347;color:#1f140d}
 
-/* Balões: o buquê de balões, dia claro e alegre (Bricolage Grotesque) */
-.t-baloes{
-  padding:0 0 9cqw;text-align:center;color:#16153a;font-family:"Bricolage Grotesque",var(--sans);
+/* Bolo: acenda a sua vela, dia claro no traço da marca (Outfit) */
+.t-bolo{
+  padding:0 0 9cqw;text-align:center;color:#16153a;font-family:"Outfit",var(--sans);
   background:radial-gradient(120% 60% at 50% 0%,#fff1cf,#fffaf0 62%);
 }
-.t-baloes .pv-topo{flex:none;padding:12cqw 8cqw 0}
-.t-baloes .pv-faz{display:block;font-size:6.2cqw;font-weight:600}
-.t-baloes .pv-topo b{display:block;margin-top:.5cqw;font:800 34cqw/.9 "Bricolage Grotesque",var(--sans);letter-spacing:-.045em;text-shadow:1.3cqw 1.1cqw 0 #ffd84a}
-.t-baloes .pv-info{display:block;margin-top:3.4cqw;font-size:4cqw;color:#5d5c78}
-.t-baloes .pv-cacho{flex:1;min-height:0;width:100%}
-.t-baloes .c-rodape{flex:none;padding:0 8cqw}
-.t-baloes .c-btn{background:#16153a;color:#fff;font-family:"Bricolage Grotesque",var(--sans)}
+.t-bolo .pv-topo{flex:none;padding:12cqw 8cqw 0}
+.t-bolo .pv-faz{display:block;font-size:6.2cqw;font-weight:700}
+.t-bolo .pv-topo b{display:block;margin-top:.5cqw;font:800 34cqw/.9 "Outfit",var(--sans);letter-spacing:-.045em;text-shadow:1.3cqw 1.1cqw 0 #ffd84a}
+.t-bolo .pv-info{display:block;margin-top:3.4cqw;font-size:4cqw;color:#5d5c78}
+.t-bolo .pv-bolo{flex:1;min-height:0;width:84%;margin:0 auto}
+.t-bolo .c-rodape{flex:none;padding:0 8cqw}
+.t-bolo .c-btn{background:#16153a;color:#fff;font-family:"Outfit",var(--sans);font-weight:700}
 
 /* Manta: a manta de retalhos, calmo e delicado (Quicksand) */
 .t-manta{
@@ -227,24 +249,35 @@ button{font:inherit;color:inherit}
 }
 .painel-texto h2{font:400 clamp(2.2rem,5vw,3.6rem)/1.05 var(--serif);letter-spacing:-.02em}
 .painel-texto p{margin-top:16px;max-width:28em;color:var(--suave);font-size:17px}
-.painel-card{
-  padding:28px;border:1px solid var(--linha);border-radius:28px;background:#fafaff;
-  box-shadow:0 30px 50px -36px rgba(22,21,58,.35);
+/* o painel num celular, com o aviso de nova confirmação descendo no topo */
+.painel-fone{
+  justify-self:center;width:min(100%,300px);padding:10px;border-radius:46px;background:var(--tinta);
+  box-shadow:0 34px 60px -34px rgba(22,21,58,.55);
 }
-.painel-resumo{margin-bottom:22px}
-.painel-frase{display:flex;align-items:baseline;gap:12px;margin:0}
-.painel-frase b{font:400 clamp(3.2rem,7vw,4.4rem)/1 var(--serif);color:var(--azul)}
-.painel-frase span{font-size:16px;color:var(--suave)}
-.painel-barra{height:10px;margin-top:14px;border-radius:99px;background:var(--linha);overflow:hidden}
-.painel-barra i{display:block;width:75%;height:100%;border-radius:inherit;background:var(--azul);transform-origin:0 50%}
-.painel-lista li{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:13px 0;border-top:1px solid var(--linha);font-size:15px;font-weight:500;
-}
-.painel-status{flex:none;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:600}
-.painel-status.ok{background:#e1f6e8;color:#17703a}
-.painel-status.espera{background:#fff1d6;color:#8a5a00}
-.painel-nota{margin-top:14px;font-size:12px;color:var(--suave);text-align:right}
+.pf-tela{position:relative;min-height:470px;box-sizing:border-box;padding:54px 20px 18px;border-radius:37px;background:#fafaff;overflow:hidden;
+  display:flex;flex-direction:column}
+.pf-ilha{position:absolute;top:12px;left:50%;width:84px;height:24px;margin-left:-42px;border-radius:20px;background:#000;z-index:3}
+.pf-aviso{position:absolute;top:44px;left:10px;right:10px;z-index:4;display:flex;align-items:center;gap:10px;margin:0;padding:11px 12px;border-radius:18px;
+  background:rgba(255,255,255,.94);box-shadow:0 12px 26px -12px rgba(22,21,58,.5)}
+.pf-aviso p{margin:0;font-size:12.5px;line-height:1.35}
+.pf-aviso b{display:block}
+.pf-aviso span{color:var(--suave)}
+.pf-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--azul);color:#fff;font:400 20px/1 var(--serif);font-style:normal}
+.pf-festa{margin:58px 0 0;font-size:13px;font-weight:500;color:var(--suave)}
+.painel-frase{display:flex;align-items:baseline;gap:10px;margin:6px 0 0}
+.painel-frase b{font:400 58px/1 var(--serif);color:var(--azul)}
+.painel-frase span{font-size:15px;color:var(--suave)}
+.painel-barra{height:8px;margin-top:12px;border-radius:99px;background:var(--linha);overflow:hidden}
+.painel-barra i{display:block;width:75%;height:100%;border-radius:inherit;background:var(--azul);transform-origin:0 50%;transition:width .6s ease}
+.painel-lista{margin-top:14px}
+.painel-lista li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--linha)}
+.pf-av{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:700;font-style:normal}
+.pf-q{flex:1;min-width:0;margin:0;font-size:14.5px;line-height:1.3}
+.pf-q b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-q span{font-size:13px;color:var(--suave)}
+.pf-h{flex:none;font-size:12px;color:#8b8aa3}
+.pf-h.nova{color:var(--azul);font-weight:600}
+.painel-nota{margin:auto 0 0;padding-top:12px;font-size:11.5px;color:var(--suave);text-align:center}
 
 /* ---------- contato (WhatsApp) ---------- */
 .fechamento{
@@ -300,9 +333,12 @@ button{font:inherit;color:inherit}
 
 /* ---------- telas menores ---------- */
 @media (max-width:860px){
-  /* No celular a abertura é só o título; os convites aparecem logo abaixo, na mesma tela. */
-  .abertura{grid-template-columns:1fr;min-height:0;padding-top:12px;padding-bottom:8px;gap:0}
-  .abertura-arte{display:none}
+  /* No celular: frase em cima, o convite no meio, "Explorar modelos" embaixo; tudo na primeira tela. */
+  .abertura{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;padding-top:40px;padding-bottom:28px;align-items:start}
+  .abertura-traco{margin-top:20px;width:60px;height:5px}
+  .abertura-arte{align-self:center;padding:28px 0 20px}
+  .cartao{width:min(74vw,300px)}
+  .abertura-fio{bottom:14%;height:46%}
   .painel{padding-block:64px}
   .painel-dentro{grid-template-columns:1fr;gap:28px}
   .fechamento-dentro{grid-template-columns:1fr;gap:32px}

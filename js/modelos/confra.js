@@ -3,7 +3,8 @@
    Uma mesa redonda de madeira vista de cima, um pouco inclinada, à noite.
    O convidado SENTA nela: escolhe o lugar, põe o nome, chama quem vai junto,
    entra (ou não) no amigo secreto e escolhe o que leva. No fim vê a mesa cheia,
-   com o nome dele no meio. Nada de números, nada de lista de respostas:
+   com o nome dele no meio. Os outros convidados aparecem só como prato, SEM nome (privacidade:
+   ninguém vê quem mais vai). Nada de números, nada de lista de respostas:
    o que ele escolheu vira selo ao lado do nome.
    Uma coisa por tela, quase nada escrito. Desenho: docs/superpowers/specs/2026-12-03-confra-mesa-redonda-design.md
 
@@ -31,10 +32,11 @@
     local: "Sítio dos Pinheiros",
     mapa: "Estrada do Lago, km 4",              // o que vai na busca do mapa
     amigo: { ativo: true, valor: "R$ 50", sorteio: "dia 12" },
-    // O que dá para levar: [id do ícone, nome, quem já pegou (null = livre)]. Só aparecem os livres (até 3).
-    itens: [["bebida", "Bebidas", "Du"], ["bolo", "Sobremesa", null], ["gelo", "Gelo", null], ["som", "Playlist", null]],
-    // 8 lugares em volta da mesa, começando no de cima e indo no sentido do relógio. null = livre.
-    lugares: ["Clara", "Du", "Bia", null, null, "Teo", "Ana", "Lu"],
+    // O que dá para levar: [id do ícone, nome, já pegou (true) ou livre (null)]. Só aparecem os livres (até 3).
+    itens: [["bebida", "Bebidas", true], ["bolo", "Sobremesa", null], ["gelo", "Gelo", null], ["som", "Playlist", null]],
+    // 8 lugares em volta da mesa, começando no de cima e indo no sentido do relógio.
+    // true = ocupado, null = livre. Nunca nomes: o convidado não vê quem mais vai (privacidade).
+    lugares: [true, true, true, null, null, true, true, true],
     maxAcomp: 3,
   };
 
@@ -191,7 +193,7 @@
       return { x: cx + (x - cx) * AJ.nomeX, y: cy + (y - cy) * AJ.nomeY };
     }
 
-    // Quem está em cada lugar agora (nome ou null).
+    // Quem está em cada lugar agora: o nome (seu ou de quem vai com você), true (outro convidado, sem nome) ou null (livre).
     function ocupante(i) {
       if (i === estado.meu && estado.tela !== "naovou") return estado.nome || "Você";
       const a = estado.acomp.find((p) => p.i === i);
@@ -233,7 +235,7 @@
       const caixa = $(".mr-nomes");
       const html = DADOS.lugares.map((_, i) => {
         const n = ocupante(i);
-        if (!n) return "";
+        if (typeof n !== "string") return "";   // lugar livre ou de outro convidado: sem nome
         const { x, y } = posNome(i);
         const eu = i === estado.meu && estado.tela !== "naovou";
         const selos = eu && estado.tela === "fim"

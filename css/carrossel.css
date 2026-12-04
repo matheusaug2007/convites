@@ -4,6 +4,12 @@
 
 /* ---------- seção ---------- */
 .modelos{padding:80px 0 96px;overflow-x:clip}
+.modelos{scroll-margin-top:64px}   /* "Abrir convite" (tela de início) para mostrando o logo e o carrossel inteiro */
+
+/* a dica de que os convites abrem: "Toque" no celular, "Clique" com mouse */
+.modelos-dica{margin:0 0 8px;padding:0 var(--margem);text-align:center;font-size:16px;font-weight:500;color:var(--suave)}
+.dica-mouse{display:none}
+@media (hover:hover) and (pointer:fine){ .dica-toque{display:none} .dica-mouse{display:inline} }
 
 /* ---------- carrossel ---------- */
 .carrossel{
@@ -42,8 +48,8 @@
 .carrossel-info{margin-top:6px;padding:0 var(--margem);text-align:center}
 .info-festa{font-size:15px;font-weight:600;color:var(--suave)}
 .info-nome{margin-top:4px;font:400 clamp(2.2rem,5vw,3.2rem)/1 var(--serif);letter-spacing:-.01em}
-.info-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 32px;margin-top:12px}
-.info-acoes [hidden]{display:none}
+.slide:focus-visible{outline:none}
+.slide:focus-visible .fone{outline:3px solid var(--tinta);outline-offset:6px}
 
 /* ---------- convite aberto ----------
    Estrutura: faixa de cabeçalho (chave Rolar/Passo a passo + fechar) em cima,
@@ -92,8 +98,10 @@
 
 /* No celular o convite ocupa o resto da tela, sem moldura. */
 @media (max-width:640px){
-  .sobre-fundo{background:#16153a}   /* sólido: senão o logo da página aparece por trás da faixa do topo */
-  .sobre-cabecalho{padding:max(12px,env(safe-area-inset-top)) 12px 8px}
+  /* Sem faixa no topo: o convite ocupa a tela inteira e o X (e a chave, quando houver) fica por cima dele. */
+  .sobre-fundo{background:#16153a}
+  .sobre-cabecalho{position:absolute;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 12px 0;pointer-events:none}
+  .sobre-cabecalho > *{pointer-events:auto}
   .sobre-fechar{width:44px;height:44px}
   .sobre-fone-area{padding:0}
   .sobre-fone{width:100%;max-width:none;height:100%;aspect-ratio:auto;padding:0;border-radius:0;box-shadow:none}
@@ -114,7 +122,6 @@
   .carrossel-info{margin-top:0}
   .info-festa{font-size:14px}
   .info-nome{margin-top:0;font-size:1.9rem}
-  .info-acoes{flex-wrap:nowrap;margin-top:4px}
 }
 @media (prefers-reduced-motion:reduce){
   .ponto i,.carrossel-seta,.modo-opc{transition:none}

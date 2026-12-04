@@ -5,7 +5,9 @@
    - Seu retalho: tecido + nome, e "Costurar meu retalho" (é a confirmação de presença).
    - Quem vai junto: cada acompanhante vira outro retalho, ao lado do seu.
    - Fralda: o tamanho que você leva (P, M, G ou outro presente) vira um selinho no seu retalho.
-   No final, a manta completa, com o seu retalho em destaque. Nada de números, nada de lista de respostas.
+   No final, a manta completa, com o seu retalho em destaque. Os retalhos de quem já vai NÃO têm nome
+   (privacidade: ninguém vê quem mais vai); só o seu e os dos seus acompanhantes têm etiqueta.
+   Nada de números, nada de lista de respostas.
    Uma coisa por tela, quase nada escrito.
    Desenho: docs/superpowers/specs/2026-12-03-cha-manta-design.md
 
@@ -31,8 +33,9 @@
     hora: "15h",
     local: "Casa da Vovó Rosa",
     mapa: "Rua das Flores, 120",                // o que vai na busca do mapa
-    // Quem já vai: [nome, tecido (0 a 5), lugar na manta (0 a 11)]. Os lugares livres ficam para você e seus acompanhantes.
-    convidados: [["Clara", 0, 0], ["Du", 1, 2], ["Bia", 2, 3], ["Teo", 3, 5], ["Lu", 4, 6], ["Rafa", 5, 8], ["Nina", 0, 10]],
+    // Quem já vai: [tecido (0 a 5), lugar na manta (0 a 11)]. Nunca nomes: os retalhos dos outros não têm etiqueta.
+    // Os lugares livres ficam para você e seus acompanhantes.
+    convidados: [[0, 0], [1, 2], [2, 3], [3, 5], [4, 6], [5, 8], [0, 10]],
     fraldas: ["P", "M", "G"],                   // tamanhos de fralda; mais "Outro presente"
     maxAcomp: 3,
   };
@@ -82,13 +85,13 @@
     return `<g class="mt-etiqueta"><rect x="${(-larg / 2).toFixed(2)}" y="-3" width="${larg.toFixed(2)}" height="6" rx="1.2"/><text y=".35">${esc(n)}</text></g>`;
   }
 
-  // Um retalho (centrado em 0,0, 20 x 20): tecido, borda, linha da costura e etiqueta com o nome.
+  // Um retalho (centrado em 0,0, 20 x 20): tecido, borda, linha da costura e etiqueta com o nome (sem nome = sem etiqueta).
   function retalhoSvg(tecido, nome, { meu = false } = {}) {
     return `<g class="mt-retalho${meu ? " meu" : ""}">
         <rect class="mt-tecido" x="-10" y="-10" width="20" height="20" rx="1.2" fill="url(#mt-p${tecido})"/>
         <rect class="mt-borda" x="-10" y="-10" width="20" height="20" rx="1.2"/>
         <rect class="mt-ponto" x="-8.5" y="-8.5" width="17" height="17" rx=".7"/>
-        ${etiquetaSvg(nome)}
+        ${nome ? etiquetaSvg(nome) : ""}
       </g>`;
   }
 
@@ -148,9 +151,9 @@
       alvo.innerHTML = marcacao();
       raiz = alvo.querySelector(".mt");
       // a manta: os lugares ocupados ganham o retalho de quem já vai; os outros ficam vazios
-      const ocup = new Map(DADOS.convidados.map(([nome, tecido, lugar]) => [lugar, { nome, tecido }]));
+      const ocup = new Map(DADOS.convidados.map(([tecido, lugar]) => [lugar, tecido]));
       LUGARES.forEach((_, i) => {
-        if (ocup.has(i)) colocar(i, ocup.get(i).nome, ocup.get(i).tecido);
+        if (ocup.has(i)) colocar(i, "", ocup.get(i));
         else colocarVazio(i);
       });
       raiz.addEventListener("click", aoClicar);
@@ -209,7 +212,7 @@
     }
 
     /* ---------- 5. Manta ---------- */
-    const ocupados = () => new Set([...DADOS.convidados.map((c) => c[2]), ...(estado.meu >= 0 ? [estado.meu] : []), ...estado.acomp.map((a) => a.lugar)]);
+    const ocupados = () => new Set([...DADOS.convidados.map((c) => c[1]), ...(estado.meu >= 0 ? [estado.meu] : []), ...estado.acomp.map((a) => a.lugar)]);
     function lugarLivre() {
       const usados = ocupados();
       const l = PREFERENCIA.find((x) => !usados.has(x));

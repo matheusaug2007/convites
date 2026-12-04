@@ -38,8 +38,6 @@
   const caixaPontos = document.querySelector(".carrossel-pontos");
   const infoFesta = document.getElementById("info-festa");
   const infoNome = document.getElementById("info-nome");
-  const botaoAbrir = document.getElementById("abrir-modelo");
-  const linkQuero = document.getElementById("quero-modelo");
   const aviso = document.getElementById("aviso-carrossel");
 
   const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -107,23 +105,21 @@
     atualizarInfo(!instantaneo);
   }
 
-  // Nome, festa, botões e bolinhas do slide do centro.
+  // Nome, festa e bolinhas do slide do centro. O convite abre tocando no celular do meio.
   function atualizarInfo(animar) {
     const slide = slides[indice];
     infoFesta.textContent = slide.dataset.festa;
     infoNome.textContent = slide.dataset.nome;
-    botaoAbrir.hidden = !modeloPronto(slide);
-    linkQuero.href = window.urlWhatsApp
-      ? urlWhatsApp(`Olá, Matheus! Quero o convite modelo ${slide.dataset.nome}.`)
-      : "#";
-    linkQuero.target = "_blank";
-    linkQuero.rel = "noopener";
     aviso.textContent = `Modelo ${indice + 1} de ${slides.length}: ${slide.dataset.nome}, ${slide.dataset.festa}`;
 
     slides.forEach((s, i) => {
       const ativo = i === indice;
       s.setAttribute("aria-hidden", String(!ativo));
       s.classList.toggle("ativo", ativo);
+      // o celular do meio é o "botão" de abrir (também pelo teclado)
+      const podeAbrir = ativo && modeloPronto(s);
+      if (podeAbrir) { s.tabIndex = 0; s.setAttribute("role", "button"); s.setAttribute("aria-label", `Abrir o convite ${s.dataset.nome}`); }
+      else { s.removeAttribute("tabindex"); s.removeAttribute("role"); s.removeAttribute("aria-label"); }
     });
     caixaPontos.querySelectorAll(".ponto").forEach((p, i) => p.setAttribute("aria-current", String(i === indice)));
     setaAnterior.disabled = indice === 0;
@@ -197,7 +193,9 @@
 
   setaAnterior.addEventListener("click", () => irPara(indice - 1));
   setaProxima.addEventListener("click", () => irPara(indice + 1));
-  botaoAbrir.addEventListener("click", abrir);
+  pista.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target === slides[indice] && modeloPronto(e.target)) { e.preventDefault(); abrir(); }
+  });
 
   slides.forEach((slide, i) => {
     const ponto = document.createElement("button");
