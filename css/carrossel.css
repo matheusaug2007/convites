@@ -3,11 +3,16 @@
    ===================================================================== */
 
 /* ---------- seção ---------- */
-.modelos{padding:80px 0 96px;overflow-x:clip}
-.modelos{scroll-margin-top:64px}   /* "Abrir convite" (tela de início) para mostrando o logo e o carrossel inteiro */
+.modelos{padding:44px 0 96px;overflow-x:clip}
 
-/* a dica de que os convites abrem: "Toque" no celular, "Clique" com mouse */
-.modelos-dica{margin:0 0 8px;padding:0 var(--margem);text-align:center;font-size:16px;font-weight:500;color:var(--suave)}
+/* a dica de que os convites abrem: "Toque" no celular, "Clique" com mouse, e o gesto do convite do centro
+   (escolha o seu lugar / acenda a sua vela / costure o seu retalho). A seta à mão aponta para o convite. */
+.modelos-dica{--dica-cor:var(--coral);display:flex;justify-content:center;align-items:flex-start;gap:6px;margin:0 0 2px;padding:0 var(--margem)}
+.modelos-dica p{margin:0;font:400 clamp(2rem,4.4vw,2.8rem)/1.05 var(--serif);letter-spacing:-.015em}
+.modelos-dica em{display:inline-block;font-style:italic;color:var(--dica-cor);transition:color .35s}
+.dica-seta{flex:none;width:44px;height:44px;margin-top:16px;overflow:visible;animation:dica-seta 1.8s ease-in-out infinite}
+.dica-seta path{fill:none;stroke:var(--dica-cor);transition:stroke .35s;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes dica-seta{50%{transform:translate(-2px,5px)}}
 .dica-mouse{display:none}
 @media (hover:hover) and (pointer:fine){ .dica-toque{display:none} .dica-mouse{display:inline} }
 
@@ -46,7 +51,6 @@
 .ponto[aria-current="true"] i{width:30px;background:var(--tinta)}
 
 .carrossel-info{margin-top:6px;padding:0 var(--margem);text-align:center}
-.info-festa{font-size:15px;font-weight:600;color:var(--suave)}
 .info-nome{margin-top:4px;font:400 clamp(2.2rem,5vw,3.2rem)/1 var(--serif);letter-spacing:-.01em}
 .slide:focus-visible{outline:none}
 .slide:focus-visible .fone{outline:3px solid var(--tinta);outline-offset:6px}
@@ -115,14 +119,20 @@
   /* No celular a primeira tela mostra o título E o convite inteiro, com nome e botões.
      O tamanho do celular sai da ALTURA da tela (ele tem ~2x a largura de altura);
      ~345px são o topo, o título, as bolinhas, o nome e os botões. */
-  .modelos{padding:0 0 40px}
-  .carrossel{--slide:min(62vw,calc((100vh - 345px) * .5));--slide:min(62vw,calc((100svh - 345px) * .5));--gap:14px}
+  /* a seção ocupa a tela toda: o painel só aparece depois de rolar */
+  .modelos{min-height:100vh;min-height:100svh;box-sizing:border-box;padding:20px 0 28px;
+    display:flex;flex-direction:column;justify-content:center}
+  /* a dica em duas linhas fixas ("Toque e" / o gesto), para a altura não pular quando o convite muda */
+  .modelos-dica p{font-size:2.1rem}
+  .modelos-dica em{display:block}
+  .dica-seta{align-self:flex-end;margin:0 0 -14px}
+  .carrossel{--slide:min(62vw,calc((100vh - 330px) * .5));--slide:min(62vw,calc((100svh - 330px) * .5));--gap:14px}
   .carrossel-janela{padding:8px 0 22px}
   .ponto{height:26px}
   .carrossel-info{margin-top:0}
-  .info-festa{font-size:14px}
-  .info-nome{margin-top:0;font-size:1.9rem}
+  .info-nome{margin-top:0;font-size:2rem}
 }
 @media (prefers-reduced-motion:reduce){
   .ponto i,.carrossel-seta,.modo-opc{transition:none}
+  .dica-seta{animation:none}
 }

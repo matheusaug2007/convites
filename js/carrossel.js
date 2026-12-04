@@ -36,8 +36,9 @@
   const setaAnterior = raiz.querySelector(".anterior");
   const setaProxima = raiz.querySelector(".proxima");
   const caixaPontos = document.querySelector(".carrossel-pontos");
-  const infoFesta = document.getElementById("info-festa");
   const infoNome = document.getElementById("info-nome");
+  const dicaGesto = document.getElementById("dica-gesto");
+  const dica = document.querySelector(".modelos-dica");
   const aviso = document.getElementById("aviso-carrossel");
 
   const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -108,9 +109,11 @@
   // Nome, festa e bolinhas do slide do centro. O convite abre tocando no celular do meio.
   function atualizarInfo(animar) {
     const slide = slides[indice];
-    infoFesta.textContent = slide.dataset.festa;
-    infoNome.textContent = slide.dataset.nome;
-    aviso.textContent = `Modelo ${indice + 1} de ${slides.length}: ${slide.dataset.nome}, ${slide.dataset.festa}`;
+    infoNome.textContent = slide.dataset.festa;   // um nome só: o tipo de festa
+    const mudouGesto = dicaGesto && dicaGesto.textContent !== slide.dataset.gesto;
+    if (dicaGesto) dicaGesto.textContent = slide.dataset.gesto;   // a dica fala o gesto deste convite
+    if (dica && slide.dataset.cor) dica.style.setProperty("--dica-cor", slide.dataset.cor);   // ...na cor dele
+    aviso.textContent = `Modelo ${indice + 1} de ${slides.length}: ${slide.dataset.festa}`;
 
     slides.forEach((s, i) => {
       const ativo = i === indice;
@@ -118,7 +121,7 @@
       s.classList.toggle("ativo", ativo);
       // o celular do meio é o "botão" de abrir (também pelo teclado)
       const podeAbrir = ativo && modeloPronto(s);
-      if (podeAbrir) { s.tabIndex = 0; s.setAttribute("role", "button"); s.setAttribute("aria-label", `Abrir o convite ${s.dataset.nome}`); }
+      if (podeAbrir) { s.tabIndex = 0; s.setAttribute("role", "button"); s.setAttribute("aria-label", `Abrir o convite de ${s.dataset.festa}`); }
       else { s.removeAttribute("tabindex"); s.removeAttribute("role"); s.removeAttribute("aria-label"); }
     });
     caixaPontos.querySelectorAll(".ponto").forEach((p, i) => p.setAttribute("aria-current", String(i === indice)));
@@ -126,7 +129,8 @@
     setaProxima.disabled = indice === slides.length - 1;
 
     if (animar && !semMov()) {
-      gsap.fromTo([infoFesta, infoNome], { y: 8, autoAlpha: 0, filter: "blur(4px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)", duration: 0.3, stagger: 0.04, ease: "power2.out", overwrite: true, clearProps: "filter" });
+      const alvos = mudouGesto ? [dicaGesto, infoNome] : [infoNome];
+      gsap.fromTo(alvos, { y: 8, autoAlpha: 0, filter: "blur(4px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)", duration: 0.3, stagger: 0.04, ease: "power2.out", overwrite: true, clearProps: "filter" });
     }
   }
 
@@ -231,7 +235,7 @@
     const slide = slides[indice];
     if (aberto || !modeloPronto(slide)) return;
     focoAntes = document.activeElement;
-    sobre.setAttribute("aria-label", `Convite de exemplo: ${slide.dataset.nome}`);
+    sobre.setAttribute("aria-label", `Convite de exemplo: ${slide.dataset.festa}`);
     sobre.hidden = false;
     document.documentElement.classList.add("travado");
     aberto = window.Modelos[slide.dataset.modelo].montar(tela);

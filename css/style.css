@@ -53,14 +53,6 @@ button{font:inherit;color:inherit}
 .btn:hover{color:var(--azul)}
 .btn:hover::after{transform:translateX(4px)}
 
-/* ---------- topo ---------- */
-.topo{
-  position:relative;z-index:10;
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
-  max-width:var(--max);margin:0 auto;padding:18px var(--margem);
-}
-.logo{font:700 19px var(--sans);text-decoration:none;letter-spacing:-.01em}
-.logo span{color:var(--azul)}
 
 /* ---------- abertura ---------- */
 /* A tela de início ocupa a primeira tela inteira; os convites vêm depois, como num site normal. */
@@ -81,13 +73,13 @@ button{font:inherit;color:inherit}
 .abertura-fio{position:absolute;z-index:0;left:calc(50% - 50vw);width:100vw;bottom:6%;height:64%;overflow:visible;pointer-events:none}
 .abertura-fio path{fill:none;stroke:var(--coral);stroke-width:2.2;stroke-linecap:round;vector-effect:non-scaling-stroke}
 
-/* o convite fechado: contorno em tinta e a sombra amarela deslocada (o traço da marca) */
+/* o convite fechado: contorno em tinta, sem sombra colorida */
 .abertura-arte{position:relative;z-index:1;display:flex;justify-content:center}
 .cartao{
   position:relative;width:min(100%,330px);aspect-ratio:4/5;box-sizing:border-box;padding:12% 10%;
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
   border:2.5px solid var(--tinta);border-radius:26px;background:var(--papel);
-  box-shadow:10px 10px 0 var(--amarelo);transform:rotate(-6deg);
+  transform:rotate(-6deg);
 }
 .canto{position:absolute;width:26px;height:26px;border:0 solid var(--tinta)}
 .canto.c1{top:18px;left:18px;border-top-width:2px;border-left-width:2px;border-top-left-radius:6px}
@@ -229,18 +221,6 @@ button{font:inherit;color:inherit}
 .t-ele-ou-ela .eo-placar u{display:block;width:55%;background:#4a8cf0}
 .t-ele-ou-ela .c-btn{background:var(--tinta);color:#fff}
 
-/* ---------- valor ---------- */
-/* Sem número: o valor se combina na conversa (o preço fica fora da vitrine). */
-.valor{background:#f5f6ff}
-.valor-dentro{
-  max-width:var(--max);margin:0 auto;padding:clamp(72px,11vw,128px) var(--margem);
-  display:flex;flex-direction:column;align-items:center;text-align:center;
-}
-.valor h2{font:600 15px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
-.valor-titulo{margin:28px 0 0;max-width:12em;font:400 clamp(2.8rem,8vw,5.6rem)/1.02 var(--serif);letter-spacing:-.025em;color:var(--tinta)}
-.valor-sub{margin:20px 0 0;font-size:18px;color:var(--suave)}
-.valor .btn{margin-top:28px}
-
 /* ---------- painel do organizador ---------- */
 .painel{padding:96px var(--margem)}
 .painel-dentro{
@@ -279,7 +259,8 @@ button{font:inherit;color:inherit}
 .pf-h.nova{color:var(--azul);font-weight:600}
 .painel-nota{margin:auto 0 0;padding-top:12px;font-size:11.5px;color:var(--suave);text-align:center}
 
-/* ---------- contato (WhatsApp) ---------- */
+/* ---------- valor + contato (WhatsApp) ---------- */
+/* Sem número: o valor se combina na conversa (o preço fica fora da vitrine). */
 .fechamento{
   background:var(--papel);color:var(--tinta);
   padding:clamp(64px,10vw,112px) var(--margem);
@@ -288,7 +269,8 @@ button{font:inherit;color:inherit}
   max-width:var(--max);margin:0 auto;
   display:grid;grid-template-columns:1.05fr .95fr;gap:48px 64px;align-items:center;
 }
-.fechamento h2{font:400 clamp(2.5rem,6vw,4.8rem)/1.02 var(--serif);letter-spacing:-.02em}
+.fechamento-sobre{margin:0 0 20px;font:600 15px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+.fechamento h2{max-width:9em;font:400 clamp(2.5rem,6vw,4.8rem)/1.02 var(--serif);letter-spacing:-.02em}
 /* conversa de exemplo */
 .fechamento-chat{display:flex;flex-direction:column;align-items:stretch;gap:20px;max-width:420px;width:100%;justify-self:center}
 .chat{
@@ -330,6 +312,9 @@ button{font:inherit;color:inherit}
   max-width:var(--max);margin:0 auto;padding:28px var(--margem);
   display:flex;justify-content:space-between;gap:16px;font-size:14px;color:var(--suave);
 }
+/* leva ao portfólio: discreto, sublinha ao passar o mouse */
+.rodape-port{color:inherit;text-decoration:none;text-underline-offset:3px}
+.rodape-port:hover,.rodape-port:focus-visible{color:var(--tinta);text-decoration:underline}
 
 /* ---------- telas menores ---------- */
 @media (max-width:860px){

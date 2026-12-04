@@ -10,7 +10,6 @@
    2. (os balões da abertura saíram: agora é o cartão do convite)
    3. Carrossel ......... celulares sobem ao chegar na seção (uma vez só)
    4. Painel ............ cartão sobe, números contam e a lista entra (uma vez só)
-   5. Preço ............. o valor conta de 0 até o preço (uma vez só)
    6. Contato ........... balão "digita" a mensagem; botão do WhatsApp pulsa (só na tela)
 
    Quem ativou "reduzir movimento" no aparelho vê a página pronta, sem animar.

@@ -22,15 +22,15 @@ Os valores abaixo são os que estão no código hoje: `css/style.css` (`:root`) 
 
 ## 2. A página de vendas
 
-Ordem: abertura → carrossel de **Modelos** → painel do organizador → valor → contato → rodapé.
+Ordem: abertura → carrossel de **Modelos** → painel do organizador → valor e contato (uma seção só) → rodapé.
 
 | Parte | Regra | Motivo |
 |---|---|---|
 | Abertura | **Só o título** ("Seu convite *ganha vida.*") e, logo abaixo na mesma tela do celular, o carrossel com o convite inteiro, o nome e os botões. Sem recado, sem etiquetas, sem botão de pedir no topo. No computador, os balões ao lado. | O dono quer o mínimo possível escrito: "mais simples, mais prático". Quem vem do story quer ver os convites na hora. |
-| Botões | **Texto sublinhado com seta** ("Abrir →", "Quero este →", "Perguntar o valor →"). Sem caixa, sem sombra. O único botão cheio é o verde do WhatsApp. Vale para a página toda. | Pílulas escuras e botões com sombra pareciam modelo pronto / "cara de IA". |
+| Botões | **Texto sublinhado com seta** ("Abrir convite →"). Sem caixa, sem sombra. O único botão cheio é o verde do WhatsApp. Vale para a página toda. | Pílulas escuras e botões com sombra pareciam modelo pronto / "cara de IA". |
 | Modelos | Um carrossel só: o do centro grande, os do lado menores e mais claros. Tocar abre o convite por cima da página. | Um gesto só (deslizar e tocar) funciona no celular e no Instagram. |
 | Painel | Título curto "Quem vem? Você vê aqui." (sem parágrafo) e um cartão com "18 de 24 já confirmaram", barra de progresso e lista curta, com nomes inventados e o aviso "Exemplo com nomes inventados". | Mostra o valor do produto (acompanhar tudo) sem inventar clientes. |
-| Valor | **Sem preço na página.** "Cada convite é sob medida" e o botão "Perguntar o valor" (abre o WhatsApp). O preço antigo fica comentado no `index.html`. | O valor depende da festa; o preço de vitrine afastava antes da conversa. |
+| Valor e contato | **Uma seção só e sem preço.** "Quanto custa" / "Cada convite é sob medida.", com a conversa de exemplo (o cliente pergunta o valor) e o botão verde, que já abre o WhatsApp perguntando o valor. | O valor depende da festa; o preço de vitrine afastava antes da conversa. Duas seções seguidas com dois botões para o mesmo WhatsApp era repetição. |
 | Contato | Título "Vamos fazer o seu convite?", conversa de exemplo (mensagem, três pontinhos, resposta em ~2 s) e o botão verde do WhatsApp. Sem número escrito e sem escolher festa. | O botão verde com o logo é reconhecido na hora; menos coisa para ler. |
 
 **Cores da página de vendas** (`:root`): papel `#ffffff`, tinta `#16153a` (azul-noite, nunca preto puro),
