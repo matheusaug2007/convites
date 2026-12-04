@@ -180,10 +180,13 @@
 
     // Posição na tela (px, relativa ao palco) do centro do prato i, medida de verdade:
     // a perspectiva encolhe o fundo da mesa, então a conta 'no papel' erra; o navegador sabe onde ele está.
+    // Se o convite estiver encolhido (celular menor no vídeo de divulgação), desfaz a escala.
+    const escalaPalco = () => { const palco = $(".mr-palco"); return palco.getBoundingClientRect().width / palco.offsetWidth || 1; };
     function posPrato(i) {
-      const p = $('.mr-palco').getBoundingClientRect();
+      const p = $(".mr-palco").getBoundingClientRect();
       const r = $(`.mr-prato[data-i="${i}"]`).getBoundingClientRect();
-      return { x: r.left + r.width / 2 - p.left, y: r.top + r.height / 2 - p.top };
+      const k = escalaPalco();
+      return { x: (r.left + r.width / 2 - p.left) / k, y: (r.top + r.height / 2 - p.top) / k };
     }
     // O nome fica para fora do prato, na mesma direção a partir do centro da mesa.
     function posNome(i) {
@@ -309,7 +312,7 @@
       ];
       if (tela === "sentar") return [pergunta("Onde você quer sentar?"), `<p class="mr-dica">Toque num lugar livre</p>`];
       if (tela === "nome") return [
-        pergunta("Como te chamamos?"),
+        pergunta("Qual o seu nome?"),
         `<label class="sr-only" for="mr-nome">Seu nome</label>
          <input class="mr-campo" id="mr-nome" data-campo="nome" type="text" placeholder="Seu nome" autocomplete="given-name" maxlength="30" value="${esc(estado.nome)}">`
         + botao("nome", "Sentar", estado.nome ? "" : "disabled"),
@@ -455,8 +458,9 @@
       voo.className = "mr-voo";
       voo.innerHTML = html;
       palco.appendChild(voo);
-      const x0 = ro.left + ro.width / 2 - rp.left;
-      const y0 = ro.top + ro.height / 2 - rp.top;
+      const k = escalaPalco();
+      const x0 = (ro.left + ro.width / 2 - rp.left) / k;
+      const y0 = (ro.top + ro.height / 2 - rp.top) / k;
       gsap.set(voo, { x: x0, y: y0, xPercent: -50, yPercent: -50 });
       return new Promise((ok) => {
         gsap.timeline({ onComplete: () => { voo.remove(); ok(); } })

@@ -2,20 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<!-- STORY DE DIVULGAÇÃO (Instagram, 1080x1920)
+<!-- STORY DE DIVULGAÇÃO v2 (Instagram, 1080x1920)
      Desenhado em 360x640 e gravado com zoom 3 (divulgacao/gravar.js).
-     Os convites que aparecem no celular são os modelos de verdade (js/modelos/*), montados aqui.
-     Abrir no navegador (Live Server) também funciona: a animação começa sozinha. -->
-<title>Story · Matheus.code</title>
+     Os convites que aparecem no celular são os 3 modelos do site (js/modelos/confra, bolo, manta),
+     usados de verdade: um dedo toca nos botões e digita o nome, e o convite responde.
+     Abrir no navegador (Live Server) também funciona: a animação começa sozinha.
+     A versão 1 (com os 6 modelos antigos) está no histórico do Git. -->
+<title>Story · convites</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Space+Mono:wght@700&family=Anton&family=DM+Sans:wght@400;500;700&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&family=DM+Sans:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="../css/modelos/confra.css">
-<link rel="stylesheet" href="../css/modelos/confete.css">
-<link rel="stylesheet" href="../css/modelos/ursinho.css">
-<link rel="stylesheet" href="../css/modelos/nuvem.css">
-<link rel="stylesheet" href="../css/modelos/ele-ou-ela.css">
-<link rel="stylesheet" href="../css/modelos/churrasco.css">
+<link rel="stylesheet" href="../css/modelos/bolo.css">
+<link rel="stylesheet" href="../css/modelos/manta.css">
 <style>
   :root{
     --papel:#ffffff; --tinta:#16153a; --suave:#5d5c78; --linha:#e7e6f0;
@@ -33,55 +32,97 @@
      Faixas seguras do Instagram: ~70px em cima (barra do perfil) e ~90px embaixo (responder). */
   .story{position:relative;width:360px;height:640px;overflow:hidden;background:var(--papel);color:var(--tinta);font-family:var(--sans);-webkit-font-smoothing:antialiased}
   .cena{position:absolute;inset:0}
-
-  /* ---------- 1. gancho ---------- */
-  .gancho{display:flex;flex-direction:column;justify-content:center;padding:0 30px 40px}
   .grande{font:400 52px/1.02 var(--serif);letter-spacing:-.01em}
   .grande .l{display:block;overflow:hidden;padding-bottom:4px}
   .grande .l > span{display:inline-block}
   .grande em{font-style:italic;color:var(--coral)}
+
+  /* ---------- 1. gancho ---------- */
+  .gancho{display:flex;flex-direction:column;justify-content:center;padding:0 30px 40px}
   .pdf{position:relative;margin-top:34px;width:104px;height:132px;border-radius:8px;background:#f1f0f6;border:2px solid #d4d3e0}
   .pdf::before{content:"";position:absolute;right:-2px;top:-2px;width:28px;height:28px;background:linear-gradient(225deg,var(--papel) 50%,#d4d3e0 50%);border-bottom-left-radius:6px}
   .pdf i{position:absolute;left:14px;height:6px;border-radius:3px;background:#d4d3e0}
   .pdf b{position:absolute;left:12px;bottom:14px;padding:3px 7px;border-radius:5px;background:#b9b8c8;color:#fff;font:700 12px var(--sans);letter-spacing:.04em}
   .pdf .zz{position:absolute;right:-30px;top:-8px;font:500 18px var(--sans);color:#a8a7ba}
 
-  /* ---------- 2. virada ---------- */
-  .virada{display:flex;flex-direction:column;justify-content:center;padding:0 30px 120px}
-  .baloes{position:absolute;left:0;right:0;bottom:-10px;height:330px}
-  .baloes svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .b-amarelo{fill:var(--amarelo)} .b-azul{fill:var(--azul)} .b-coral{fill:var(--coral)}
-  .b-linha{fill:none;stroke:var(--tinta);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  /* ---------- 2. virada: o cartão do site pousa ---------- */
+  .virada{padding:104px 30px 0}
+  .fio{position:absolute;left:0;top:300px;width:360px;height:260px;overflow:visible}
+  .fio path{fill:none;stroke:var(--coral);stroke-width:2.2;stroke-linecap:round}
+  .cartao-pos{position:absolute;left:50%;top:268px;width:0;height:0}
+  .cartao{
+    position:absolute;left:-98px;top:0;width:196px;height:245px;padding:26px 18px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    border:2.5px solid var(--tinta);border-radius:22px;background:var(--papel);
+  }
+  .canto{position:absolute;width:18px;height:18px;border:0 solid var(--tinta)}
+  .canto.c1{top:13px;left:13px;border-top-width:2px;border-left-width:2px;border-top-left-radius:5px}
+  .canto.c2{top:13px;right:13px;border-top-width:2px;border-right-width:2px;border-top-right-radius:5px}
+  .canto.c3{bottom:13px;left:13px;border-bottom-width:2px;border-left-width:2px;border-bottom-left-radius:5px}
+  .canto.c4{bottom:13px;right:13px;border-bottom-width:2px;border-right-width:2px;border-bottom-right-radius:5px}
+  .cartao-bolo{width:54px;height:auto;overflow:visible}
+  .cb-linha{fill:none;stroke:var(--tinta);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .cb-sombra{fill:var(--amarelo)}
+  .cb-chama{fill:var(--coral)}
+  .cartao-tit{margin-top:12px;font:400 29px/1 var(--serif);letter-spacing:-.015em}
+  .cartao-btn{margin-top:16px;display:inline-flex;gap:6px;font:600 14px var(--sans);color:var(--coral)}
+  .cartao-btn u{text-decoration-thickness:2px;text-underline-offset:4px}
 
-  /* ---------- 3. desfile dos modelos ---------- */
-  .rotulo{position:absolute;left:0;right:0;top:78px;text-align:center}
-  .rotulo .nome{display:block;font:400 40px/1 var(--serif)}
-  .rotulo .festa{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:99px;background:var(--tinta);color:#fff;font:600 13px var(--sans)}
-  .rotulo-box{position:relative;height:72px}
+  /* ---------- 3. os convites sendo usados ---------- */
+  .rotulo{position:absolute;left:0;right:0;top:74px;text-align:center}
+  .rotulo-box{position:relative;height:80px}
   .rotulo-box > div{position:absolute;inset:0}
-
-  .fone-pos{position:absolute;left:50%;top:162px;width:0;height:0}
+  .rotulo .festa{display:block;font:400 38px/1 var(--serif);letter-spacing:-.01em}
+  .rotulo .gesto{display:block;margin-top:6px;font:italic 400 24px/1.1 var(--serif);color:var(--c)}
+  .fone-pos{position:absolute;left:50%;top:166px;width:0;height:0}
   .fone{position:absolute;left:0;top:0;width:384px;height:764px;padding:12px;border-radius:52px;background:var(--tinta);
         transform-origin:0 0;box-shadow:0 30px 60px -24px rgba(22,21,58,.55)}
   .fone-tela{position:relative;width:360px;height:740px;border-radius:40px;overflow:hidden;background:var(--tinta)}
   .tela{position:absolute;inset:0;container-type:inline-size;overflow:hidden;background:#fff}
-  .pontos{position:absolute;left:0;right:0;top:-34px;display:flex;justify-content:center;gap:6px}
 
-  /* ---------- 4. o que vem junto ---------- */
-  .junto{padding:96px 30px 0}
-  .junto h2{font:400 42px/1.04 var(--serif)}
-  .lista{margin-top:30px;display:grid;gap:14px}
-  .lista li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;border:2px solid var(--tinta);font:600 18px var(--sans);background:#fff;box-shadow:5px 5px 0 var(--c)}
-  .lista svg{flex:none;width:26px;height:26px}
+  /* o dedo que toca na tela */
+  .dedo{position:absolute;left:0;top:0;z-index:20;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+        background:rgba(22,21,58,.26);border:2px solid #fff;box-shadow:0 4px 14px rgba(22,21,58,.35);pointer-events:none;opacity:0}
+  .onda{position:absolute;left:0;top:0;z-index:19;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+        border:2px solid rgba(22,21,58,.5);pointer-events:none;opacity:0}
+
+  /* ---------- 4. o painel: você vê quem vem ---------- */
+  .painel{padding:92px 30px 0}
+  .painel .grande{font-size:46px}
+  .pn-fone{position:absolute;left:50%;top:222px;width:236px;margin-left:-118px;padding:8px;border-radius:38px;background:var(--tinta);
+           box-shadow:0 30px 50px -30px rgba(22,21,58,.6)}
+  .pn-tela{position:relative;height:310px;padding:40px 16px 14px;border-radius:30px;background:#fafaff;overflow:hidden}
+  .pn-ilha{position:absolute;top:9px;left:50%;width:64px;height:18px;margin-left:-32px;border-radius:12px;background:#000;z-index:3}
+  .pn-aviso{position:absolute;top:34px;left:8px;right:8px;z-index:4;display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:15px;
+            background:rgba(255,255,255,.96);box-shadow:0 10px 22px -10px rgba(22,21,58,.55);opacity:0}
+  .pn-aviso p{font-size:11px;line-height:1.3}
+  .pn-aviso b{display:block}
+  .pn-aviso span{color:var(--suave)}
+  .pn-ic{flex:none;display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:var(--azul);color:#fff;font:400 17px/1 var(--serif)}
+  .pn-festa{margin-top:42px;font-size:11.5px;font-weight:500;color:var(--suave)}
+  .pn-frase{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+  .pn-frase b{font:400 50px/1 var(--serif);color:var(--azul)}
+  .pn-frase span{font-size:12.5px;color:var(--suave)}
+  .pn-barra{height:7px;margin-top:10px;border-radius:99px;background:var(--linha);overflow:hidden}
+  .pn-barra i{display:block;width:75%;height:100%;border-radius:inherit;background:var(--azul)}
+  .pn-lista{margin-top:10px}
+  .pn-lista li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--linha)}
+  .pn-av{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-size:11px;font-weight:700;font-style:normal}
+  .pn-q{flex:1;font-size:12px;line-height:1.25}
+  .pn-q b{display:block;font-weight:600}
+  .pn-q span{font-size:11px;color:var(--suave)}
+  .pn-h{font-size:10px;color:#8b8aa3}
+  .pn-h.nova{color:var(--azul);font-weight:600}
 
   /* ---------- 5. chamada ---------- */
   .chamada{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 26px 60px}
   .chamada .grande{font-size:50px}
   .botao{margin-top:30px;display:inline-flex;align-items:center;gap:10px;padding:16px 24px;border-radius:99px;background:var(--azul);color:#fff;font:700 19px var(--sans);box-shadow:5px 5px 0 var(--tinta)}
-  .botao svg{width:22px;height:22px}
-  .arroba{margin-top:22px;font:700 24px var(--sans);letter-spacing:-.01em}
-  .logo{margin-top:6px;font:700 15px var(--sans);color:var(--suave)}
-  .logo span{color:var(--azul)}
+  .botao svg{width:20px;height:20px}
+  .depois{margin-top:24px;display:flex;align-items:center;gap:8px;font:600 16px var(--sans);color:var(--suave)}
+  .depois svg{width:30px;height:30px;overflow:visible}
+  .depois path{fill:none;stroke:var(--coral);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .arroba{margin-top:14px;font:700 15px var(--sans);color:var(--tinta)}
 </style>
 </head>
 <body>
@@ -101,39 +142,60 @@
     </div>
   </section>
 
-  <!-- 2. VIRADA -->
+  <!-- 2. VIRADA: o convite fechado do site pousa e é aberto -->
   <section class="cena virada" id="c-virada">
+    <svg class="fio" viewBox="0 0 360 260" aria-hidden="true"><path id="fio" d="M-10 230C60 226 104 190 150 140S250 24 372 30"/></svg>
     <h1 class="grande">
       <span class="l"><span>Agora ele</span></span>
       <span class="l"><span><em>ganha vida.</em></span></span>
     </h1>
-    <div class="baloes" aria-hidden="true">
-      <svg viewBox="0 0 420 520">
-        <g class="balao"><path class="b-amarelo" transform="translate(7 6)" d="M150 38c52-8 92 34 86 92-5 54-42 96-84 100-46 3-86-38-84-92 2-52 33-94 82-100z"/><path class="b-linha" d="M144 32c52-8 92 34 86 92-5 54-42 96-84 100-46 3-86-38-84-92 2-52 33-94 82-100z"/><path class="b-linha" d="M146 228c-6 34 10 52 2 88s-20 56-6 96 6 70 18 100"/><path class="b-linha" d="M138 226l8 10 10-10"/></g>
-        <g class="balao"><path class="b-azul" transform="translate(7 6)" d="M280 96c46-6 80 30 76 82-4 50-36 88-76 92-42 3-76-34-74-84 2-48 30-84 74-90z"/><path class="b-linha" d="M274 90c46-6 80 30 76 82-4 50-36 88-76 92-42 3-76-34-74-84 2-48 30-84 74-90z"/><path class="b-linha" d="M276 266c8 30-6 50 4 84s26 52 18 88-2 54 4 78"/><path class="b-linha" d="M268 262l8 10 10-10"/></g>
-        <g class="balao"><path class="b-coral" transform="translate(7 6)" d="M96 232c40-6 72 26 68 70-4 44-32 76-66 78-36 2-66-30-64-72 2-42 24-70 62-76z"/><path class="b-linha" d="M90 226c40-6 72 26 68 70-4 44-32 76-66 78-36 2-66-30-64-72 2-42 24-70 62-76z"/><path class="b-linha" d="M92 376c-4 30 8 46 0 76"/><path class="b-linha" d="M84 372l8 10 10-10"/></g>
-      </svg>
+    <div class="cartao-pos">
+      <div class="cartao" id="cartao">
+        <i class="canto c1"></i><i class="canto c2"></i><i class="canto c3"></i><i class="canto c4"></i>
+        <svg class="cartao-bolo" viewBox="0 0 64 60" aria-hidden="true">
+          <path class="cb-sombra" d="M14 32h38v17H14z"/>
+          <path class="cb-linha" d="M11 29h38v17H11z"/>
+          <path class="cb-linha" d="M11 35c3 3 6 3 9 0s6-3 9 0 6 3 9 0 6-3 9 0"/>
+          <path class="cb-linha" d="M6 50h48"/>
+          <path class="cb-linha" d="M20 29V19M30 29V19M40 29V19"/>
+          <g class="cb-chamas">
+            <path class="cb-chama" d="M20 9c2 3 2.6 4.6 0 6.6c-2.6-2-2-3.6 0-6.6z"/>
+            <path class="cb-chama" d="M30 9c2 3 2.6 4.6 0 6.6c-2.6-2-2-3.6 0-6.6z"/>
+            <path class="cb-chama" d="M40 9c2 3 2.6 4.6 0 6.6c-2.6-2-2-3.6 0-6.6z"/>
+          </g>
+        </svg>
+        <p class="cartao-tit">Você está<br>convidado.</p>
+        <span class="cartao-btn" id="abrir"><u>Abrir convite</u>→</span>
+      </div>
     </div>
   </section>
 
-  <!-- 3. DESFILE DOS MODELOS -->
+  <!-- 3. OS CONVITES SENDO USADOS -->
   <section class="cena desfile" id="c-desfile">
     <div class="rotulo"><div class="rotulo-box" id="rotulos"></div></div>
     <div class="fone-pos"><div class="fone" id="fone"><div class="fone-tela" id="fone-tela"></div></div></div>
   </section>
 
-  <!-- 4. O QUE VEM JUNTO -->
-  <section class="cena junto" id="c-junto">
-    <h2 class="grande" style="font-size:44px">
-      <span class="l"><span>Tudo num</span></span>
-      <span class="l"><span><em>link só.</em></span></span>
+  <!-- 4. O PAINEL -->
+  <section class="cena painel" id="c-painel">
+    <h2 class="grande">
+      <span class="l"><span>E você vê</span></span>
+      <span class="l"><span><em>quem vem.</em></span></span>
     </h2>
-    <ul class="lista" id="lista">
-      <li style="--c:var(--amarelo)"><svg viewBox="0 0 26 26"><path d="M5 14l5 5L21 7" fill="none" stroke="var(--tinta)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Confirmação de presença</li>
-      <li style="--c:var(--coral)"><svg viewBox="0 0 26 26"><path d="M5 14l5 5L21 7" fill="none" stroke="var(--tinta)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Lista de presentes</li>
-      <li style="--c:var(--azul)"><svg viewBox="0 0 26 26"><path d="M5 14l5 5L21 7" fill="none" stroke="var(--tinta)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pix com um toque</li>
-      <li style="--c:#2fbf71"><svg viewBox="0 0 26 26"><path d="M5 14l5 5L21 7" fill="none" stroke="var(--tinta)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Você vê quem vai</li>
-    </ul>
+    <div class="pn-fone" id="pn-fone">
+      <div class="pn-tela">
+        <i class="pn-ilha"></i>
+        <div class="pn-aviso" id="pn-aviso"><i class="pn-ic">c</i><p><b>Nova confirmação</b><span id="pn-quem">Caio confirmou</span></p></div>
+        <p class="pn-festa">Aniversário da Ana</p>
+        <p class="pn-frase"><b id="pn-n">18</b><span>de 24 já confirmaram</span></p>
+        <div class="pn-barra"><i id="pn-barra"></i></div>
+        <ul class="pn-lista" id="pn-lista">
+          <li><i class="pn-av" style="--c:#2fbf71">V</i><p class="pn-q"><b>Vitória S.</b><span>confirmou</span></p><span class="pn-h">há 2 min</span></li>
+          <li><i class="pn-av" style="--c:var(--coral)">R</i><p class="pn-q"><b>Rafaela M.</b><span>confirmou</span></p><span class="pn-h">há 5 min</span></li>
+          <li><i class="pn-av" style="--c:#f0a400">D</i><p class="pn-q"><b>Diego</b><span>vai com mais 2</span></p><span class="pn-h">há 1 h</span></li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <!-- 5. CHAMADA -->
@@ -143,59 +205,110 @@
       <span class="l"><span>na sua <em>festa?</em></span></span>
     </h2>
     <div class="botao" id="botao">
-      <svg viewBox="0 0 24 24"><path d="M3 11.5L21 4l-6.5 17-3.2-7.3L3 11.5z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
-      Me chama no direct
+      Experimente no site
+      <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
+    <p class="depois" id="depois">O link está no próximo story
+      <svg viewBox="0 0 30 30"><path d="M3 9c10-4 20 0 22 12"/><path d="M19 17l6 5 3-7"/></svg>
+    </p>
     <p class="arroba" id="arroba">@o_math.04</p>
-    <p class="logo" id="logo">Matheus<span>.code</span></p>
   </section>
 
+  <i class="onda" id="onda"></i>
+  <i class="dedo" id="dedo"></i>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="../js/modelos/kit.js"></script>
 <script src="../js/modelos/confra.js"></script>
-<script src="../js/modelos/confete.js"></script>
-<script src="../js/modelos/ursinho.js"></script>
-<script src="../js/modelos/nuvem.js"></script>
-<script src="../js/modelos/ele-ou-ela.js"></script>
-<script src="../js/modelos/churrasco.js"></script>
+<script src="../js/modelos/bolo.js"></script>
+<script src="../js/modelos/manta.js"></script>
 <script>
-/* ===== ROTEIRO (tempos em segundos) ===== */
+/* ===== ROTEIRO (tempos em segundos) =====
+   Cada convite tem o seu gesto (o mesmo da página): o dedo toca e digita no convite de verdade.
+   Os passos são [segundos depois que o convite aparece, "toque", seletor] ou [s, "digite", seletor, texto]. */
 const MODELOS = [
-  { id: "confra",     nome: "Confra",     festa: "Confraternização" },
-  { id: "confete",    nome: "Confete",    festa: "Aniversário" },
-  { id: "nuvem",      nome: "Nuvem",      festa: "Chá de bebê" },
-  { id: "ursinho",    nome: "Ursinho",    festa: "Chá de bebê" },
-  { id: "ele-ou-ela", nome: "Ele ou ela", festa: "Chá revelação" },
-  { id: "churrasco",  nome: "Churrasco",  festa: "Encontro com os amigos" },
+  { id: "confra", festa: "Confraternização", gesto: "escolha o seu lugar.", cor: "#cf7f1f", dura: 6.2, passos: [
+    [1.3, "toque", "[data-acao='escolher']"],
+    [2.5, "toque", ".mr-toque[data-lugar='3']"],
+    [4.5, "digite", "[data-campo='nome']", "Júlia"],
+  ]},
+  { id: "bolo", festa: "Aniversário", gesto: "acenda a sua vela.", cor: "#ff5a4d", dura: 6.2, passos: [
+    [1.4, "toque", "[data-acao='vou']"],
+    [2.5, "digite", "[data-campo='nome']", "Pedro"],
+    [3.3, "toque", "[data-acao='acender']"],
+  ]},
+  { id: "manta", festa: "Chá de bebê", gesto: "costure o seu retalho.", cor: "#3f5a48", dura: 6.3, passos: [
+    [1.4, "toque", "[data-acao='confirmar']"],
+    [2.6, "toque", "[data-tecido='4']"],
+    [3.3, "digite", "[data-campo='nome']", "Bia"],
+    [3.9, "toque", "[data-acao='costurar']"],
+  ]},
 ];
-const CADA = 2.3;          // quanto tempo cada modelo fica na tela
-const ESCALA_FONE = 0.54;  // tamanho do celular no story
+const ESCALA_FONE = 0.52;  // tamanho do celular no story
+const TOQUE = 0.5;         // s do dedo chegando até o toque
 
 const $ = (s) => document.querySelector(s);
-const cenas = ["#c-gancho", "#c-virada", "#c-desfile", "#c-junto", "#c-chamada"];
+const story = $("#story");
+const cenas = ["#c-gancho", "#c-virada", "#c-desfile", "#c-painel", "#c-chamada"];
 gsap.set(cenas.slice(1), { autoAlpha: 0 });
 
 // Celular centralizado
-const LARG = 384 * ESCALA_FONE;
-gsap.set("#fone", { scale: ESCALA_FONE, x: -LARG / 2 });
+gsap.set("#fone", { scale: ESCALA_FONE, x: -(384 * ESCALA_FONE) / 2 });
+gsap.set("#cartao", { rotation: -6 });
 
-// Uma tela e um rótulo por modelo (só a da vez fica visível)
+/* ---------- o dedo ---------- */
+// Leva o dedo até o elemento, aperta e solta (o toque é de verdade: o convite recebe o clique).
+function centro(el) {
+  const r = el.getBoundingClientRect(), s = story.getBoundingClientRect();
+  return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2 };
+}
+function tocar(achar) {
+  const el = achar();
+  if (!el) { console.error("não achei onde tocar"); return; }
+  const { x, y } = centro(el);
+  const dedo = $("#dedo");
+  const visivel = gsap.getProperty(dedo, "opacity") > 0.5;
+  gsap.timeline()
+    .to(dedo, visivel ? { x, y, duration: TOQUE - .12, ease: "power2.inOut" } : { x, y, duration: 0 })
+    .fromTo(dedo, visivel ? {} : { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: visivel ? 0 : TOQUE - .12, ease: "power2.out" }, 0)
+    .to(dedo, { scale: .78, duration: .1, ease: "power2.out" })
+    .call(() => {
+      const alvo = achar() || el;
+      alvo.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      alvo.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+      alvo.click();
+    })
+    .fromTo("#onda", { x, y, scale: .8, opacity: .9 }, { scale: 2.2, opacity: 0, duration: .45, ease: "power2.out" }, "<")
+    .to(dedo, { scale: 1, duration: .18, ease: "power2.out" }, "<")
+    .to(dedo, { opacity: 0, scale: 1.25, duration: .3, ease: "power2.in" }, "+=.3");   // o dedo sai depois de cada toque
+}
+function esconderDedo(t) { tl.to("#dedo", { opacity: 0, scale: 1.3, duration: .3 }, t); }
+
+// Digita letra por letra no campo (cada letra dispara "input", como no teclado).
+function digitar(achar, texto) {
+  const campo = achar();
+  if (!campo) { console.error("não achei o campo"); return; }
+  [...texto].forEach((_, k) => gsap.delayedCall(k * .09, () => {
+    campo.value = texto.slice(0, k + 1);
+    campo.dispatchEvent(new Event("input", { bubbles: true }));
+  }));
+}
+
+/* ---------- telas dos convites ---------- */
 const montados = [];
 MODELOS.forEach((m, i) => {
   const t = document.createElement("div");
   t.className = "tela"; t.dataset.i = i;
   $("#fone-tela").appendChild(t);
   const r = document.createElement("div");
-  r.innerHTML = `<span class="nome">${m.nome}</span><span class="festa">${m.festa}</span>`;
+  r.style.setProperty("--c", m.cor);
+  r.innerHTML = `<span class="festa">${m.festa}</span><span class="gesto">${m.gesto}</span>`;
   $("#rotulos").appendChild(r);
   gsap.set([t, r], { autoAlpha: 0 });
 });
-
-window.montar = function (i) {
-  const tela = $(`.tela[data-i="${i}"]`);
-  try { montados[i] = window.Modelos[MODELOS[i].id].montar(tela); }
+function montar(i) {
+  try { montados[i] = window.Modelos[MODELOS[i].id].montar($(`.tela[data-i="${i}"]`)); }
   catch (e) { console.error("falhou ao montar", MODELOS[i].id, e); }
 }
 function desmontar(i) {
@@ -212,60 +325,101 @@ tl.from(linhas("#c-gancho"), { yPercent: 110, duration: .7, ease: "power3.out", 
   .to("#pdf", { rotation: 4, duration: .9, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.3)
   .from("#pdf .zz", { autoAlpha: 0, x: -6, duration: .4 }, 1.6)
   .to("#pdf", { scale: .9, rotation: -20, y: 80, autoAlpha: 0, duration: .45, ease: "power2.in" }, 2.85)
-  .to(linhas("#c-gancho"), { yPercent: -110, duration: .45, ease: "power3.in", stagger: .06 }, 2.8)
+  .to(linhas("#c-gancho"), { yPercent: -110, duration: .45, ease: "power3.in", stagger: .06 }, 2.8);
 
-/* 2. Virada: 3,2 a 5,4 */
-  .set("#c-gancho", { autoAlpha: 0 }, 3.3)
-  .set("#c-virada", { autoAlpha: 1 }, 3.2)
-  .from(linhas("#c-virada"), { yPercent: 110, duration: .65, ease: "power3.out", stagger: .14 }, 3.25)
-  .from("#c-virada .balao", { y: 360, rotation: (i) => [-8, 6, -4][i], duration: 1.1, ease: "power3.out", stagger: .12 }, 3.35)
-  .to("#c-virada .balao", { y: -12, duration: .7, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: .1 }, 4.4)
-  .to(linhas("#c-virada"), { yPercent: -110, duration: .4, ease: "power3.in", stagger: .05 }, 5.1)
-  .to("#c-virada .balao", { y: -700, duration: .9, ease: "power2.in", stagger: .06 }, 5.0);
+/* 2. Virada: o cartão pousa, o fio corre e o dedo toca em "Abrir convite" (3,2 a 6,6) */
+const V0 = 3.2;
+const FIO = document.getElementById("fio").getTotalLength();
+gsap.set("#fio", { strokeDasharray: FIO, strokeDashoffset: FIO });
+tl.set("#c-gancho", { autoAlpha: 0 }, V0 + .1)
+  .set("#c-virada", { autoAlpha: 1 }, V0)
+  .from(linhas("#c-virada"), { yPercent: 110, duration: .65, ease: "power3.out", stagger: .14 }, V0 + .05)
+  .from("#cartao", { y: -420, rotation: 8, duration: 1, ease: "power3.out" }, V0 + .25)
+  .to("#fio", { strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut" }, V0 + .5)
+  .from(".cb-chama", { scale: .1, autoAlpha: 0, transformOrigin: "50% 100%", duration: .4, ease: "back.out(2.6)", stagger: .12 }, V0 + 1.1)
+  .call(() => tocar(() => $("#abrir")), null, V0 + 1.9);
+esconderDedo(V0 + 2.75);
+tl.to("#cartao", { scale: 1.35, autoAlpha: 0, duration: .45, ease: "power2.in" }, V0 + 2.8)
+  .to(linhas("#c-virada"), { yPercent: -110, duration: .4, ease: "power3.in", stagger: .05 }, V0 + 2.8)
+  .to("#fio", { autoAlpha: 0, duration: .4 }, V0 + 2.8);
 
-/* 3. Desfile: começa em 5,6 */
-const D0 = 5.6;
+/* 3. Os convites: começa em 6,6 */
+const D0 = V0 + 3.4;
 tl.set("#c-desfile", { autoAlpha: 1 }, D0 - .1)
   .set("#c-virada", { autoAlpha: 0 }, D0 + .4)
   .from("#fone", { y: 520, rotation: 6, duration: .8, ease: "power3.out" }, D0 - .1);
 
+let t0 = D0;
 MODELOS.forEach((m, i) => {
-  const t0 = D0 + i * CADA;
   const tela = `.tela[data-i="${i}"]`;
   const rot = `#rotulos > div:nth-child(${i + 1})`;
-  tl.call((k) => window.montar(k), [i], t0 - .05);
+  tl.call((k) => montar(k), [i], t0 - .05);
   if (i === 0) {
     tl.set(tela, { autoAlpha: 1 }, t0 - .05);
   } else {
-    // A tela nova entra por cima, deslizando da direita (como passar o dedo)
+    // O convite novo entra por cima, deslizando da direita (como passar o dedo)
     tl.fromTo(tela, { autoAlpha: 1, xPercent: 100 }, { xPercent: 0, duration: .5, ease: "power3.inOut" }, t0)
       .to(`.tela[data-i="${i - 1}"]`, { xPercent: -30, duration: .5, ease: "power3.inOut" }, t0)
       .set(`.tela[data-i="${i - 1}"]`, { autoAlpha: 0 }, t0 + .5)
       .call(desmontar, [i - 1], t0 + .55);
   }
   tl.fromTo(rot, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .4, ease: "power3.out" }, t0 + .05);
-  if (i < MODELOS.length - 1) tl.to(rot, { autoAlpha: 0, y: -10, duration: .25, ease: "power2.in" }, t0 + CADA - .2);
+  m.passos.forEach(([s, tipo, sel, texto]) => {
+    const achar = () => $(`${tela} ${sel}`);
+    // o toque acontece em s: o dedo sai TOQUE antes
+    if (tipo === "toque") tl.call(() => tocar(achar), null, t0 + s - TOQUE);
+    else tl.call(() => digitar(achar, texto), null, t0 + s);
+  });
+  esconderDedo(t0 + m.dura - .55);
+  if (i < MODELOS.length - 1) tl.to(rot, { autoAlpha: 0, y: -10, duration: .25, ease: "power2.in" }, t0 + m.dura - .2);
+  t0 += m.dura;
 });
 
-/* 4. Tudo num link só */
-const J0 = D0 + MODELOS.length * CADA;            // ~19,4
-tl.to("#rotulos > div:last-child", { autoAlpha: 0, duration: .25 }, J0 - .2)
-  .to("#fone", { y: 620, rotation: -5, duration: .6, ease: "power3.in" }, J0 - .2)
-  .call(desmontar, [MODELOS.length - 1], J0 + .45)
-  .set("#c-junto", { autoAlpha: 1 }, J0 + .2)
-  .set("#c-desfile", { autoAlpha: 0 }, J0 + .5)
-  .from(linhas("#c-junto"), { yPercent: 110, duration: .6, ease: "power3.out", stagger: .12 }, J0 + .25)
-  .from("#lista li", { x: -40, autoAlpha: 0, duration: .45, ease: "power3.out", stagger: .2 }, J0 + .6);
+/* 4. O painel: as confirmações chegam */
+const P0 = t0;
+const CHEGAM = [
+  { nome: "Caio", letra: "C", cor: "#f0a400", diz: "vai com mais 1" },
+  { nome: "Lia", letra: "L", cor: "#2b3cff", diz: "confirmou" },
+  { nome: "Bruno", letra: "B", cor: "#2fbf71", diz: "confirmou" },
+];
+tl.to("#rotulos > div:last-child", { autoAlpha: 0, duration: .25 }, P0 - .2)
+  .to("#fone", { y: 620, rotation: -5, duration: .6, ease: "power3.in" }, P0 - .2)
+  .call(desmontar, [MODELOS.length - 1], P0 + .45)
+  .set("#c-painel", { autoAlpha: 1 }, P0 + .2)
+  .set("#c-desfile", { autoAlpha: 0 }, P0 + .5)
+  .from(linhas("#c-painel"), { yPercent: 110, duration: .6, ease: "power3.out", stagger: .12 }, P0 + .25)
+  .from("#pn-fone", { y: 420, rotation: 5, duration: .8, ease: "power3.out" }, P0 + .35);
+CHEGAM.forEach((c, k) => {
+  const t = P0 + 1.4 + k * 1.05;
+  tl.call(() => {
+    $("#pn-quem").textContent = `${c.nome} ${c.diz === "confirmou" ? "confirmou" : c.diz}`;
+    $("#pn-lista .pn-h.nova")?.classList.remove("nova");
+    $("#pn-lista").querySelectorAll(".pn-h").forEach((h) => { if (h.textContent === "agora") h.textContent = "há 1 min"; });
+    const li = document.createElement("li");
+    li.innerHTML = `<i class="pn-av" style="--c:${c.cor}">${c.letra}</i><p class="pn-q"><b>${c.nome}</b><span>${c.diz}</span></p><span class="pn-h nova">agora</span>`;
+    $("#pn-lista").prepend(li);
+    const itens = $("#pn-lista").children;
+    if (itens.length > 3) itens[itens.length - 1].remove();
+    gsap.from(li, { autoAlpha: 0, y: -12, duration: .4, ease: "power3.out" });
+    $("#pn-n").textContent = 19 + k;
+    gsap.to("#pn-barra", { width: `${((19 + k) / 24) * 100}%`, duration: .5, ease: "power2.out" });
+  }, null, t + .25)
+    .fromTo("#pn-aviso", { y: -70, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: "back.out(1.6)" }, t)
+    .to("#pn-aviso", { y: -70, opacity: 0, duration: .3, ease: "power2.in" }, t + .8);
+});
 
 /* 5. Chamada */
-const C0 = J0 + 3.2;                              // ~22,6
-tl.to(["#c-junto h2", "#lista li"], { y: -30, autoAlpha: 0, duration: .35, ease: "power2.in", stagger: .04 }, C0 - .35)
+const C0 = P0 + 1.4 + CHEGAM.length * 1.05 + .5;
+tl.to(["#c-painel .grande", "#pn-fone"], { y: -30, autoAlpha: 0, duration: .35, ease: "power2.in", stagger: .05 }, C0 - .35)
   .set("#c-chamada", { autoAlpha: 1 }, C0)
-  .set("#c-junto", { autoAlpha: 0 }, C0 + .1)
+  .set("#c-painel", { autoAlpha: 0 }, C0 + .1)
   .from(linhas("#c-chamada"), { yPercent: 110, duration: .6, ease: "power3.out", stagger: .14 }, C0 + .05)
   .from("#botao", { y: 24, autoAlpha: 0, scale: .9, duration: .6, ease: "back.out(1.7)" }, C0 + .55)
-  .from(["#arroba", "#logo"], { y: 12, autoAlpha: 0, duration: .45, ease: "power3.out", stagger: .12 }, C0 + .8)
-  .to({}, { duration: 2.6 }, C0 + 1.3);          // segura o final para dar tempo de ler
+  .call(() => tocar(() => $("#botao")), null, C0 + 1.2)
+  .to("#botao", { scale: .94, duration: .1, yoyo: true, repeat: 1, ease: "power2.out" }, C0 + 1.6)
+  .from(["#depois", "#arroba"], { y: 12, autoAlpha: 0, duration: .45, ease: "power3.out", stagger: .12 }, C0 + 1.9);
+esconderDedo(C0 + 2.1);
+tl.to({}, { duration: 2.4 }, C0 + 2.3);          // segura o final para dar tempo de ler
 
 window.DURACAO = tl.duration(); window.TL = tl;
 window.iniciar = () => tl.play(0);

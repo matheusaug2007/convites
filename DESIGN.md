@@ -26,7 +26,7 @@ Ordem: abertura → carrossel de **Modelos** → painel do organizador → valor
 
 | Parte | Regra | Motivo |
 |---|---|---|
-| Abertura | **Só o título** ("Seu convite *ganha vida.*") e, logo abaixo na mesma tela do celular, o carrossel com o convite inteiro, o nome e os botões. Sem recado, sem etiquetas, sem botão de pedir no topo. No computador, os balões ao lado. | O dono quer o mínimo possível escrito: "mais simples, mais prático". Quem vem do story quer ver os convites na hora. |
+| Abertura | Tela de início que ocupa a primeira tela: título "O convite / é só / *o começo.*", traço coral, o cartão inclinado "Você está convidado." (bolinho e cantoneiras) e a linha coral à mão atravessando a tela. "Abrir convite" desce até os modelos; os modelos só aparecem depois, como num site normal. Sem logo. | O dono quer o mínimo possível escrito. O mesmo cartão aparece no story e na arte de divulgação (`divulgacao/`), então quem vem do Instagram reconhece a página. |
 | Botões | **Texto sublinhado com seta** ("Abrir convite →"). Sem caixa, sem sombra. O único botão cheio é o verde do WhatsApp. Vale para a página toda. | Pílulas escuras e botões com sombra pareciam modelo pronto / "cara de IA". |
 | Modelos | Um carrossel só: o do centro grande, os do lado menores e mais claros. Tocar abre o convite por cima da página. | Um gesto só (deslizar e tocar) funciona no celular e no Instagram. |
 | Painel | Título curto "Quem vem? Você vê aqui." (sem parágrafo) e um cartão com "18 de 24 já confirmaram", barra de progresso e lista curta, com nomes inventados e o aviso "Exemplo com nomes inventados". | Mostra o valor do produto (acompanhar tudo) sem inventar clientes. |

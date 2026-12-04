@@ -68,7 +68,7 @@ Para a mesa, três jeitos foram vistos: **perspectiva em código (CSS 3D)** *(es
    "Escolher meu lugar" e link "Não vou conseguir ir".
 2. **Sentar:** "Onde você quer sentar?"; os lugares livres brilham; tocar num lugar escolhe.
    Embaixo, só a dica "Toque num lugar livre".
-3. **Seu nome:** "Como te chamamos?"; o prato aparece no lugar escolhido; campo "Seu nome" e botão "Sentar".
+3. **Seu nome:** "Qual o seu nome?"; o prato aparece no lugar escolhido; campo "Seu nome" e botão "Sentar".
 4. **Acompanhante:** "Vai com alguém?"; o lugar ao lado vira prato com o nome digitado;
    "+ Mais alguém" (até 3) e "Pronto". Se não tiver lugar livre ao lado, usa o livre mais próximo.
 5. **Amigo secreto:** "Entra no amigo secreto?"; um presente aparece no centro da mesa no lugar da vela;
